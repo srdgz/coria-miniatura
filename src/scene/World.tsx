@@ -1,17 +1,15 @@
 import { use, useCallback, useEffect, useMemo } from "react";
 import { groundDatum, modelBase } from "../domain/model/area.ts";
 import { heightRange, sampleHeight } from "../domain/terrain/heightmap.ts";
-import { draft, palette } from "../theme/tokens.ts";
 import type { ModelData } from "../data/model-data.ts";
 import { exposeTestHook } from "../platform/test-hooks.ts";
 import { CameraRig } from "./camera/CameraRig.tsx";
+import { Bridges } from "./city/Bridges.tsx";
 import { Buildings } from "./city/Buildings.tsx";
 import { CityWalls } from "./city/CityWalls.tsx";
-import { Streets } from "./city/Streets.tsx";
+import { GROUND_STYLE, groundStreets } from "./nature/groundStyle.ts";
 import { useGroundTexture } from "./nature/groundTexture.ts";
 import { Terrain } from "./nature/Terrain.tsx";
-
-const GROUND_COLORS = { paper: palette.paper, green: draft.green, water: draft.water };
 
 type WorldProps = { readonly data: Promise<ModelData> };
 
@@ -23,10 +21,14 @@ export function World({ data }: WorldProps) {
   const heightAt = useCallback((x: number, z: number) => sampleHeight(terrain, x, z), [terrain]);
 
   const layers = useMemo(
-    () => ({ green: city.nature.green.map(({ ring }) => ring), water: city.nature.water }),
-    [city.nature],
+    () => ({
+      green: city.nature.green.map(({ ring }) => ring),
+      water: city.nature.water,
+      streets: groundStreets(city.streets),
+    }),
+    [city.nature, city.streets],
   );
-  const ground = useGroundTexture(base.rect, layers, GROUND_COLORS);
+  const ground = useGroundTexture(base.rect, layers, GROUND_STYLE);
 
   useEffect(() => {
     exposeTestHook("groundAt", (x, z) => heightAt(x, z) - datum);
@@ -36,9 +38,9 @@ export function World({ data }: WorldProps) {
     <>
       <group name="world" position={[0, -datum, 0]}>
         <Terrain map={terrain} rect={base.rect} bottom={datum - base.thickness} ground={ground} />
-        <Streets streets={city.streets} heightAt={heightAt} />
         <Buildings buildings={city.buildings} heightAt={heightAt} />
         <CityWalls walls={city.walls} heightAt={heightAt} />
+        <Bridges streets={city.streets} heightAt={heightAt} />
       </group>
       <CameraRig centerY={heightAt(base.centerX, base.centerZ) - datum} top={range.max - datum} />
     </>

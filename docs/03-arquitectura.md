@@ -52,7 +52,7 @@ src/
 ├── state/                 Store de Zustand y selectores
 ├── scene/                 Todo lo que depende de React Three Fiber
 │   ├── Experience.tsx     Canvas, luces, cámara y montaje de la ciudad
-│   ├── city/              Edificios fusionados por zona, ventanas instanciadas, calles y muralla
+│   ├── city/              Edificios fusionados por zona con sus tejados, muralla y puentes
 │   ├── landmarks/         Un componente por lugar (Catedral, Castillo, …) y su resaltado
 │   ├── nature/            Terreno, río, árboles y zonas verdes
 │   ├── life/              Personas, coches, cigüeñas, nubes y banderas
@@ -105,7 +105,7 @@ Se comprueban con `eslint-plugin-boundaries`, así que el CI falla si alguien la
 ## Rendimiento
 
 - **Geometría estática fusionada** por zona (intramuros norte, intramuros sur, extramuros) con `mergeGeometries`: unas pocas llamadas de dibujo para cientos de edificios.
-- **InstancedMesh** para ventanas, árboles, farolas, personas, coches y cigüeñas.
+- **InstancedMesh** para árboles, farolas, personas, coches y cigüeñas. Las ventanas no son geometría: las dibuja el shader del rayado sobre las fachadas.
 - **Colores de vértice** en lugar de muchos materiales distintos, con 4 o 5 materiales en toda la escena.
 - **Contornos de tinta fusionados**: las aristas de cada zona van en un solo `LineSegments`.
 - **Rayado con plan B**: si `PerformanceMonitor` detecta que no se llega a 30 fps, los materiales cambian a sombreado plano a dos tonos sin rayado.

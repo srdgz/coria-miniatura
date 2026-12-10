@@ -1,7 +1,8 @@
 import ReactThreeTestRenderer from "@react-three/test-renderer";
-import { BufferAttribute, BufferGeometry, Mesh } from "three";
+import { BufferAttribute, BufferGeometry, LineSegments, Mesh } from "three";
 import { describe, expect, it } from "vitest";
 import type { Building } from "../../domain/city/schema.ts";
+import { FACADE_ATTRIBUTE } from "../geometry/builders.ts";
 import { Buildings } from "./Buildings.tsx";
 
 const footprint = [
@@ -16,7 +17,7 @@ const buildings: Building[] = [
 ];
 
 describe("Buildings", () => {
-  it("merges the buildings inside and outside the walls into one mesh each, casting shadows", async () => {
+  it("merges the buildings inside and outside the walls into one mesh and one ink outline each", async () => {
     const renderer = await ReactThreeTestRenderer.create(
       <Buildings buildings={buildings} heightAt={() => 260} />,
     );
@@ -28,7 +29,11 @@ describe("Buildings", () => {
       if (!(geometry instanceof BufferGeometry)) throw new Error(`${name} has no geometry`);
       const position: unknown = geometry.getAttribute("position");
       if (!(position instanceof BufferAttribute)) throw new Error(`${name} has no positions`);
-      expect(position.count).toBe(30);
+      expect(position.count).toBeGreaterThan(30);
+      expect(geometry.hasAttribute("color")).toBe(true);
+      expect(geometry.hasAttribute(FACADE_ATTRIBUTE)).toBe(true);
+      const ink: unknown = renderer.scene.findByProps({ name: `${name}-ink` }).instance;
+      expect(ink).toBeInstanceOf(LineSegments);
     }
   });
 });

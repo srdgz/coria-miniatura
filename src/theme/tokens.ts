@@ -4,6 +4,7 @@ export const palette = {
   ink: "#5A4632",
   facade: "#F4EBD6",
   roof: "#B98B6A",
+  roofWash: "#CDA07A",
   stone: "#D8C6A0",
   washGreen: "#9DAF86",
   washRiver: "#8FB3B0",
@@ -11,15 +12,55 @@ export const palette = {
   desk: "#D7C6A1",
 } as const;
 
-export const draft = {
-  building: "#A9A39A",
-  outskirts: "#C4BEB4",
-  wall: "#8E8474",
-  street: "#D3C7AE",
-  footpath: "#E3D8BF",
-  green: palette.washGreen,
-  water: palette.washRiver,
+export const terrainColors = {
   section: "#C9B48A",
+} as const;
+
+export const lighting = {
+  sky: "#FFF8EA",
+  ground: "#C9B48A",
+  hemisphere: 1.4,
+  sun: 1.6,
+  sunPosition: [-500, 900, 400] as readonly [number, number, number],
+} as const;
+
+export const inkStyle = {
+  color: palette.ink,
+  edgeThresholdDeg: 30,
+  edgeOpacity: 0.85,
+  hatchSpacingM: 0.9,
+  hatchLineRatio: 0.22,
+  hatchThreshold: 0.72,
+  crossHatchThreshold: 0.42,
+  hatchOpacity: 0.75,
+  paperGrain: 0.07,
+} as const;
+
+export const windowStyle = {
+  sillM: 1,
+  heightM: 1.3,
+  widthM: 0.9,
+  spacingM: 3.4,
+  marginM: 1.6,
+  gap: 0.22,
+  headroomM: 0.3,
+  ink: 0.72,
+} as const;
+
+export const washStyle = {
+  fillOpacity: 0.78,
+  edgeOpacity: 0.55,
+  edgeWidthPx: 3,
+  edgeBlurPx: 1.5,
+  greenEdge: "#6F8A5C",
+  riverEdge: "#5F8C8A",
+} as const;
+
+export const streetStyle = {
+  casingPx: 1.2,
+  casingOpacity: 0.55,
+  pathDashPx: [4, 3] as readonly number[],
+  pathWidthPx: 1.2,
 } as const;
 
 export const categoryPigments = {

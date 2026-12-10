@@ -1,6 +1,9 @@
-import { BufferAttribute, BufferGeometry, ShapeUtils, Vector2, Vector3 } from "three";
+import { BufferAttribute, BufferGeometry, Color, ShapeUtils, Vector2, Vector3 } from "three";
+import { evaluate } from "../../domain/geo/clip.ts";
+import { roofCrossings, roofFaces, roofHeight, type Plane } from "../../domain/city/roof.ts";
 import {
   densify,
+  distance,
   signedArea,
   withOrientation,
   type Line,
@@ -12,27 +15,55 @@ import type { Heightmap } from "../../domain/terrain/heightmap.ts";
 
 export type HeightAt = (x: number, z: number) => number;
 
+export type Facade = { readonly base: number; readonly eave: number };
+
 export type Prism = {
   readonly outer: Ring;
   readonly holes: readonly Ring[];
   readonly bottom: HeightAt;
   readonly top: HeightAt;
+  readonly roof?: readonly Plane[];
+  readonly facade?: Facade;
 };
+
+export type PrismColors = { readonly wall: string; readonly roof: string };
+
+export const FACADE_ATTRIBUTE = "facade";
+
+type FacadeValues = readonly [number, number, number, number];
+
+type Corner = { readonly position: Vector3; readonly facade?: FacadeValues };
+
+const NO_FACADE: FacadeValues = [0, 0, 0, 0];
 
 class TriangleSoup {
   readonly positions: number[] = [];
+  readonly colors: number[] = [];
+  readonly facades: number[] = [];
+  private withFacades = false;
   private readonly edgeA = new Vector3();
   private readonly edgeB = new Vector3();
 
-  add(a: Vector3, b: Vector3, c: Vector3, facing: Vector3) {
-    const normal = this.edgeA.subVectors(b, a).cross(this.edgeB.subVectors(c, a));
-    const [second, third] = normal.dot(facing) >= 0 ? [b, c] : [c, b];
-    this.positions.push(a.x, a.y, a.z, second.x, second.y, second.z, third.x, third.y, third.z);
+  add(a: Corner, b: Corner, c: Corner, facing: Vector3, color?: Color) {
+    const normal = this.edgeA
+      .subVectors(b.position, a.position)
+      .cross(this.edgeB.subVectors(c.position, a.position));
+    const corners = normal.dot(facing) >= 0 ? [a, b, c] : [a, c, b];
+    for (const corner of corners) {
+      this.positions.push(corner.position.x, corner.position.y, corner.position.z);
+      if (color !== undefined) this.colors.push(color.r, color.g, color.b);
+      if (corner.facade !== undefined) this.withFacades = true;
+      this.facades.push(...(corner.facade ?? NO_FACADE));
+    }
   }
 
   geometry(): BufferGeometry {
     const geometry = new BufferGeometry();
     geometry.setAttribute("position", new BufferAttribute(new Float32Array(this.positions), 3));
+    if (this.colors.length > 0)
+      geometry.setAttribute("color", new BufferAttribute(new Float32Array(this.colors), 3));
+    if (this.withFacades)
+      geometry.setAttribute(FACADE_ATTRIBUTE, new BufferAttribute(new Float32Array(this.facades), 4));
     geometry.computeVertexNormals();
     return geometry;
   }
@@ -40,18 +71,37 @@ class TriangleSoup {
 
 const UP = new Vector3(0, 1, 0);
 
-function addWalls(soup: TriangleSoup, ring: Ring, prism: Prism, courtyard: boolean) {
+function topAt(prism: Prism, point: Vec2): number {
+  return prism.roof === undefined ? prism.top(point[0], point[1]) : roofHeight(prism.roof, point);
+}
+
+function addWalls(soup: TriangleSoup, ring: Ring, prism: Prism, courtyard: boolean, color?: Color) {
   const positive = signedArea(ring) >= 0 !== courtyard;
   for (let index = 0; index < ring.length; index += 1) {
-    const [ax, az] = ring[index] as Vec2;
-    const [bx, bz] = ring[(index + 1) % ring.length] as Vec2;
+    const start = ring[index] as Vec2;
+    const end = ring[(index + 1) % ring.length] as Vec2;
+    const [ax, az] = start;
+    const [bx, bz] = end;
     const outward = positive ? new Vector3(bz - az, 0, -(bx - ax)) : new Vector3(-(bz - az), 0, bx - ax);
-    const bottomA = new Vector3(ax, prism.bottom(ax, az), az);
-    const bottomB = new Vector3(bx, prism.bottom(bx, bz), bz);
-    const topA = new Vector3(ax, prism.top(ax, az), az);
-    const topB = new Vector3(bx, prism.top(bx, bz), bz);
-    soup.add(bottomA, bottomB, topB, outward);
-    soup.add(bottomA, topB, topA, outward);
+    const length = distance(start, end);
+    const steps = [0, ...(prism.roof === undefined ? [] : roofCrossings(start, end, prism.roof)), 1];
+    const corner = (t: number, top: boolean): Corner => {
+      const point: Vec2 = [ax + (bx - ax) * t, az + (bz - az) * t];
+      const y = top ? topAt(prism, point) : prism.bottom(point[0], point[1]);
+      const position = new Vector3(point[0], y, point[1]);
+      const { facade } = prism;
+      return facade === undefined
+        ? { position }
+        : { position, facade: [t * length, y - facade.base, length, facade.eave - facade.base] };
+    };
+    for (let step = 1; step < steps.length; step += 1) {
+      const from = steps[step - 1] as number;
+      const to = steps[step] as number;
+      const bottomA = corner(from, false);
+      const topB = corner(to, true);
+      soup.add(bottomA, corner(to, false), topB, outward, color);
+      soup.add(bottomA, topB, corner(from, true), outward, color);
+    }
   }
 }
 
@@ -74,18 +124,29 @@ export function trianglesOf(outer: Ring, holes: readonly Ring[] = []): Triangle[
   ]);
 }
 
-export function prismGeometry(prisms: readonly Prism[]): BufferGeometry {
+export function prismGeometry(prisms: readonly Prism[], colors?: PrismColors): BufferGeometry {
   const soup = new TriangleSoup();
+  const wall = colors === undefined ? undefined : new Color(colors.wall);
+  const roof = colors === undefined ? undefined : new Color(colors.roof);
   for (const prism of prisms) {
-    addWalls(soup, prism.outer, prism, false);
-    for (const hole of prism.holes) addWalls(soup, hole, prism, true);
-    for (const [a, b, c] of trianglesOf(prism.outer, prism.holes)) {
-      soup.add(
-        new Vector3(a[0], prism.top(a[0], a[1]), a[1]),
-        new Vector3(b[0], prism.top(b[0], b[1]), b[1]),
-        new Vector3(c[0], prism.top(c[0], c[1]), c[1]),
-        UP,
-      );
+    addWalls(soup, prism.outer, prism, false, wall);
+    for (const hole of prism.holes) addWalls(soup, hole, prism, true, wall);
+    for (const triangle of trianglesOf(prism.outer, prism.holes)) {
+      if (prism.roof === undefined) {
+        const [a, b, c] = triangle.map((point) => ({
+          position: new Vector3(point[0], prism.top(point[0], point[1]), point[1]),
+        }));
+        soup.add(a as Corner, b as Corner, c as Corner, UP, roof);
+        continue;
+      }
+      for (const face of roofFaces(triangle, prism.roof)) {
+        const corners = face.polygon.map((point) => ({
+          position: new Vector3(point[0], evaluate(face.plane, point), point[1]),
+        }));
+        for (let index = 2; index < corners.length; index += 1) {
+          soup.add(corners[0] as Corner, corners[index - 1] as Corner, corners[index] as Corner, UP, roof);
+        }
+      }
     }
   }
   return soup.geometry();

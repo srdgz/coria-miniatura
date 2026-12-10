@@ -1,12 +1,18 @@
 import { useEffect, useMemo } from "react";
 import type { Texture } from "three";
-import { draft, palette } from "../../theme/tokens.ts";
+import { palette, terrainColors } from "../../theme/tokens.ts";
 import { terrainGeometry, type TerrainBlock } from "../geometry/builders.ts";
+import { useInkedMaterial } from "../materials/useInkedMaterial.ts";
 
 type TerrainProps = TerrainBlock & { readonly ground?: Texture };
 
 export function Terrain({ map, rect, bottom, ground }: TerrainProps) {
   const geometry = useMemo(() => terrainGeometry({ map, rect, bottom }), [map, rect, bottom]);
+  const surface = useInkedMaterial(
+    ground === undefined ? { color: palette.paper } : { color: "#FFFFFF", map: ground },
+  );
+  const section = useInkedMaterial({ color: terrainColors.section });
+  const materials = useMemo(() => [surface, section], [surface, section]);
   useEffect(
     () => () => {
       geometry.dispose();
@@ -14,16 +20,5 @@ export function Terrain({ map, rect, bottom, ground }: TerrainProps) {
     [geometry],
   );
 
-  return (
-    <mesh name="terrain" geometry={geometry} receiveShadow>
-      <meshStandardMaterial
-        attach="material-0"
-        color={ground === undefined ? palette.paper : "#FFFFFF"}
-        map={ground ?? null}
-        roughness={1}
-        metalness={0}
-      />
-      <meshStandardMaterial attach="material-1" color={draft.section} roughness={1} metalness={0} />
-    </mesh>
-  );
+  return <mesh name="terrain" geometry={geometry} material={materials} receiveShadow />;
 }

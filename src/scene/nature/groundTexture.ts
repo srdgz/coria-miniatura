@@ -1,15 +1,50 @@
 import { useEffect, useMemo } from "react";
 import { CanvasTexture, SRGBColorSpace } from "three";
-import type { Bounds, Ring } from "../../domain/geo/polygon.ts";
+import type { Bounds, Line, Ring } from "../../domain/geo/polygon.ts";
 
 export type GroundCanvas = Pick<
   CanvasRenderingContext2D,
-  "fillStyle" | "fillRect" | "beginPath" | "moveTo" | "lineTo" | "closePath" | "fill"
+  | "fillStyle"
+  | "strokeStyle"
+  | "lineWidth"
+  | "lineCap"
+  | "lineJoin"
+  | "globalAlpha"
+  | "filter"
+  | "fillRect"
+  | "beginPath"
+  | "moveTo"
+  | "lineTo"
+  | "closePath"
+  | "fill"
+  | "stroke"
+  | "setLineDash"
 >;
 
-export type GroundLayers = { readonly green: readonly Ring[]; readonly water: readonly Ring[] };
+export type GroundStreet = { readonly line: Line; readonly width: number; readonly path: boolean };
 
-export type GroundColors = { readonly paper: string; readonly green: string; readonly water: string };
+export type GroundLayers = {
+  readonly green: readonly Ring[];
+  readonly water: readonly Ring[];
+  readonly streets: readonly GroundStreet[];
+};
+
+export type GroundStyle = {
+  readonly paper: string;
+  readonly ink: string;
+  readonly green: string;
+  readonly greenEdge: string;
+  readonly water: string;
+  readonly waterEdge: string;
+  readonly washOpacity: number;
+  readonly washEdgeOpacity: number;
+  readonly washEdgePx: number;
+  readonly washBlurPx: number;
+  readonly casingPx: number;
+  readonly casingOpacity: number;
+  readonly pathWidthPx: number;
+  readonly pathDashPx: readonly number[];
+};
 
 export const GROUND_TEXTURE_MAX_PX = 2048;
 
@@ -25,32 +60,76 @@ export function paintGround(
   rect: Bounds,
   size: { width: number; height: number },
   layers: GroundLayers,
-  colors: GroundColors,
+  style: GroundStyle,
 ): void {
-  const toPixel = (x: number, z: number): [number, number] => [
-    ((x - rect.minX) / (rect.maxX - rect.minX)) * size.width,
-    ((z - rect.minZ) / (rect.maxZ - rect.minZ)) * size.height,
-  ];
-  canvas.fillStyle = colors.paper;
+  const pixelsPerMetre = size.width / (rect.maxX - rect.minX);
+  const trace = (points: Line, closed: boolean) => {
+    canvas.beginPath();
+    points.forEach(([x, z], index) => {
+      const px = (x - rect.minX) * pixelsPerMetre;
+      const py = (z - rect.minZ) * pixelsPerMetre;
+      if (index === 0) canvas.moveTo(px, py);
+      else canvas.lineTo(px, py);
+    });
+    if (closed) canvas.closePath();
+  };
+
+  canvas.globalAlpha = 1;
+  canvas.filter = "none";
+  canvas.setLineDash([]);
+  canvas.lineCap = "round";
+  canvas.lineJoin = "round";
+  canvas.fillStyle = style.paper;
   canvas.fillRect(0, 0, size.width, size.height);
-  const paint = (rings: readonly Ring[], color: string) => {
-    canvas.fillStyle = color;
+
+  const wash = (rings: readonly Ring[], fill: string, edge: string) => {
+    canvas.globalAlpha = style.washOpacity;
+    canvas.fillStyle = fill;
     for (const ring of rings) {
-      canvas.beginPath();
-      ring.forEach(([x, z], index) => {
-        const [px, py] = toPixel(x, z);
-        if (index === 0) canvas.moveTo(px, py);
-        else canvas.lineTo(px, py);
-      });
-      canvas.closePath();
+      trace(ring, true);
       canvas.fill();
     }
+    canvas.globalAlpha = style.washEdgeOpacity;
+    canvas.filter = `blur(${String(style.washBlurPx)}px)`;
+    canvas.strokeStyle = edge;
+    canvas.lineWidth = style.washEdgePx;
+    for (const ring of rings) {
+      trace(ring, true);
+      canvas.stroke();
+    }
+    canvas.globalAlpha = 1;
+    canvas.filter = "none";
   };
-  paint(layers.green, colors.green);
-  paint(layers.water, colors.water);
+  wash(layers.green, style.green, style.greenEdge);
+  wash(layers.water, style.water, style.waterEdge);
+
+  const roads = layers.streets.filter((street) => !street.path);
+  canvas.strokeStyle = style.ink;
+  canvas.globalAlpha = style.casingOpacity;
+  for (const street of roads) {
+    canvas.lineWidth = street.width * pixelsPerMetre + style.casingPx * 2;
+    trace(street.line, false);
+    canvas.stroke();
+  }
+  canvas.globalAlpha = 1;
+  canvas.strokeStyle = style.paper;
+  for (const street of roads) {
+    canvas.lineWidth = street.width * pixelsPerMetre;
+    trace(street.line, false);
+    canvas.stroke();
+  }
+
+  canvas.strokeStyle = style.ink;
+  canvas.lineWidth = style.pathWidthPx;
+  canvas.setLineDash(style.pathDashPx);
+  for (const street of layers.streets.filter((item) => item.path)) {
+    trace(street.line, false);
+    canvas.stroke();
+  }
+  canvas.setLineDash([]);
 }
 
-export function useGroundTexture(rect: Bounds, layers: GroundLayers, colors: GroundColors): CanvasTexture {
+export function useGroundTexture(rect: Bounds, layers: GroundLayers, style: GroundStyle): CanvasTexture {
   const texture = useMemo(() => {
     const size = textureSize(rect);
     const element = document.createElement("canvas");
@@ -58,12 +137,12 @@ export function useGroundTexture(rect: Bounds, layers: GroundLayers, colors: Gro
     element.height = size.height;
     const context = element.getContext("2d");
     if (context === null) throw new Error("No 2D canvas to paint the ground");
-    paintGround(context, rect, size, layers, colors);
+    paintGround(context, rect, size, layers, style);
     const result = new CanvasTexture(element);
     result.colorSpace = SRGBColorSpace;
     result.anisotropy = 8;
     return result;
-  }, [rect, layers, colors]);
+  }, [rect, layers, style]);
   useEffect(
     () => () => {
       texture.dispose();

@@ -1,8 +1,10 @@
 import { useEffect, useMemo } from "react";
 import type { Wall } from "../../domain/city/schema.ts";
-import { draft } from "../../theme/tokens.ts";
+import { palette } from "../../theme/tokens.ts";
 import { prismGeometry, type HeightAt } from "../geometry/builders.ts";
 import { wallPrism } from "../geometry/city.ts";
+import { InkEdges } from "../materials/InkEdges.tsx";
+import { useInkedMaterial } from "../materials/useInkedMaterial.ts";
 
 type CityWallsProps = { readonly walls: readonly Wall[]; readonly heightAt: HeightAt };
 
@@ -11,6 +13,7 @@ export function CityWalls({ walls, heightAt }: CityWallsProps) {
     () => prismGeometry(walls.map((wall) => wallPrism(wall, heightAt))),
     [walls, heightAt],
   );
+  const material = useInkedMaterial({ color: palette.stone });
   useEffect(
     () => () => {
       geometry.dispose();
@@ -19,8 +22,9 @@ export function CityWalls({ walls, heightAt }: CityWallsProps) {
   );
 
   return (
-    <mesh name="city-walls" geometry={geometry} castShadow receiveShadow>
-      <meshStandardMaterial color={draft.wall} roughness={1} metalness={0} />
-    </mesh>
+    <group name="city-walls">
+      <mesh name="city-walls-stone" geometry={geometry} material={material} castShadow receiveShadow />
+      <InkEdges name="city-walls-ink" geometry={geometry} />
+    </group>
   );
 }
