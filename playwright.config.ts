@@ -24,7 +24,7 @@ export default defineConfig({
       testIgnore: "visual/**",
       use: {
         ...devices["Desktop Firefox"],
-        launchOptions: { firefoxUserPrefs: { "webgl.force-enabled": true, "webgl.disabled": false } },
+        headless: !process.env.CI,
       },
     },
     { name: "webkit", testIgnore: "visual/**", use: { ...devices["Desktop Safari"] } },
