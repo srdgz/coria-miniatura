@@ -25,12 +25,12 @@ Hay datos de sobra para que el plano se reconozca. Las alturas que faltan se est
 
 | Límite | Valor    |
 | ------ | -------- |
-| Sur    | 39,9790° |
-| Norte  | 39,9862° |
+| Sur    | 39,9755° |
+| Norte  | 39,9855° |
 | Oeste  | −6,5410° |
 | Este   | −6,5320° |
 
-Unos 800 m de norte a sur y 770 m de este a oeste. Dentro de la muralla se usa todo el detalle. Fuera, los edificios pierden detalle a medida que se alejan y desaparecen en el borde de la base de la maqueta.
+Unos 1.110 m de norte a sur y 770 m de este a oeste. El borde sur pasa la otra orilla del Alagón, que hoy corre entre 100 y 200 m al sur del Puente Medieval. Dentro de la muralla se usa todo el detalle. Fuera, las plantas se simplifican un poco más y se recortan en el borde de la base de la maqueta.
 
 ## Proceso
 
@@ -58,8 +58,8 @@ Los datos en bruto se guardan en el repositorio para que `data:build` sea reprod
    - Con `building:levels`, 3,2 m por planta más 1 m de cubierta.
    - Sin nada, según la superficie de la planta: de 2 a 3 plantas dentro de la muralla y de 1 a 4 fuera. La elección es determinista (se basa en el id de OSM), así que el resultado es siempre el mismo.
 7. **Tejados**: a dos o cuatro aguas según la forma de la planta, salvo que OSM indique otra cosa en `roof:shape`.
-8. **Grafo de calles** para las rutas de personas y coches: nodos en los cruces y aristas con longitud y tipo.
-9. **Asentar en el terreno** (ver [Terreno](#terreno)): cada edificio guarda la cota de su base, y cada calle y tramo de muralla se densifica cada 2 m para seguir la pendiente.
+8. **Grafo de calles** para las rutas de personas y coches: nodos en los cruces y aristas con longitud y tipo. Solo entra la red principal: los trozos que en OpenStreetMap no se unen a ninguna calle (cinco dentro de la muralla, a entre 10 y 33 m de la red) se dibujan, pero no sirven para las rutas.
+9. **Asentar en el terreno** (ver [Terreno](#terreno)): cada edificio guarda la cota de su base. Las calles y la muralla se guardan simplificadas y se densifican cada 2 m al montar la escena, para que el JSON no crezca.
 10. **Validar** con un esquema de Zod y escribir el JSON con 2 decimales en las coordenadas.
 
 ### Formato de salida
@@ -67,6 +67,7 @@ Los datos en bruto se guardan en el repositorio para que `data:build` sea reprod
 ```ts
 type CityData = {
   meta: { source: "OpenStreetMap"; fetchedAt: string; bbox: Bbox; origin: LatLon };
+  walledArea: Ring;
   buildings: {
     id: number;
     footprint: Ring;
@@ -75,16 +76,30 @@ type CityData = {
     height: number;
     roof: RoofShape;
     zone: "intramuros" | "extramuros";
-    landmark?: LandmarkId;
   }[];
-  walls: { id: number; outline: Ring | Line; height: number; thickness: number }[];
-  streets: { id: number; name?: string; kind: StreetKind; line: Line; width: number }[];
+  walls: {
+    id: number;
+    outline: { type: "ring"; points: Ring } | { type: "line"; points: Line };
+    height: number;
+    thickness: number;
+  }[];
+  streets: { id: number; name?: string; kind: StreetKind; line: Line; width: number; bridge?: true }[];
   streetGraph: { nodes: Point[]; edges: [from: number, to: number, length: number, kind: StreetKind][] };
-  nature: { trees: Point[]; treeRows: Line[]; green: Ring[]; water: Ring[]; river: Line[] };
+  nature: {
+    trees: Point[];
+    treeRows: Line[];
+    green: { kind: GreenKind; ring: Ring }[];
+    water: Ring[];
+    river: Line[];
+  };
 };
 ```
 
-El JSON estimado pesa unos 250 KB sin comprimir y menos de 60 KB con gzip.
+- `walledArea` es el contorno del recinto, sacado de los tramos de muralla. Decide qué edificios están dentro.
+- Cada calle se parte en los cruces, así que un mismo id de OSM puede aparecer en varios tramos.
+- Los lugares destacados se enlazan con sus edificios en la Fase 3.
+
+El JSON pesa 165 KB sin comprimir y 40 KB con gzip.
 
 ## Terreno
 
@@ -94,14 +109,14 @@ Relieve real, según D-14.
 
 El servicio WCS de elevaciones del IGN (`servicios.idee.es/wcs-inspire/mdt`), cobertura `Elevacion4258_5`: el MDT de 5 m en coordenadas geográficas ETRS89. Se pide justo el rectángulo de la maqueta en GeoTIFF, sin claves ni registro. Prueba del 10/12/2026:
 
-- Respuesta de **200 × 160 celdas** (unos 4 × 5 m cada una), en enteros de 16 bits.
-- Altitudes entre **222 y 268 m**: 265 m en la Catedral, 263 m en la Plaza de San Pedro y 223 m en el Puente Medieval.
+- Respuesta de **200 × 222 celdas** para la zona de la maqueta (unos 4 × 5 m cada una), en enteros de 16 bits.
+- Altitudes entre **218 y 268 m**: 263 m en la Catedral, 264 m en la Plaza de San Pedro y 223 m en el Puente Medieval.
 
 ### Proceso
 
 1. **Leer** el GeoTIFF con la librería `geotiff` (solo en el script, no en la web).
-2. **Suavizar**: el servicio da metros enteros, así que un desenfoque gaussiano de una celda quita los escalones sin cambiar la forma del cerro.
-3. **Guardar** en `coria.terrain.bin`: las alturas en decímetros como `Uint16`, más una cabecera con el tamaño y el origen (unos 64 KB, menos de 40 KB con gzip).
+2. **Suavizar**: el servicio da metros enteros, así que un desenfoque gaussiano de una celda quita los escalones sin cambiar la forma del cerro. El cambio se limita a 1 m por punto, para no rebajar los taludes.
+3. **Guardar** en `coria.terrain.bin`: las alturas en decímetros como `Uint16`, más una cabecera de 32 bytes con el tamaño y los límites en metros (89 KB, 25 KB con gzip).
 4. **Consultar**: `domain/terrain` da la altura de cualquier punto con interpolación bilineal. La usan el script (para asentar edificios y calles) y la web (para personas, coches y la cámara), así que siempre coinciden.
 
 ### Cómo se apoya la ciudad
@@ -109,7 +124,7 @@ El servicio WCS de elevaciones del IGN (`servicios.idee.es/wcs-inspire/mdt`), co
 - **Edificios**: la base va a la cota más baja de su planta, y en las pendientes se ve un zócalo de piedra hasta el suelo, como en las casas reales del cerro.
 - **Calles y escaleras**: siguen el terreno punto a punto.
 - **Muralla**: su coronación sigue la pendiente y la base se apoya en el terreno, que es lo que hace que se vea como un recinto sobre un cerro.
-- **Río**: a su cota real, con las orillas recortadas en el terreno.
+- **Río, agua y zonas verdes**: se pintan en una textura sobre el propio terreno, así quedan a su cota real sin triángulos de más.
 - **Borde de la maqueta**: el terreno se corta en vertical y deja ver su sección con estratos dibujados a tinta.
 
 ### Si hiciera falta más detalle

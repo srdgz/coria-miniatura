@@ -41,4 +41,11 @@ describe("overviewFraming", () => {
       distance(landscape.position, landscape.target),
     );
   });
+
+  it("can look at a point above the base, such as the top of the hill", () => {
+    const raised = overviewFraming({ ...input, centerY: 30 });
+    const flat = overviewFraming(input);
+    expect(raised.target).toEqual([10, 30, -20]);
+    expect(raised.position[1] - flat.position[1]).toBeCloseTo(30, 6);
+  });
 });

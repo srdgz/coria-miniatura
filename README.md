@@ -22,18 +22,20 @@ La web se abre en http://localhost:5190.
 
 ## Comandos
 
-| Comando                   | Qué hace                                                        |
-| ------------------------- | --------------------------------------------------------------- |
-| `npm run dev`             | Servidor de desarrollo                                          |
-| `npm run build`           | Build de producción en `dist/`                                  |
-| `npm run check`           | Tipos, ESLint, Prettier y tests de lógica y escena              |
-| `npm test`                | Tests de lógica, datos y escena 3D                              |
-| `npm run test:coverage`   | Cobertura de `src/domain`, que debe ser del 100 %               |
-| `npm run test:ui`         | Tests de interfaz en Chromium real                              |
-| `npm run test:e2e`        | Recorridos en Chromium, Firefox, WebKit, Pixel 7 e iPhone 15    |
-| `npm run test:visual`     | Capturas de referencia (las válidas son las generadas en el CI) |
-| `npm run size`            | Peso del build con gzip frente al presupuesto de 1,5 MB         |
-| `npm run test:lighthouse` | Lighthouse CI sobre `dist/`                                     |
+| Comando                   | Qué hace                                                              |
+| ------------------------- | --------------------------------------------------------------------- |
+| `npm run dev`             | Servidor de desarrollo                                                |
+| `npm run build`           | Build de producción en `dist/`                                        |
+| `npm run check`           | Tipos, ESLint, Prettier y tests de lógica y escena                    |
+| `npm test`                | Tests de lógica, datos y escena 3D                                    |
+| `npm run test:coverage`   | Cobertura de `src/domain`, que debe ser del 100 %                     |
+| `npm run test:ui`         | Tests de interfaz en Chromium real                                    |
+| `npm run test:e2e`        | Recorridos en Chromium, Firefox, WebKit, Pixel 7 e iPhone 15          |
+| `npm run test:visual`     | Capturas de referencia (las válidas son las generadas en el CI)       |
+| `npm run size`            | Peso del build con gzip frente al presupuesto de 1,5 MB               |
+| `npm run test:lighthouse` | Lighthouse CI sobre `dist/`                                           |
+| `npm run data:fetch`      | Descarga el plano de OpenStreetMap y el relieve del IGN a `data/raw/` |
+| `npm run data:build`      | Genera `src/data/` a partir de `data/raw/`, sin conexión              |
 
 Añadir `?prueba` a la URL en un build de desarrollo o de test congela la escena y expone `window.__coria` para los tests. Añadir `?sinwebgl` muestra la versión sin WebGL.
 
@@ -44,6 +46,6 @@ Las capturas solo se comparan en Linux, en el CI. La primera ejecución las crea
 ## Licencias
 
 - Código: [MIT](LICENSE).
-- Datos del mapa: © colaboradores de OpenStreetMap, bajo ODbL.
+- Datos del mapa: © colaboradores de OpenStreetMap, bajo ODbL (detalle en [src/data/LICENSE.md](src/data/LICENSE.md)).
 - Relieve: MDT05 © Instituto Geográfico Nacional, bajo CC BY 4.0.
 - Tipografías: IM Fell English y EB Garamond, bajo OFL.

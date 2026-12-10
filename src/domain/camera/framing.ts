@@ -10,6 +10,7 @@ export type OverviewInput = {
   readonly depth: number;
   readonly centerX: number;
   readonly centerZ: number;
+  readonly centerY?: number;
   readonly fovDeg: number;
   readonly aspect: number;
   readonly elevationDeg: number;
@@ -29,12 +30,13 @@ export function overviewFraming(input: OverviewInput): Framing {
   const elevation = input.elevationDeg * DEG_TO_RAD;
   const azimuth = input.azimuthDeg * DEG_TO_RAD;
   const horizontal = distance * Math.cos(elevation);
+  const centerY = input.centerY ?? 0;
 
   return {
-    target: [input.centerX, 0, input.centerZ],
+    target: [input.centerX, centerY, input.centerZ],
     position: [
       input.centerX + horizontal * Math.sin(azimuth),
-      distance * Math.sin(elevation),
+      centerY + distance * Math.sin(elevation),
       input.centerZ + horizontal * Math.cos(azimuth),
     ],
   };

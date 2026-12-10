@@ -46,7 +46,7 @@ Documentos relacionados: [01 · Alcance](01-alcance.md) · [02 · Plano y datos]
 
 ### D-03 · Ámbito: el recinto amurallado y su borde — Aprobada (10/12/2026)
 
-La muralla ocupa unos 375 × 355 m. La maqueta abarca un rectángulo de unos **800 × 770 m** alrededor, para incluir el Puente Medieval, la ladera y la ribera del Alagón. Fuera del recinto los edificios se simplifican hasta el borde de la base de la maqueta, donde el terreno se corta y deja ver su sección, como un diorama.
+La muralla ocupa unos 375 × 355 m. La maqueta abarca un rectángulo de unos **1.110 × 770 m** alrededor, más largo hacia el sur, para incluir el Puente Medieval, la ladera y la ribera del Alagón. Fuera del recinto los edificios se simplifican hasta el borde de la base de la maqueta, donde el terreno se corta y deja ver su sección, como un diorama.
 
 ### D-04 · Ocho lugares destacados — Aprobada (10/12/2026)
 
@@ -98,20 +98,20 @@ Un script descarga los datos de OpenStreetMap (Overpass) y el relieve del IGN (W
 
 ### D-14 · Terreno: relieve real del IGN — Aprobada (10/12/2026)
 
-Se usa el **Modelo Digital del Terreno de 5 m** del IGN (licencia CC BY 4.0), que el servicio WCS del IGN entrega para la zona exacta sin descargas manuales. Comprobado el 10/12/2026:
+Se usa el **Modelo Digital del Terreno de 5 m** del IGN (licencia CC BY 4.0), que el servicio WCS del IGN entrega para la zona exacta sin descargas manuales. Comprobado el 10/12/2026 sobre la zona de la maqueta:
 
 | Punto              | Altitud |
 | ------------------ | ------- |
-| Catedral           | 265 m   |
-| Plaza de San Pedro | 263 m   |
+| Catedral           | 263 m   |
+| Plaza de San Pedro | 264 m   |
 | Borde norte        | 260 m   |
 | Puente Medieval    | 223 m   |
-| Mínimo de la zona  | 222 m   |
+| Mínimo de la zona  | 218 m   |
 | Máximo de la zona  | 268 m   |
 
-Hay **unos 42 m de desnivel** entre la Catedral y el Puente Medieval, así que el cerro se verá sin exagerar la altura. La escala vertical es 1 : 1, y queda un parámetro en `src/theme/` por si se quiere probar otra en la Fase 1.
+Hay **unos 40 m de desnivel** entre la Catedral y el Puente Medieval, así que el cerro se ve sin exagerar la altura. La escala vertical es 1 : 1: en la Fase 1 se comprobó que el cerro se lee bien así.
 
-El servicio da la altura en metros enteros. Para que no se vean escalones se interpola y se suaviza un poco. Si en la Fase 1 los 5 m se quedan cortos en escaleras y taludes, se valora el MDT de 2 m de LiDAR del CNIG, que hay que descargar a mano. Detalle en [02 · Plano y datos](02-plano-y-datos.md#terreno).
+El servicio da la altura en metros enteros. Para que no se vean escalones se interpola y se suaviza, sin mover ningún punto más de 1 m. Si en la Fase 1 los 5 m se quedan cortos en escaleras y taludes, se valora el MDT de 2 m de LiDAR del CNIG, que hay que descargar a mano. Detalle en [02 · Plano y datos](02-plano-y-datos.md#terreno).
 
 ### D-15 · React Router con URLs limpias y por idioma — Aprobada (10/12/2026)
 

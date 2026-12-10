@@ -34,13 +34,13 @@ Cobertura mínima del **100 %** en `domain`, exigida por Vitest. Ejemplos:
 
 - **Con un recorte real**: `scripts/data/__fixtures__/` guarda un trozo pequeño de la respuesta de Overpass (la Plaza de San Pedro y un tramo de muralla). El build de ese trozo se compara con una instantánea.
 - **Contrato del JSON final**: `coria.city.json` se valida con el esquema de Zod.
-- **Relieve con datos reales**: el build del GeoTIFF guardado da 265 ± 1 m en la Catedral y 223 ± 1 m en el Puente Medieval, y el suavizado no mueve ningún punto más de 1 m.
+- **Relieve con datos reales**: el build del GeoTIFF guardado da 263 ± 1 m en la Catedral y 223 ± 1 m en el Puente Medieval, y el suavizado no mueve ningún punto más de 1 m.
 - **Reglas que deben cumplirse** en el JSON final:
   - Todo dentro del rectángulo de la maqueta.
   - Cada lugar destacado tiene su edificio o su punto, y su ficha en `content`.
   - La muralla rodea el recinto: sus tramos cierran el contorno con huecos solo en las puertas.
-  - Alturas entre 2 m y la de la torre de la Catedral, que es el edificio más alto.
-  - El grafo de calles es conexo dentro de la muralla.
+  - Alturas entre 2 y 40 m. Ningún edificio de OSM tiene la altura de la Catedral; su torre llega con su modelo propio en la Fase 3, y entonces la regla pasa a ser que es el edificio más alto.
+  - El grafo de calles es conexo y llega a todo el recinto.
   - Ningún edificio queda flotando: su base está a la cota más baja del terreno bajo su planta, con 10 cm de margen.
 
 ### Textos

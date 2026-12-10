@@ -1,7 +1,11 @@
 export type RenderStats = { calls: number; triangles: number; points: number; lines: number };
 
+export type Triple = [x: number, y: number, z: number];
+
 export type TestHooks = {
   renderStats?: () => RenderStats;
+  lookAt?: (position: Triple, target: Triple) => Promise<void>;
+  groundAt?: (x: number, z: number) => number;
 };
 
 declare global {

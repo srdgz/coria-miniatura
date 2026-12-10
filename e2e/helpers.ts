@@ -1,4 +1,8 @@
 import { expect, type Page } from "@playwright/test";
+import type { LatLon } from "../src/domain/geo/projection.ts";
+import { projection } from "../src/domain/model/area.ts";
+
+const SCENE_TIMEOUT_MS = 30_000;
 
 export async function openModel(page: Page, path = "/"): Promise<void> {
   const problems: string[] = [];
@@ -15,7 +19,7 @@ export async function openModel(page: Page, path = "/"): Promise<void> {
   const reasons = () => (problems.length > 0 ? problems.join("\n") : "no console output");
 
   try {
-    await expect(ready.or(fallback).first()).toBeAttached();
+    await expect(ready.or(fallback).first()).toBeAttached({ timeout: SCENE_TIMEOUT_MS });
   } catch {
     throw new Error(`The scene never became ready:\n${reasons()}`);
   }
@@ -35,4 +39,30 @@ export async function renderStats(page: Page) {
     if (!stats) throw new Error("Test hooks are not exposed");
     return stats();
   });
+}
+
+export async function groundAt(page: Page, position: LatLon): Promise<number> {
+  const { x, z } = projection.toLocal(position);
+  return page.evaluate(
+    ([localX, localZ]) => {
+      const ground = window.__coria?.groundAt;
+      if (!ground) throw new Error("Test hooks are not exposed");
+      return ground(localX, localZ);
+    },
+    [x, z] as const,
+  );
+}
+
+export async function lookAt(page: Page, position: LatLon, distance: number, height: number): Promise<void> {
+  const { x, z } = projection.toLocal(position);
+  await page.evaluate(
+    async ([localX, localZ, away, up]) => {
+      const hooks = window.__coria;
+      if (!hooks?.lookAt || !hooks.groundAt) throw new Error("Test hooks are not exposed");
+      const ground = hooks.groundAt(localX, localZ);
+      await hooks.lookAt([localX + away * 0.6, ground + up, localZ + away * 0.8], [localX, ground, localZ]);
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    },
+    [x, z, distance, height] as const,
+  );
 }
