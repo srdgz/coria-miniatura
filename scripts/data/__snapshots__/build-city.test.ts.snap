@@ -205,7 +205,7 @@ exports[`buildCity on the Plaza de San Pedro > produces the same result as last 
       "height": 10.6,
       "holes": [],
       "id": 645338981,
-      "roof": "gabled",
+      "roof": "side-hipped",
       "zone": "intramuros",
     },
     {
@@ -273,7 +273,7 @@ exports[`buildCity on the Plaza de San Pedro > produces the same result as last 
       "height": 10.6,
       "holes": [],
       "id": 645338984,
-      "roof": "gabled",
+      "roof": "side-hipped",
       "zone": "intramuros",
     },
     {
@@ -419,7 +419,7 @@ exports[`buildCity on the Plaza de San Pedro > produces the same result as last 
       "height": 13.8,
       "holes": [],
       "id": 645339006,
-      "roof": "gabled",
+      "roof": "side-hipped",
       "zone": "extramuros",
     },
     {
@@ -525,7 +525,7 @@ exports[`buildCity on the Plaza de San Pedro > produces the same result as last 
       "height": 10.6,
       "holes": [],
       "id": 645339009,
-      "roof": "gabled",
+      "roof": "hipped",
       "zone": "intramuros",
     },
     {
@@ -593,7 +593,7 @@ exports[`buildCity on the Plaza de San Pedro > produces the same result as last 
       "height": 10.6,
       "holes": [],
       "id": 645339011,
-      "roof": "gabled",
+      "roof": "hipped",
       "zone": "intramuros",
     },
     {
@@ -679,7 +679,7 @@ exports[`buildCity on the Plaza de San Pedro > produces the same result as last 
       "height": 13.8,
       "holes": [],
       "id": 645339016,
-      "roof": "gabled",
+      "roof": "hipped",
       "zone": "extramuros",
     },
     {
@@ -799,7 +799,7 @@ exports[`buildCity on the Plaza de San Pedro > produces the same result as last 
       "height": 10.6,
       "holes": [],
       "id": 645632306,
-      "roof": "gabled",
+      "roof": "hipped",
       "zone": "intramuros",
     },
     {
@@ -1015,7 +1015,7 @@ exports[`buildCity on the Plaza de San Pedro > produces the same result as last 
       "height": 10.6,
       "holes": [],
       "id": 645632315,
-      "roof": "gabled",
+      "roof": "side-hipped",
       "zone": "intramuros",
     },
     {
@@ -1161,7 +1161,7 @@ exports[`buildCity on the Plaza de San Pedro > produces the same result as last 
       "height": 10.6,
       "holes": [],
       "id": 844171359,
-      "roof": "gabled",
+      "roof": "hipped",
       "zone": "intramuros",
     },
     {
@@ -1203,7 +1203,7 @@ exports[`buildCity on the Plaza de San Pedro > produces the same result as last 
       "height": 10.6,
       "holes": [],
       "id": 844171363,
-      "roof": "gabled",
+      "roof": "hipped",
       "zone": "intramuros",
     },
   ],

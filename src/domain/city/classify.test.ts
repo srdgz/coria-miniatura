@@ -8,6 +8,7 @@ import {
   greenKind,
   isCityWall,
   isRiver,
+  isWorship,
   isWater,
   roofShape,
   streetKind,
@@ -49,6 +50,13 @@ describe("buildingHeight", () => {
     expect(buildingHeight({ ...base, tags: { "building:levels": "2" } })).toBe(
       2 * LEVEL_HEIGHT_M + ROOF_ALLOWANCE_M,
     );
+  });
+
+  it("raises the cathedral, churches and chapels above the houses when OSM gives no height", () => {
+    expect(buildingHeight({ ...base, tags: { building: "cathedral" } })).toBe(20);
+    expect(buildingHeight({ ...base, tags: { building: "church" } })).toBe(14);
+    expect(buildingHeight({ ...base, tags: { building: "chapel" } })).toBe(8);
+    expect(buildingHeight({ ...base, tags: { building: "cathedral", height: "30" } })).toBe(30);
   });
 
   it("is deterministic for the same building", () => {
@@ -95,23 +103,45 @@ describe("roofShape", () => {
   ] as const;
 
   it("follows roof:shape from OSM", () => {
-    expect(roofShape({ "roof:shape": "flat" }, long)).toBe("flat");
-    expect(roofShape({ "roof:shape": "dome" }, long)).toBe("gabled");
+    expect(roofShape({ "roof:shape": "flat" }, long, 1)).toBe("flat");
+    expect(roofShape({ "roof:shape": "side_hipped" }, square, 1)).toBe("side-hipped");
+    expect(roofShape({ "roof:shape": "dome" }, long, 1)).not.toBe("flat");
   });
 
-  it("uses a gabled roof on long plans and a hipped one on square plans", () => {
-    expect(roofShape({}, long)).toBe("gabled");
-    expect(roofShape({}, square)).toBe("hipped");
+  it("uses a hipped roof on square plans", () => {
+    expect(roofShape({}, square, 1)).toBe("hipped");
+  });
+
+  it("spreads long plans among two, three and four slopes, the same way every time", () => {
+    const shapes = Array.from({ length: 200 }, (_, id) => roofShape({}, long, id));
+    const count = (shape: string) => shapes.filter((item) => item === shape).length;
+    expect(count("gabled")).toBeGreaterThan(60);
+    expect(count("side-hipped")).toBeGreaterThan(30);
+    expect(count("hipped")).toBeGreaterThan(30);
+    expect(shapes).toEqual(Array.from({ length: 200 }, (_, id) => roofShape({}, long, id)));
   });
 
   it("falls back to a flat roof for a degenerate plan", () => {
     expect(
-      roofShape({}, [
-        [0, 0],
-        [5, 0],
-        [10, 0],
-      ]),
+      roofShape(
+        {},
+        [
+          [0, 0],
+          [5, 0],
+          [10, 0],
+        ],
+        1,
+      ),
     ).toBe("flat");
+  });
+});
+
+describe("isWorship", () => {
+  it("recognises places of worship by their use or by their building", () => {
+    expect(isWorship({ amenity: "place_of_worship" })).toBe(true);
+    expect(isWorship({ building: "chapel" })).toBe(true);
+    expect(isWorship({ building: "house" })).toBe(false);
+    expect(isWorship({})).toBe(false);
   });
 });
 

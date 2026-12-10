@@ -56,8 +56,9 @@ Los datos en bruto se guardan en el repositorio para que `data:build` sea reprod
 6. **Estimar alturas**:
    - Con `height`, se usa tal cual.
    - Con `building:levels`, 3,2 m por planta más 1 m de cubierta.
+   - Los templos sin datos (`building` = `cathedral`, `church` o `chapel`) se estiman en 20, 14 y 8 m. Se marcan con `worship: true` para que no lleven ventanas de vivienda.
    - Sin nada, según la superficie de la planta: de 2 a 3 plantas dentro de la muralla y de 1 a 4 fuera. La elección es determinista (se basa en el id de OSM), así que el resultado es siempre el mismo.
-7. **Tejados**: a dos o cuatro aguas según la forma de la planta, salvo que OSM indique otra cosa en `roof:shape`.
+7. **Tejados**: a dos, tres o cuatro aguas, salvo que OSM indique otra cosa en `roof:shape` (`side_hipped` es el de tres aguas). Las plantas casi cuadradas llevan cuatro aguas. En las alargadas se reparte de forma determinista por el id de OSM: un 45 % a dos aguas, un 30 % a tres y un 25 % a cuatro. Al montar la escena, los faldones se calculan sobre el rectángulo mínimo que contiene la planta, con la cumbrera a lo largo del lado largo, una pendiente de 25° y como mucho 3,5 m de altura de cumbrera sobre el alero. El alero queda 1 m por debajo de la altura del edificio.
 8. **Grafo de calles** para las rutas de personas y coches: nodos en los cruces y aristas con longitud y tipo. Solo entra la red principal: los trozos que en OpenStreetMap no se unen a ninguna calle (cinco dentro de la muralla, a entre 10 y 33 m de la red) se dibujan, pero no sirven para las rutas.
 9. **Asentar en el terreno** (ver [Terreno](#terreno)): cada edificio guarda la cota de su base. Las calles y la muralla se guardan simplificadas y se densifican cada 2 m al montar la escena, para que el JSON no crezca.
 10. **Validar** con un esquema de Zod y escribir el JSON con 2 decimales en las coordenadas.
@@ -74,8 +75,9 @@ type CityData = {
     holes: Ring[];
     base: number;
     height: number;
-    roof: RoofShape;
+    roof: "flat" | "gabled" | "side-hipped" | "hipped" | "pyramidal";
     zone: "intramuros" | "extramuros";
+    worship?: true;
   }[];
   walls: {
     id: number;

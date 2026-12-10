@@ -199,6 +199,9 @@ describe("orientedBox", () => {
     );
     expect(box.length).toBeCloseTo(20, 6);
     expect(box.width).toBeCloseTo(8, 6);
+    const [centerX, centerZ] = rotate([10, 4]);
+    expect(box.center[0]).toBeCloseTo(centerX, 6);
+    expect(box.center[1]).toBeCloseTo(centerZ, 6);
   });
 
   it("puts the long side first when the hull starts on the short one", () => {
@@ -210,6 +213,9 @@ describe("orientedBox", () => {
     ]);
     expect(box.length).toBeCloseTo(12, 6);
     expect(box.width).toBeCloseTo(4, 6);
+    expect(box.center[0]).toBeCloseTo(2, 6);
+    expect(box.center[1]).toBeCloseTo(6, 6);
+    expect(Math.abs(Math.sin(box.angle))).toBeCloseTo(1, 6);
   });
 });
 

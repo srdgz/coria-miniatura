@@ -5,6 +5,7 @@ import {
   isCityWall,
   isRiver,
   isWater,
+  isWorship,
   roofShape,
   streetKind,
   streetWidth,
@@ -201,8 +202,9 @@ function makeBuilding(
     holes: cleanHoles,
     base: round(lowestUnder(terrain, footing)),
     height: round(buildingHeight({ tags, area: area(footprint), zone, id })),
-    roof: roofShape(tags, footprint),
+    roof: roofShape(tags, footprint, id),
     zone,
+    ...(isWorship(tags) ? { worship: true as const } : {}),
   };
 }
 
