@@ -1,0 +1,73 @@
+# 06 · Fases
+
+Documentos relacionados: [00 · Decisiones](00-decisiones.md) · [01 · Alcance](01-alcance.md) · [02 · Plano y datos](02-plano-y-datos.md) · [03 · Arquitectura](03-arquitectura.md) · [04 · Estilo](04-estilo.md) · [05 · Tests](05-tests.md)
+
+Cada fase se hace en su propia rama y termina con los tests en verde y la web revisada en el navegador. Se integra en `main` cuando la apruebas.
+
+## Fase 0 · Proyecto base (`main`)
+
+- Vite + React + TypeScript estricto + React Three Fiber, con un canvas que muestra la base vacía de la maqueta y una ruta de prueba.
+- Estructura de carpetas de [03 · Arquitectura](03-arquitectura.md) y reglas de capas en ESLint.
+- Un test de ejemplo en cada nivel de [05 · Tests](05-tests.md), para dejar montadas las herramientas.
+- Prettier, husky + commitlint y CI en GitHub Actions.
+- Repositorio en GitHub y proyecto en Vercel.
+- **Criterio de hecho:** el CI pasa entero y la base se ve en Vercel en el ordenador y en el móvil.
+
+## Fase 1 · Plano real (`feat/city-data`)
+
+- `data:fetch` y `data:build` con `domain/geo`, `domain/city` y `domain/terrain`.
+- `coria.city.json` y `coria.terrain.bin` generados, validados y con sus tests de contrato.
+- Edificios como bloques grises con su altura, calles, muralla, río y zonas verdes, sin estilo todavía.
+- Relieve real del IGN, con los edificios, calles, muralla y río asentados en él, y la sección del terreno en el borde.
+- `CameraControls` con los límites de la maqueta.
+- **Criterio de hecho:** superpuesta a una captura de OpenStreetMap, la maqueta coincide; el desnivel entre la Catedral y el Puente Medieval se nota sin exagerar la altura; la vista general cumple el presupuesto de llamadas de dibujo.
+
+## Fase 2 · Estilo de la ciudad (`feat/city-style`)
+
+- **Prueba de estilo** primero: papel, tinta, rayado y aguada sobre la Plaza de San Pedro y un tramo de muralla. Se para hasta que apruebes las capturas.
+- Tokens de «Plano antiguo» en `src/theme/`.
+- Tejados, fachadas, ventanas instanciadas, muralla con almenas, árboles y base de la maqueta con forma de pliego.
+- Cartela, rosa de los vientos, escala gráfica y rótulos de las calles principales.
+- Luz de día, sombras rayadas, plan B sin rayado y cámara inicial.
+- Cabecera, pie con créditos y tipografías.
+- Rutas por idioma, selector de idioma y textos de la interfaz en español, inglés y portugués.
+- **Criterio de hecho:** apruebas la prueba de estilo y después tres capturas (vista general, intramuros de cerca y la muralla) antes de seguir.
+
+## Fase 3 · Lugares (`feat/landmarks`)
+
+- Los 8 lugares modelados en código y las puertas de la muralla.
+- Marcadores numerados, leyenda con filtros y lista accesible.
+- Rutas de lugar en los tres idiomas, ficha, vuelos de cámara, anterior y siguiente, y «Explorar de cerca».
+- Textos de las fichas en los tres idiomas, con fuentes, y fotos de Commons con `data:photos`.
+- **Criterio de hecho:** los 8 lugares se reconocen al compararlos con fotos, y todas las fichas tienen fuentes y créditos en los tres idiomas.
+
+## Fase 4 · Vida y ambiente (`feat/life`)
+
+- Paseantes, coches, cigüeñas, río, nubes y banderas.
+- Ficha de los elementos animados y modo «Seguir».
+- Atardecer, Noche y Hora de Coria, con ventanas y farolas.
+- **Criterio de hecho:** la maqueta se mantiene en 60 fps en el ordenador con toda la vida activa.
+
+## Fase 5 · Móvil, accesibilidad y rendimiento (`feat/polish`)
+
+- Controles táctiles y diseño para móvil.
+- Modo sin WebGL, movimiento reducido y recuperación de contexto perdido.
+- Capturas de referencia, presupuesto de peso y Lighthouse CI.
+- **Criterio de hecho:** todos los niveles de tests en verde y probada en un móvil real.
+
+## Fase 6 · Publicación (`feat/launch`)
+
+- Página `/acerca` con el proceso, créditos y licencias.
+- Imagen para compartir (Open Graph) en cada idioma, y título, descripción y enlaces `hreflang` por ficha.
+- Revisión de los textos en inglés y portugués por una persona nativa, si es posible.
+- README con capturas y un GIF de la maqueta.
+- **Criterio de hecho:** publicada en Vercel y el enlace se ve bien al compartirlo.
+
+## Fase 7 · Opcionales
+
+Cada uno por separado y solo si te apetece:
+
+- Modo paseo en primera persona por las calles.
+- Sonido ambiente: campanas de la Catedral, cigüeñas crotorando y el río.
+- Modo Sanjuanes, con la ciudad engalanada en junio.
+- Vídeo corto para LinkedIn grabado desde la web.

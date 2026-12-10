@@ -1,0 +1,133 @@
+# 03 · Arquitectura
+
+Documentos relacionados: [00 · Decisiones](00-decisiones.md) · [01 · Alcance](01-alcance.md) · [02 · Plano y datos](02-plano-y-datos.md) · [04 · Estilo](04-estilo.md) · [05 · Tests](05-tests.md) · [06 · Fases](06-fases.md)
+
+## Stack
+
+Versiones estables consultadas el 10/12/2026. Se fijan en la Fase 0.
+
+| Pieza                  | Elección                                                                                      | Versión |
+| ---------------------- | --------------------------------------------------------------------------------------------- | ------- |
+| Interfaz               | React + React DOM                                                                             | 19.3    |
+| 3D                     | Three.js                                                                                      | 0.187   |
+| 3D en React            | @react-three/fiber                                                                            | 9.8     |
+| Utilidades 3D          | @react-three/drei (`CameraControls`, `Instances`, `Bvh`, `PerformanceMonitor`, `AdaptiveDpr`) | 10.7    |
+| Rutas                  | React Router, modo de datos, con rutas por idioma                                             | 8.5     |
+| Idiomas                | Diccionarios tipados propios y APIs `Intl` (sin i18next)                                      | —       |
+| Estado                 | Zustand                                                                                       | 5.1     |
+| Validación de datos    | Zod                                                                                           | 4.6     |
+| Build                  | Vite + @vitejs/plugin-react                                                                   | 8.4     |
+| Lenguaje               | TypeScript estricto, fijado en ~6.0 porque typescript-eslint aún no admite la 7               | 6.0     |
+| Estilos de la interfaz | CSS Modules con variables CSS generadas desde los tokens del estilo                           | —       |
+| Tipografías            | Fontsource: IM Fell English y EB Garamond variable                                            | 5.3     |
+| Sombreado              | Shaders propios en GLSL inyectados con `onBeforeCompile` (papel, tinta, rayado y aguada)      | —       |
+| Script del plano       | Node 24 ejecutando TypeScript directamente, Turf para simplificar y sharp para las fotos      | —       |
+
+No se usa GSAP: `CameraControls` ya hace los vuelos de cámara con suavizado, y las animaciones de la interfaz son transiciones CSS. Tampoco hace falta postprocesado: el estilo «Plano antiguo» se resuelve en los propios materiales (ver [04 · Estilo](04-estilo.md#cómo-se-dibuja-en-3d)).
+
+## Capas
+
+```
+scripts/
+└── data/                  Proceso del plano y del relieve: fetch, build y photos (ver 02 · Plano y datos)
+
+src/
+├── domain/                TypeScript puro: sin React, sin Three.js, sin navegador
+│   ├── geo/               Proyección a metros, polígonos, simplificación y área
+│   ├── city/              Tipos de CityData, alturas, tejados y ancho de calles
+│   ├── terrain/           Lectura de la malla de alturas e interpolación bilineal en cualquier punto
+│   ├── landmarks/         Catálogo de lugares con id estable, categorías, orden y navegación anterior/siguiente
+│   ├── i18n/              Idiomas admitidos, slugs y rutas traducidas, y paso de una URL a su equivalente en otro idioma
+│   ├── life/              Rutas sobre el grafo de calles, paseantes, coches y vuelo de cigüeñas
+│   ├── sky/               Posición del sol para Coria, ambientes de luz y transiciones
+│   ├── camera/            Encuadres: vista general, vista de cada lugar y límites de la cámara
+│   └── random.ts          Generador aleatorio con semilla, para que todo sea reproducible
+├── data/                  Datos generados (city, terrain, photos); nunca se editan a mano
+├── content/               Textos de la interfaz, fichas y créditos
+│   ├── es/                Origen: define la forma de todos los textos
+│   ├── en/                Tiene que cumplir la forma del español
+│   ├── pt/                Tiene que cumplir la forma del español
+│   └── photos.ts          Fotos elegidas de Commons, comunes a los tres idiomas
+├── theme/                 Tokens del estilo elegido: colores, materiales, luces y tipografías
+├── state/                 Store de Zustand y selectores
+├── scene/                 Todo lo que depende de React Three Fiber
+│   ├── Experience.tsx     Canvas, luces, cámara y montaje de la ciudad
+│   ├── city/              Edificios fusionados por zona, ventanas instanciadas, calles y muralla
+│   ├── landmarks/         Un componente por lugar (Catedral, Castillo, …) y su resaltado
+│   ├── nature/            Terreno, río, árboles y zonas verdes
+│   ├── life/              Personas, coches, cigüeñas, nubes y banderas
+│   ├── environment/       Cielo, sol, luna, niebla y farolas
+│   ├── camera/            CameraRig: sincroniza la URL y el store con CameraControls
+│   ├── interaction/       Paso del ratón, clic y teclado sobre la maqueta
+│   ├── cartography/       Cartela, rosa de los vientos, escala gráfica y rótulos de calles
+│   └── materials/         Papel, tinta, rayado y aguada: los fragmentos GLSL y los materiales que los usan
+├── ui/                    Componentes de interfaz normales (DOM)
+│   ├── layout/            Cabecera, menú, pie con créditos
+│   ├── landmark-panel/    Ficha, galería, datos y anterior/siguiente
+│   ├── legend/            Leyenda y filtros
+│   ├── places-list/       Lista accesible de los lugares
+│   ├── controls/          Luz, zoom, restablecer y seguir
+│   └── feedback/          Carga, sin WebGL y errores
+├── routes/                Pantallas de React Router: Home, Landmark, About, NotFound, bajo un layout por idioma
+├── platform/              Detección de WebGL, movimiento reducido, dispositivo táctil y ganchos de prueba
+└── app/                   main.tsx, router, proveedores y ErrorBoundary
+```
+
+### Reglas de dependencia
+
+Se comprueban con `eslint-plugin-boundaries`, así que el CI falla si alguien las rompe.
+
+| Capa      | Puede importar                                            |
+| --------- | --------------------------------------------------------- |
+| `domain`  | Nada de fuera de `domain`                                 |
+| `data`    | `domain` (solo tipos)                                     |
+| `content` | `domain` (solo tipos)                                     |
+| `theme`   | `domain` (solo tipos)                                     |
+| `state`   | `domain`                                                  |
+| `scene`   | `domain`, `data`, `content`, `theme`, `state`, `platform` |
+| `ui`      | `domain`, `content`, `theme`, `state`, `platform`         |
+| `routes`  | Todo lo anterior salvo `scripts`                          |
+| `app`     | Todo lo anterior                                          |
+| `scripts` | `domain`                                                  |
+
+`scene` y `ui` no se importan entre sí: comparten el estado a través de `state` y la URL. El script del plano usa las mismas funciones de `domain` que la web, así que la proyección, el cálculo de alturas y la consulta del relieve solo se escriben una vez. `scene` lee de `content` solo los textos que se dibujan en 3D, como la cartela.
+
+## Flujo de una visita a `/en/place/cathedral`
+
+1. El layout de idioma lee `en` de la URL, carga los textos en inglés con `import()` dinámico y pone `lang="en"` en el documento.
+2. La ruta `Landmark` traduce el slug `cathedral` al id estable del lugar con `domain/i18n`. Si no existe en ese idioma, muestra la 404.
+3. La ruta guarda en el store el id del lugar abierto y pinta la ficha desde `content/en`.
+4. `CameraRig` ve el cambio y pide a `domain/camera` el encuadre de la Catedral. Vuela hasta él, o corta directamente con movimiento reducido.
+5. `scene/landmarks` resalta la Catedral y apaga un poco lo demás.
+6. Al cerrar la ficha, la ruta navega a `/en` y la cámara vuelve a la vista general.
+7. Si se cambia a portugués, `domain/i18n` da la URL equivalente (`/pt/local/catedral`). Como el id del lugar no cambia, la cámara no se mueve.
+
+## Rendimiento
+
+- **Geometría estática fusionada** por zona (intramuros norte, intramuros sur, extramuros) con `mergeGeometries`: unas pocas llamadas de dibujo para cientos de edificios.
+- **InstancedMesh** para ventanas, árboles, farolas, personas, coches y cigüeñas.
+- **Colores de vértice** en lugar de muchos materiales distintos, con 4 o 5 materiales en toda la escena.
+- **Contornos de tinta fusionados**: las aristas de cada zona van en un solo `LineSegments`.
+- **Rayado con plan B**: si `PerformanceMonitor` detecta que no se llega a 30 fps, los materiales cambian a sombreado plano a dos tonos sin rayado.
+- **Sombras** de una sola luz direccional, con un mapa de sombras ajustado al encuadre y actualizado solo cuando cambia el sol.
+- **Raycasting** acelerado con `Bvh` y limitado a los lugares y a los elementos animados.
+- **`PerformanceMonitor` y `AdaptiveDpr`** bajan la resolución si el dispositivo no llega a los fotogramas objetivo.
+- **Carga en dos pasos**: primero la interfaz y la base de la maqueta, y después el JSON de la ciudad con `import()` dinámico y una animación de construcción.
+- La animación de la vida se calcula en `domain/life` con funciones puras de tiempo y se aplica en un único `useFrame` por sistema.
+
+## Errores y casos límite
+
+- **Sin WebGL**: `platform/webgl` lo detecta antes de montar el canvas y `ui/feedback` muestra la imagen fija con la lista de lugares.
+- **Fallo en la escena**: un ErrorBoundary alrededor del canvas muestra el mismo modo sin WebGL, y la interfaz sigue funcionando.
+- **Pérdida de contexto WebGL** (habitual en móviles al cambiar de app): se escucha `webglcontextlost` y se vuelve a montar el canvas.
+
+## Modo de prueba
+
+Con `?prueba` en la URL y solo en builds de desarrollo y de test (`import.meta.env.MODE !== "production"`):
+
+- El tiempo se congela en una hora fija y la aleatoriedad usa una semilla fija.
+- Los vuelos de cámara terminan al instante.
+- `window.__coria` expone `renderer.info` (llamadas de dibujo y triángulos), el estado del store y los encuadres, para los tests E2E y de rendimiento.
+- `document.body.dataset.sceneReady` marca cuándo la maqueta ha terminado de montarse.
+
+En producción este código no se incluye en el bundle.
