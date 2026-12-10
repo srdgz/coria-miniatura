@@ -11,6 +11,17 @@ export const palette = {
   desk: "#D7C6A1",
 } as const;
 
+export const draft = {
+  building: "#A9A39A",
+  outskirts: "#C4BEB4",
+  wall: "#8E8474",
+  street: "#D3C7AE",
+  footpath: "#E3D8BF",
+  green: palette.washGreen,
+  water: palette.washRiver,
+  section: "#C9B48A",
+} as const;
+
 export const categoryPigments = {
   religious: "#A23E2B",
   defensive: "#3E4F6B",

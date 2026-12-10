@@ -1,0 +1,35 @@
+import ReactThreeTestRenderer from "@react-three/test-renderer";
+import { Color, Mesh, MeshStandardMaterial } from "three";
+import { describe, expect, it } from "vitest";
+import type { Heightmap } from "../../domain/terrain/heightmap.ts";
+import { draft, palette } from "../../theme/tokens.ts";
+import { Terrain } from "./Terrain.tsx";
+
+const map: Heightmap = {
+  columns: 2,
+  rows: 2,
+  minX: -5,
+  maxX: 5,
+  minZ: -5,
+  maxZ: 5,
+  values: [220, 230, 240, 250],
+};
+const rect = { minX: -5, maxX: 5, minZ: -5, maxZ: 5 };
+const hex = (color: string) => `#${new Color(color).getHexString()}`;
+
+describe("Terrain", () => {
+  it("paints the ground as paper and the cut sides as the section colour, and takes shadows", async () => {
+    const renderer = await ReactThreeTestRenderer.create(<Terrain map={map} rect={rect} bottom={200} />);
+    const mesh: unknown = renderer.scene.findByProps({ name: "terrain" }).instance;
+    if (!(mesh instanceof Mesh)) throw new Error("terrain is not a mesh");
+    const material: unknown = mesh.material;
+    const materials = (Array.isArray(material) ? material : [material]).filter(
+      (item): item is MeshStandardMaterial => item instanceof MeshStandardMaterial,
+    );
+    expect(materials.map((item) => `#${item.color.getHexString()}`)).toEqual([
+      hex(palette.paper),
+      hex(draft.section),
+    ]);
+    expect(mesh.receiveShadow).toBe(true);
+  });
+});

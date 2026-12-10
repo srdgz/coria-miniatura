@@ -24,11 +24,14 @@ export default defineConfig({
       },
       {
         extends: true,
+        ssr: {
+          noExternal: ["@react-three/test-renderer", "@react-three/fiber"],
+          resolve: { mainFields: ["module", "main"] },
+        },
         test: {
           name: "scene",
           environment: "node",
-          include: ["src/scene/**/*.test.tsx"],
-          server: { deps: { inline: ["@react-three/test-renderer", "@react-three/fiber"] } },
+          include: ["src/scene/**/*.test.{ts,tsx}"],
         },
       },
       {
