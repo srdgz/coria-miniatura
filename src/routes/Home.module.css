@@ -1,0 +1,9 @@
+.stage {
+  position: fixed;
+  inset: 0;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+}
