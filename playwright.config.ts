@@ -19,7 +19,14 @@ export default defineConfig({
   },
   projects: [
     { name: "chromium", testIgnore: "visual/**", use: { ...devices["Desktop Chrome"] } },
-    { name: "firefox", testIgnore: "visual/**", use: { ...devices["Desktop Firefox"] } },
+    {
+      name: "firefox",
+      testIgnore: "visual/**",
+      use: {
+        ...devices["Desktop Firefox"],
+        launchOptions: { firefoxUserPrefs: { "webgl.force-enabled": true, "webgl.disabled": false } },
+      },
+    },
     { name: "webkit", testIgnore: "visual/**", use: { ...devices["Desktop Safari"] } },
     { name: "pixel", testIgnore: "visual/**", use: { ...devices["Pixel 7"] } },
     { name: "iphone", testIgnore: "visual/**", use: { ...devices["iPhone 15"] } },
