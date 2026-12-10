@@ -6,3 +6,6 @@ playwright-report
 test-results
 .lighthouseci
 package-lock.json
+data/raw
+src/data/city
+scripts/data/__fixtures__

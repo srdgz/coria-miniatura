@@ -1,17 +1,22 @@
 import type { Bbox } from "../../src/domain/geo/projection.ts";
 
-export const OVERPASS_ENDPOINT = "https://overpass-api.de/api/interpreter";
+export const OVERPASS_ENDPOINTS = [
+  "https://overpass-api.de/api/interpreter",
+  "https://overpass.private.coffee/api/interpreter",
+] as const;
 export const IGN_WCS_ENDPOINT = "https://servicios.idee.es/wcs-inspire/mdt";
 export const IGN_COVERAGE = "Elevacion4258_5";
 
-const OSM_FEATURES = [
+export const OSM_FEATURES = [
   'way["building"]',
   'relation["building"]',
   'way["barrier"="city_wall"]',
   'way["highway"]',
   'way["waterway"]',
   'way["natural"="water"]',
+  'relation["natural"="water"]',
   'way["landuse"]',
+  'relation["landuse"]',
   'way["natural"~"tree_row|wood|scrub|grassland"]',
   'node["natural"="tree"]',
   'nwr["historic"]',
@@ -26,7 +31,7 @@ function overpassBbox(bbox: Bbox): string {
 export function overpassQuery(bbox: Bbox, timeoutSeconds = 90): string {
   const area = overpassBbox(bbox);
   const features = OSM_FEATURES.map((feature) => `${feature}(${area});`).join("");
-  return `[out:json][timeout:${String(timeoutSeconds)}];(${features});out tags geom;`;
+  return `[out:json][timeout:${String(timeoutSeconds)}];(${features});out geom;`;
 }
 
 export function elevationCoverageUrl(bbox: Bbox): string {
