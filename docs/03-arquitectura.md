@@ -59,11 +59,15 @@ src/
 │   ├── environment/       Cielo, sol, luna, niebla y farolas
 │   ├── camera/            CameraRig: sincroniza la URL y el store con CameraControls
 │   ├── interaction/       Paso del ratón, clic y teclado sobre la maqueta
-│   ├── cartography/       Cartela, rosa de los vientos, escala gráfica y rótulos de calles
+│   ├── cartography/       Rótulos de calles
+│   ├── night/             Paso de día a noche y farolas
 │   └── materials/         Papel, tinta, rayado y aguada: los fragmentos GLSL y los materiales que los usan
 ├── ui/                    Componentes de interfaz normales (DOM)
 │   ├── layout/            Cabecera, menú, pie con créditos
-│   ├── landmark-panel/    Ficha, galería, datos y anterior/siguiente
+│   ├── layout/            Barra superior, menús de lugares e idioma, interruptor de luz y «Acerca de»
+│   ├── controls/          Desplegable accesible y estilos comunes de los controles
+│   ├── city/              Leyenda, «Explora la ciudad», ayuda y zoom de la vista general
+│   ├── landmark-view/     Página de un lugar: portada, capítulos, fotos, ubicación, explora más y fuentes
 │   ├── legend/            Leyenda y filtros
 │   ├── places-list/       Lista accesible de los lugares
 │   ├── controls/          Luz, zoom, restablecer y seguir
@@ -90,18 +94,19 @@ Se comprueban con `eslint-plugin-boundaries`, así que el CI falla si alguien la
 | `app`     | Todo lo anterior                                          |
 | `scripts` | `domain`                                                  |
 
-`scene` y `ui` no se importan entre sí: comparten el estado a través de `state` y la URL. El script del plano usa las mismas funciones de `domain` que la web, así que la proyección, el cálculo de alturas y la consulta del relieve solo se escriben una vez. `scene` lee de `content` solo los textos que se dibujan en 3D, como la cartela.
+`scene` y `ui` no se importan entre sí: comparten el estado a través de `state` y la URL. El script del plano usa las mismas funciones de `domain` que la web, así que la proyección, el cálculo de alturas y la consulta del relieve solo se escriben una vez. `scene` lee de `content` solo los textos que se dibujan en 3D, como los rótulos.
 
 ## Flujo de una visita a `/en/place/cathedral`
 
 1. El loader de la ruta `/en` carga los textos en inglés con `import()` dinámico. El layout de idioma los reparte por contexto y pone `lang="en-GB"` en el documento.
 2. La ruta de lugar usa la misma pantalla que la maqueta, así que el canvas no se vuelve a montar. Esa pantalla traduce el slug `cathedral` al id estable del lugar con `domain/i18n`. Si no existe en ese idioma, muestra la 404.
-3. La ruta guarda en el store el id del lugar abierto y pinta la ficha desde `content/en`.
-4. `CameraRig` ve el cambio y pide a `domain/camera` el encuadre de la Catedral, descontando la parte de la pantalla que tapa la ficha. Vuela hasta él, o corta directamente con movimiento reducido.
+3. La ruta guarda en el store el id del lugar abierto y pinta la página del lugar desde `content/en`.
+4. `CameraRig` ve el cambio y pide a `domain/camera` el encuadre de la Catedral, descontando la parte de la pantalla que tapa el texto (a la izquierda en el ordenador, abajo en el móvil). Vuela hasta él, o corta directamente con movimiento reducido.
    Un clic en la maqueta no navega desde `scene`: deja en el store el lugar pedido y la pantalla navega a su URL.
 5. `scene/landmarks` resalta la Catedral y apaga un poco lo demás.
-6. Al cerrar la ficha, la ruta navega a `/en` y la cámara vuelve a la vista general.
-7. Si se cambia a portugués, `domain/i18n` da la URL equivalente (`/pt/local/catedral`). Como el id del lugar no cambia, la cámara no se mueve.
+6. Al volver a la ciudad, la ruta navega a `/en` y la cámara vuelve a la vista general.
+
+La luz vive en el store (`lighting`), se guarda en `localStorage` y, la primera vez, sigue a `prefers-color-scheme`. La interfaz cambia sus variables CSS; la maqueta funde un uniforme compartido por todos los materiales (`nightUniform`), sin recompilar shaders. El zoom y el reinicio de la vista llegan a `CameraRig` como peticiones en el store (`viewRequest`). 7. Si se cambia a portugués, `domain/i18n` da la URL equivalente (`/pt/local/catedral`). Como el id del lugar no cambia, la cámara no se mueve.
 
 ## Rendimiento
 

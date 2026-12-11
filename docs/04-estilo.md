@@ -98,14 +98,15 @@ Como un plano de cartógrafo del siglo XVIII que ha cobrado volumen: papel envej
 
 ### La idea
 
-Un plano de Coria dibujado a mano por un cartógrafo del siglo XVIII, apoyado sobre una mesa, del que se levanta la ciudad en volumen. Todo lo que se ve tiene que poder explicarse como **papel, tinta o acuarela**. Nada brilla, nada refleja y no hay degradados digitales.
+Un plano de Coria dibujado a mano por un cartógrafo del siglo XVIII, del que se levanta la ciudad en volumen. Todo lo que se ve en la maqueta tiene que poder explicarse como **papel, tinta o acuarela**. Nada brilla, nada refleja y no hay degradados digitales.
+
+Con el rediseño, la maqueta es un **disco** recortado del plano y apoyado sobre un fondo casi blanco, y la interfaz pasa a ser la de la referencia: pastillas, etiquetas en mayúsculas espaciadas y tarjetas redondeadas, que dejan todo el protagonismo a la maqueta.
 
 ### Paleta
 
 | Uso                       | Color     | Notas                                  |
 | ------------------------- | --------- | -------------------------------------- |
-| Papel                     | `#EFE3C8` | Base de la maqueta y de los paneles    |
-| Papel en sombra           | `#E2D2AE` | Bordes del pliego y fondo de la mesa   |
+| Papel                     | `#EFE3C8` | Base de la maqueta                     |
 | Tinta                     | `#5A4632` | Contornos, rayado y textos             |
 | Fachadas                  | `#F4EBD6` |                                        |
 | Tejados                   | `#B98B6A` | Tono de referencia de la teja          |
@@ -114,6 +115,20 @@ Un plano de Coria dibujado a mano por un cartógrafo del siglo XVIII, apoyado so
 | Aguada verde              | `#9DAF86` | Huertos, césped y árboles              |
 | Aguada de río             | `#8FB3B0` |                                        |
 | Rúbrica                   | `#A23E2B` | Marcadores, números y el lugar abierto |
+
+### Paleta de la interfaz
+
+La interfaz tiene dos juegos de colores, uno de día y otro de noche, que se cambian con variables CSS. Todos los pares de texto pasan 4,5 : 1 y los de elementos gráficos 3 : 1; lo comprueba `src/theme/tokens.test.ts`.
+
+| Uso                  | Día       | Noche     | Contraste (día / noche)              |
+| -------------------- | --------- | --------- | ------------------------------------ |
+| Fondo                | `#F8F6F1` | `#171A22` |                                      |
+| Superficie (tarjeta) | `#FFFDF9` | `#222632` |                                      |
+| Línea                | `#E4DDD1` | `#3A3F4D` | Decorativa                           |
+| Tinta (texto)        | `#2A2520` | `#EFE9DE` | 14,9 : 1 / 12,5 : 1                  |
+| Texto secundario     | `#5C534A` | `#BDB4A6` | 7,0 : 1 / 8,5 : 1                    |
+| Acento y foco        | `#A23E2B` | `#F0A07F` | 6,0 : 1 / 8,3 : 1                    |
+| Pastilla activa      | `#24201C` | `#EFE9DE` | Texto invertido: 15,9 : 1 / 13,8 : 1 |
 
 ### Categorías de la leyenda
 
@@ -128,16 +143,21 @@ Los cartógrafos usaban pocos pigmentos, así que cada categoría tiene uno.
 | Plazas     | Siena    | `#8A5A3C` |
 | Naturaleza | Verdete  | `#5F7A4E` |
 
+De noche, cada pigmento tiene una versión más clara (`nightPigments`) que pasa 5,8 : 1 sobre la tarjeta oscura.
+
 ### Tipografías
 
-- **IM Fell English** (normal y cursiva, solo 400) para el título, la cartela y los nombres de los lugares. Su juego de caracteres latino incluye las tildes, la ñ, ¿ y ¡.
-- **EB Garamond** variable para todos los textos. Los datos usan sus cifras alineadas y tabulares (`font-variant-numeric: lining-nums tabular-nums`), así que no hace falta una monoespaciada.
+Las del plano antiguo (IM Fell English y EB Garamond) se leían mal en pantalla, así que se cambian por tres familias pensadas para leer, todas servidas desde el propio sitio con Fontsource:
+
+- **Newsreader** variable, con eje óptico, para títulos, el nombre de los lugares, la época en cursiva y los rótulos de las calles.
+- **Atkinson Hyperlegible Next** variable para todos los textos. Está diseñada para lectores con baja visión: distingue bien la l, la I y el 1, y la O y el 0.
+- **IBM Plex Mono** (400 y 500) para etiquetas en mayúsculas espaciadas, números, contadores, distancias y coordenadas, como en la referencia. Nunca baja de 12 px.
 
 ### Cómo se dibuja en 3D
 
 | Elemento                        | Técnica                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Papel**                       | Grano de ruido en el mismo shader del rayado, sin imágenes. La maqueta se apoya en un pliego más grande, con el borde irregular (siempre el mismo), un filete de tinta y una sombra plana desplazada sobre la mesa.                                                                                                                                                                                                                                                                 |
+| **Papel**                       | Grano de ruido en el mismo shader del rayado, sin imágenes. La maqueta es un disco de 330 m de radio con su corte de tierra rayado alrededor y una sombra suave debajo. Del plano solo entra lo que cabe entero en el disco.                                                                                                                                                                                                                                                        |
 | **Contornos de tinta**          | `EdgesGeometry` con un ángulo mínimo de 30°. En la ciudad, las aristas de cada zona se fusionan en un solo `LineSegments`, así que son pocas llamadas de dibujo. En los lugares destacados la línea es más gruesa.                                                                                                                                                                                                                                                                  |
 | **Sombras con rayado**          | Shader propio inyectado en el material con `onBeforeCompile`. Donde la luz baja de un umbral aparecen líneas paralelas, y más abajo un segundo rayado cruzado. Las líneas se calculan en el espacio del mundo (proyección triplanar), para que no «resbalen» al mover la cámara, y su grosor se corrige con `fwidth` para que se vean igual de cerca que de lejos.                                                                                                                  |
 | **Sombras proyectadas**         | El mismo rayado aplicado sobre el mapa de sombras del suelo, en lugar de zonas oscuras.                                                                                                                                                                                                                                                                                                                                                                                             |
@@ -152,30 +172,49 @@ Los cartógrafos usaban pocos pigmentos, así que cada categoría tiene uno.
 
 No se usa postprocesado. El viñeteado y el tono de la mesa se hacen con CSS detrás del canvas transparente.
 
-### Detalles de cartografía
+### Encuadre
 
-El pliego deja un margen ancho al sur (150 m) para estas tres piezas, pintadas en un canvas sobre el papel. La vista general encuadra el pliego entero: la cámara se aleja lo justo para que quepan las esquinas del pliego, con el pliego centrado en pantalla. En horizontal mira desde el sudeste (azimut 35°, elevación 38°); en vertical, casi desde el sur y algo más alta (12° y 46°), para que el pliego llene la pantalla del móvil.
+El disco se centra entre el recinto amurallado y el Puente Medieval. La vista general lo encuadra entero con algo de aire alrededor (margen 1,32), para que la maqueta se vea pequeña y completa entre la barra superior y los controles de abajo. En horizontal mira desde el sudeste (azimut 35°, elevación 38°); en vertical, casi desde el sur y algo más alta (12° y 46°).
 
-- **Cartela** en el centro del margen con el nombre completo en el idioma activo («Coria, la ciudad amurallada, en miniatura») en IM Fell English, doble filete y volutas.
-- **Rosa de los vientos** a la derecha, apuntando al norte real. Como está dibujada sobre el pliego, gira con la cámara.
-- **Escala gráfica** a la izquierda, en metros y en varas castellanas (1 vara = 0,8359 m), de 0 a 200 en tramos de 50.
+La cartela, la rosa de los vientos y la escala gráfica se retiran: el nombre ya está en la barra superior y la maqueta gira, así que la rosa confundía más que orientaba.
+
 - **Marcadores** de los lugares con el número en rojo de rúbrica, dentro de un círculo doble a tinta.
 
 ### Ambientes de luz
 
-| Ambiente      | Cómo se ve                                                                                                                                    |
-| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| Día           | Papel limpio, sol alto y rayado ligero                                                                                                        |
-| Atardecer     | El papel amarillea, las sombras se alargan y el rayado se densifica                                                                           |
-| Noche         | «El plano a la luz de una vela»: papel y tinta en sepia oscuro, un círculo de luz cálida que sigue a la cámara y ventanas y farolas en dorado |
-| Hora de Coria | Pasa entre los tres según la posición real del sol                                                                                            |
+| Ambiente      | Cómo se ve                                                                                                                                                                                    |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Día           | Papel limpio, sol alto y rayado ligero, sobre fondo casi blanco                                                                                                                               |
+| Noche         | El papel se tiñe de azul pizarra, la tinta se oscurece, más de la mitad de las ventanas se encienden en ámbar y las calles se llenan de farolas. De lejos, las ventanas son un moteado cálido |
+| Atardecer     | Fase 4: el papel amarillea, las sombras se alargan y el rayado se densifica                                                                                                                   |
+| Hora de Coria | Fase 4: pasa entre los tres según la posición real del sol                                                                                                                                    |
+
+El paso entre día y noche dura 0,9 s (inmediato con movimiento reducido). Lo hace un solo uniforme compartido por todos los materiales, así que no se recompila ningún shader. La primera visita sigue la preferencia de color del sistema y después se recuerda la elección.
 
 ### Interfaz
 
-- Paneles de papel con un filete doble a tinta en el borde, sin desenfoque ni sombras de interfaz moderna.
-- Fichas con letra capitular en la primera palabra y un florón como separador.
-- Botones con borde de tinta. Al pasar el ratón, la tinta se rellena.
-- Contraste comprobado sobre el papel: tinta 7,0 : 1, rúbrica 5,1 : 1 e índigo 6,5 : 1, válidos para texto. El ocre (3,1 : 1) y el verdete (3,8 : 1) solo cumplen el mínimo de elementos gráficos, así que en la leyenda se usan como muestra de color y el texto va siempre en tinta.
+Sigue la referencia:
+
+- **Barra superior**: a la izquierda, «Coria» en Newsreader con el subtítulo en mono; a la derecha, una pastilla con «Explorar la ciudad», «Lugares ▾» y «Acerca de», el idioma en un desplegable («ES ▾»), el interruptor «Día / Noche» y un botón redondo para volver a la vista inicial. En pantallas estrechas la navegación se pliega en un botón de menú.
+- **Lugares ▾** lista los 8 lugares numerados («01 Catedral…») con el punto de su categoría a la derecha.
+- **Leyenda** en una tarjeta abajo a la izquierda, con el punto de color, el nombre y el número de lugares de cada categoría. En el móvil es una fila de pastillas.
+- **«Explora la ciudad ↑»** en una pastilla oscura abajo en el centro, que abre el primer lugar, con la ayuda de gestos debajo y los créditos centrados al pie.
+- **Zoom** + y − abajo a la derecha.
+- **Acerca de** en un diálogo modal.
+
+### Pantalla de carga
+
+El perfil de la catedral (un solo trazo SVG) se dibuja a tinta sobre una línea de suelo, se rellena de una aguada carmín muy suave y vuelve a empezar mientras carga la maqueta, con «Dibujando Coria…» en mono debajo. Al terminar se funde en 0,7 s. Con movimiento reducido el dibujo aparece ya completo y quieto.
+
+### Accesibilidad (WCAG 2.2 AA)
+
+- Contraste comprobado en tests para los dos juegos de colores (1.4.3 y 1.4.11).
+- Objetivos de al menos 24 × 24 px (2.5.8); los botones redondos miden 44 px.
+- El foco nunca queda tapado por la barra superior (2.4.11): la página de lugar reserva ese espacio al desplazarse.
+- Los desplegables siguen el patrón de divulgación: botón con `aria-expanded`, Esc cierra y devuelve el foco, y se cierran al salir con el tabulador o pulsar fuera.
+- El nombre accesible de cada control contiene su texto visible (2.5.3).
+- El día y la noche, los filtros y «Explorar de cerca» son botones con `aria-pressed`; el filtro anuncia cuántos lugares se ven.
+- Todo se maneja con teclado, y el movimiento se reduce si el sistema lo pide.
 
 ### Resaltado de un lugar
 

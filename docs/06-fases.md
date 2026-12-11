@@ -26,8 +26,8 @@ Cada fase se hace en su propia rama y termina con los tests en verde y la web re
 
 - **Prueba de estilo** primero: papel, tinta, rayado y aguada sobre la Plaza de San Pedro y un tramo de muralla. Se para hasta que apruebes las capturas.
 - Tokens de «Plano antiguo» en `src/theme/`.
-- Tejados a dos, tres y cuatro aguas, fachadas, ventanas dibujadas en el shader, muralla con almenas, árboles y base de la maqueta con forma de pliego.
-- Cartela, rosa de los vientos, escala gráfica y rótulos de las calles principales.
+- Tejados a dos, tres y cuatro aguas, fachadas, ventanas dibujadas en el shader, muralla con almenas, árboles y base de la maqueta con forma de pliego (sustituida por un disco en el rediseño).
+- Cartela, rosa de los vientos, escala gráfica (retiradas en el rediseño) y rótulos de las calles principales.
 - Luz de día, sombras rayadas, plan B sin rayado y cámara inicial.
 - Cabecera, pie con créditos y tipografías.
 - Rutas por idioma, selector de idioma y textos de la interfaz en español, inglés y portugués.
@@ -41,11 +41,24 @@ Cada fase se hace en su propia rama y termina con los tests en verde y la web re
 - Textos de las fichas en los tres idiomas, con fuentes, y fotos de Commons con `data:photos`.
 - **Criterio de hecho:** los 8 lugares se reconocen al compararlos con fotos, y todas las fichas tienen fuentes y créditos en los tres idiomas.
 
+## Rediseño (`feat/redesign`)
+
+Entre la Fase 3 y la 4, a partir de la revisión de lo hecho:
+
+- Maqueta redonda y más pequeña, centrada en el recinto amurallado y el Puente Medieval, sobre un fondo casi blanco. Sin cartela, rosa de los vientos ni escala.
+- Tipografías más legibles: Newsreader, Atkinson Hyperlegible Next e IBM Plex Mono.
+- Menús como los de la referencia: barra con «Explorar la ciudad», «Lugares» y «Acerca de», idioma en un desplegable, interruptor de día y noche, reinicio de la vista, leyenda en tarjeta, «Explora la ciudad», ayuda y zoom.
+- Página de lugar como la de la referencia, con nuestro contenido.
+- Pantalla de carga con el perfil de la catedral dibujándose.
+- Noche completa: cielo y suelo oscuros, ventanas encendidas y farolas. Se adelanta desde la Fase 4.
+- Revisión WCAG 2.2 AA.
+- **Criterio de hecho:** todos los niveles de tests en verde, sin violaciones de axe de día ni de noche.
+
 ## Fase 4 · Vida y ambiente (`feat/life`)
 
 - Paseantes, coches, cigüeñas, río, nubes y banderas.
 - Ficha de los elementos animados y modo «Seguir».
-- Atardecer, Noche y Hora de Coria, con ventanas y farolas.
+- Atardecer y Hora de Coria. La noche ya llegó con el rediseño.
 - **Criterio de hecho:** la maqueta se mantiene en 60 fps en el ordenador con toda la vida activa.
 
 ## Fase 5 · Móvil, accesibilidad y rendimiento (`feat/polish`)
