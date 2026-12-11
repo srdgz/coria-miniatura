@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { groundAt, openModel } from "./helpers.ts";
+import { cameraState, groundAt, nightLevel, openModel } from "./helpers.ts";
 
 test.describe("model page", () => {
   test("draws the model and hides the loading message", async ({ page }) => {
@@ -32,6 +32,36 @@ test.describe("model page", () => {
     await openModel(page);
     const results = await new AxeBuilder({ page }).analyze();
     expect(results.violations).toEqual([]);
+  });
+
+  test("turns the model to night and back, and remembers the choice", async ({ page }) => {
+    await openModel(page);
+    expect(await nightLevel(page)).toBe(0);
+    await page.getByRole("button", { name: "Noche" }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-lighting", "night");
+    await expect.poll(() => nightLevel(page)).toBe(1);
+    const results = await new AxeBuilder({ page }).analyze();
+    expect(results.violations).toEqual([]);
+    await openModel(page);
+    await expect(page.getByRole("button", { name: "Noche" })).toHaveAttribute("aria-pressed", "true");
+    await page.getByRole("button", { name: "Día" }).click();
+    await expect.poll(() => nightLevel(page)).toBe(0);
+  });
+
+  test("zooms in and out and goes back to the starting view", async ({ page }) => {
+    await openModel(page);
+    const span = async () => {
+      const camera = await cameraState(page);
+      return Math.hypot(...camera.position.map((value, index) => value - (camera.target[index] ?? 0)));
+    };
+    const start = await span();
+    await page.getByRole("button", { name: "Acercar" }).click();
+    await expect.poll(span).toBeLessThan(start * 0.9);
+    await page.getByRole("button", { name: "Alejar" }).click();
+    await page.getByRole("button", { name: "Alejar" }).click();
+    await expect.poll(span).toBeGreaterThan(start);
+    await page.getByRole("button", { name: "Volver a la vista inicial" }).click();
+    await expect.poll(span).toBeCloseTo(start, 0);
   });
 
   test("falls back to an explanation without WebGL", async ({ page }) => {

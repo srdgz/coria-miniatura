@@ -4,15 +4,18 @@ Documentos relacionados: [00 · Decisiones](00-decisiones.md) · [02 · Plano y 
 
 ## La experiencia
 
-Al entrar se ve la maqueta completa desde arriba, en diagonal, mientras se carga. La cámara baja despacio hasta la vista general. A partir de ahí la persona puede:
+Mientras se carga, una pantalla dibuja a tinta el perfil de la catedral, trazo a trazo, sobre una línea de suelo. Después aparece la maqueta: un disco centrado en el recinto amurallado y el Puente Medieval, sobre un fondo casi blanco. A partir de ahí la persona puede:
 
 - **Mirar la maqueta**: arrastrar para girar, rueda o pellizco para acercar, WASD o flechas para moverse y doble clic para centrar.
-- **Abrir un lugar** desde la maqueta, la lista o la URL: la cámara vuela hasta él y se abre su ficha.
+- **Abrir un lugar** desde la maqueta, el menú «Lugares», el botón «Explora la ciudad» o la URL: la cámara vuela hasta él y se abre su página.
 - **Filtrar por categoría** con la leyenda: las demás categorías se apagan en la maqueta.
-- **Cambiar la luz**: Día, Atardecer, Noche y Hora de Coria.
+- **Cambiar la luz** entre Día y Noche con el interruptor de la barra superior. Atardecer y Hora de Coria llegan en la Fase 4.
 - **Seguir** a una cigüeña, una persona o un coche con la tecla F o el botón «Seguir».
-- **Volver** a la vista general con «Restablecer cámara» o la tecla Esc.
-- **Cambiar de idioma** entre español, inglés y portugués desde la cabecera, sin perder el lugar abierto ni la posición de la cámara.
+- **Acercar y alejar** con los botones + y − de la esquina inferior derecha.
+- **Volver** a la vista general con el botón redondo de la barra superior o la tecla Esc.
+- **Cambiar de idioma** entre español, inglés y portugués con el desplegable de la barra superior, sin perder el lugar abierto ni la posición de la cámara.
+
+Toda la interfaz cumple las WCAG 2.2 en el nivel AA (ver «Accesibilidad» en [04 · Estilo](04-estilo.md)).
 
 ## Pantallas
 
@@ -20,20 +23,20 @@ Rutas en español. Las de inglés y portugués llevan el prefijo `/en` o `/pt` y
 
 | Ruta           | Qué muestra                                                              |
 | -------------- | ------------------------------------------------------------------------ |
-| `/`            | La maqueta, la cabecera, la leyenda, la lista de lugares y los controles |
-| `/lugar/:slug` | La maqueta con la cámara en el lugar y su ficha abierta                  |
-| `/acerca`      | Qué es el proyecto, cómo se hizo, créditos y licencias                   |
+| `/`            | La maqueta, la barra superior, la leyenda, «Explora la ciudad» y el zoom |
+| `/lugar/:slug` | La maqueta con la cámara en el lugar y su página por encima              |
+| «Acerca de»    | Diálogo desde la barra superior: qué es, cómo se hizo y créditos         |
 | Cualquier otra | Página 404 que vuelve a la maqueta                                       |
 
-### Ficha de un lugar
+### Página de un lugar
 
-- Nombre, categoría y época.
-- Un texto breve (unas 120 palabras), escrito con fuentes citadas al final de la ficha.
-- Tres datos destacados, por ejemplo «Siglos XV–XVIII» o «Torre de 4 plantas».
-- Galería de fotos de Wikimedia Commons con autor y licencia.
-- Enlace «Cómo llegar» a OpenStreetMap.
-- Botón «Explorar de cerca», que acerca la cámara y la hace girar alrededor del lugar.
-- «Anterior» y «Siguiente» para recorrer los 8 lugares en orden, con el contador «03 / 08».
+Sigue la estructura de la referencia con nuestro contenido. La maqueta queda fija detrás, con el lugar encuadrado a un lado del texto, y la página se desplaza por encima:
+
+- **Portada**: contador y categoría («03 / 08 · Defensivo»), el nombre en grande, la época en cursiva, la primera frase del texto, las coordenadas, «Explorar de cerca» y «Cómo llegar».
+- **Capítulos** en tarjetas sobre la maqueta: «Historia» (el resto del texto, unas 120 palabras en total, con fuentes) y «Datos destacados» (tres datos).
+- Después, en una hoja opaca: **Fotografías** de Wikimedia Commons con autor y licencia; **Ubicación**, con un plano de las posiciones de los 8 lugares y las distancias en línea recta a los otros 7; **Explora más**, con una tarjeta por lugar ordenada por distancia y «Anterior» y «Siguiente»; **Fuentes**; y «Volver a la ciudad».
+- Unos puntos a la derecha llevan a cada capítulo.
+- La línea de tiempo y las partes del edificio con puntos señalados se dejan para más adelante: necesitan contenido nuevo.
 
 ## Lugares
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { landmarkById } from "../../domain/landmarks/catalogue.ts";
 import { block, combine } from "../../domain/landmarks/shapes.ts";
-import type { MarginCanvas } from "../cartography/margin.ts";
+import type { PaintCanvas } from "../cartography/canvasTexture.ts";
 import { markerPlacements, markerScale, paintMarker } from "./markers.ts";
 
 const square = [
@@ -43,7 +43,7 @@ describe("paintMarker", () => {
   it("draws a double ink ring on paper with the number in rubric", () => {
     const calls: string[] = [];
     let arcs = 0;
-    const canvas: MarginCanvas = {
+    const canvas: PaintCanvas = {
       fillStyle: "",
       strokeStyle: "",
       lineWidth: 1,

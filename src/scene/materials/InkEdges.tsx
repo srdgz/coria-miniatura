@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from "react";
 import type { BufferGeometry } from "three";
-import { inkStyle } from "../../theme/tokens.ts";
+import { useAppStore } from "../../state/store.ts";
+import { inkStyle, nightStyle } from "../../theme/tokens.ts";
 import { inkEdges } from "./inked.ts";
 
 type InkEdgesProps = {
@@ -18,6 +19,7 @@ export function InkEdges({
   color = inkStyle.color,
   opacity = inkStyle.edgeOpacity,
 }: InkEdgesProps) {
+  const night = useAppStore((state) => state.lighting === "night");
   const edges = useMemo(() => inkEdges(geometry, thresholdDeg), [geometry, thresholdDeg]);
   useEffect(
     () => () => {
@@ -28,7 +30,7 @@ export function InkEdges({
 
   return (
     <lineSegments name={name} geometry={edges}>
-      <lineBasicMaterial color={color} transparent opacity={opacity} />
+      <lineBasicMaterial color={night ? nightStyle.ink : color} transparent opacity={opacity} />
     </lineSegments>
   );
 }

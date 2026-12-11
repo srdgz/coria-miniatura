@@ -127,7 +127,12 @@ export type PlaceInput = {
   readonly azimuthDeg: number;
   readonly margin: number;
   readonly minDistance: number;
-  readonly covered: { readonly top: number; readonly right: number; readonly bottom: number };
+  readonly covered: {
+    readonly top: number;
+    readonly right: number;
+    readonly bottom: number;
+    readonly left: number;
+  };
 };
 
 export type PlaceFraming = Framing & { readonly focal: readonly [x: number, y: number] };
@@ -139,6 +144,7 @@ const clamp = (value: number, max: number) => Math.min(Math.max(value, 0), max);
 
 export function placeFraming(input: PlaceInput): PlaceFraming {
   const right = clamp(input.covered.right, MAX_COVERED);
+  const left = clamp(input.covered.left, MAX_COVERED - right);
   const bottom = clamp(input.covered.bottom, MAX_COVERED);
   const top = clamp(input.covered.top, MAX_COVERED_HEIGHT - bottom);
   const tanV = Math.tan((input.fovDeg / 2) * DEG_TO_RAD);
@@ -152,7 +158,7 @@ export function placeFraming(input: PlaceInput): PlaceFraming {
     bottom: box.bottom,
     top: box.top,
     fovDeg: (2 * Math.atan(visibleTanV)) / DEG_TO_RAD,
-    aspect: (input.aspect * (1 - right)) / (1 - top - bottom),
+    aspect: (input.aspect * (1 - left - right)) / (1 - top - bottom),
     elevationDeg: input.elevationDeg,
     azimuthDeg: input.azimuthDeg,
     margin: input.margin,
@@ -164,7 +170,7 @@ export function placeFraming(input: PlaceInput): PlaceFraming {
   return {
     target: fitted.target,
     position,
-    focal: [right * tanV * input.aspect * distance, (top - bottom) * tanV * distance],
+    focal: [(right - left) * tanV * input.aspect * distance, (top - bottom) * tanV * distance],
   };
 }
 

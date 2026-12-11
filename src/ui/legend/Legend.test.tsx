@@ -8,6 +8,14 @@ afterEach(() => {
 });
 
 describe("Legend", () => {
+  it("counts the places in each category", async () => {
+    const screen = await inLocale("es", "/", <Legend />);
+    await expect.element(screen.getByRole("heading", { name: "Leyenda de la ciudad" })).toBeVisible();
+    const religious = screen.getByRole("button", { name: "Religioso" });
+    await expect.element(religious).toBeVisible();
+    expect(religious.element().textContent).toBe("Religioso03");
+  });
+
   it("filters by one category at a time and tells the screen reader what is shown", async () => {
     const screen = await inLocale("es", "/", <Legend />);
     await expect.element(screen.getByRole("status")).toHaveTextContent("Se ven los 8 lugares.");

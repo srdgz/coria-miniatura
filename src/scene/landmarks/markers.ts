@@ -1,6 +1,6 @@
 import type { Category, Landmark, LandmarkId } from "../../domain/landmarks/catalogue.ts";
 import { modelTop, type LandmarkModel } from "../../domain/landmarks/shapes.ts";
-import type { MarginCanvas } from "../cartography/margin.ts";
+import type { PaintCanvas } from "../cartography/canvasTexture.ts";
 import type { HeightAt } from "../geometry/builders.ts";
 
 export type LandmarkEntry = { readonly landmark: Landmark; readonly model: LandmarkModel };
@@ -42,7 +42,7 @@ export type MarkerStyle = {
   readonly family: string;
 };
 
-export function paintMarker(canvas: MarginCanvas, size: number, label: string, style: MarkerStyle) {
+export function paintMarker(canvas: PaintCanvas, size: number, label: string, style: MarkerStyle) {
   const middle = size / 2;
   canvas.clearRect(0, 0, size, size);
   canvas.fillStyle = style.paper;

@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   ALAGON_SOUTH_BANK_LAT,
+  MODEL_DISC,
+  allInsideDisc,
+  discBounds,
+  insideDisc,
   MODEL_BBOX,
   ORIGIN,
   WALLED_BBOX,
@@ -46,5 +50,54 @@ describe("groundDatum", () => {
   it("sits a couple of metres below the lowest ground, on a whole metre", () => {
     expect(groundDatum(218.1)).toBe(216);
     expect(groundDatum(222)).toBe(220);
+  });
+});
+
+describe("model disc", () => {
+  const walled = { x: [-187, 185], z: [-177, 179] };
+
+  it("holds the whole walled precinct and the Medieval Bridge with room to spare", () => {
+    for (const x of walled.x)
+      for (const z of walled.z.map((value) => value * 0.7))
+        expect(insideDisc(MODEL_DISC, [x * 0.7, z], 20)).toBe(true);
+    expect(insideDisc(MODEL_DISC, [0, -177], 20)).toBe(true);
+    expect(insideDisc(MODEL_DISC, [-50, 381], 20)).toBe(true);
+  });
+
+  it("stays inside the area the city data and the terrain cover", () => {
+    const rect = discBounds(MODEL_DISC);
+    const base = modelBase().rect;
+    expect(rect.minX).toBeGreaterThan(base.minX);
+    expect(rect.maxX).toBeLessThan(base.maxX);
+    expect(rect.minZ).toBeGreaterThan(base.minZ);
+    expect(rect.maxZ).toBeLessThan(base.maxZ);
+    expect(rect.maxX - rect.minX).toBe(2 * MODEL_DISC.radius);
+  });
+
+  it("keeps a shape only when every point of it lies inside", () => {
+    const disc = { centerX: 0, centerZ: 0, radius: 10 };
+    expect(
+      allInsideDisc(disc, [
+        [0, 0],
+        [6, 8],
+      ]),
+    ).toBe(true);
+    expect(
+      allInsideDisc(
+        disc,
+        [
+          [0, 0],
+          [6, 8],
+        ],
+        1,
+      ),
+    ).toBe(false);
+    expect(
+      allInsideDisc(disc, [
+        [0, 0],
+        [11, 0],
+      ]),
+    ).toBe(false);
+    expect(allInsideDisc(disc, [])).toBe(false);
   });
 });

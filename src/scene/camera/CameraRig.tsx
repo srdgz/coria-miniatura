@@ -11,8 +11,7 @@ import {
 import { cameraLimits } from "../../domain/camera/limits.ts";
 import type { LandmarkId } from "../../domain/landmarks/catalogue.ts";
 import type { Box } from "../../domain/landmarks/shapes.ts";
-import { modelBase } from "../../domain/model/area.ts";
-import { sheetBounds } from "../../domain/model/sheet.ts";
+import { MODEL_DISC, discBounds } from "../../domain/model/area.ts";
 import { prefersReducedMotion } from "../../platform/media.ts";
 import { exposeTestHook, isTestMode, type Triple } from "../../platform/test-hooks.ts";
 import { useAppStore } from "../../state/store.ts";
@@ -25,6 +24,7 @@ type CameraRigProps = {
 };
 
 const DEG_TO_RAD = Math.PI / 180;
+const ZOOM_STEP = 0.25;
 const SCREEN_UP = new Vector3(1, -1, 1);
 
 const triple = (vector: Vector3): Triple => [vector.x, vector.y, vector.z];
@@ -38,17 +38,18 @@ export function CameraRig({ centerY, top, places }: CameraRigProps) {
   const open = useAppStore((state) => state.openLandmark);
   const exploring = useAppStore((state) => state.exploring);
   const setExploring = useAppStore((state) => state.setExploring);
+  const viewRequest = useAppStore((state) => state.viewRequest);
   const instant = useMemo(() => isTestMode() || prefersReducedMotion(), []);
-  const base = modelBase();
-  const sheet = useMemo(() => {
-    const bounds = sheetBounds(base.rect);
-    return {
-      width: bounds.maxX - bounds.minX,
-      depth: bounds.maxZ - bounds.minZ,
-      centerX: (bounds.minX + bounds.maxX) / 2,
-      centerZ: (bounds.minZ + bounds.maxZ) / 2,
-    };
-  }, [base]);
+  const rect = useMemo(() => discBounds(MODEL_DISC), []);
+  const sheet = useMemo(
+    () => ({
+      width: rect.maxX - rect.minX,
+      depth: rect.maxZ - rect.minZ,
+      centerX: MODEL_DISC.centerX,
+      centerZ: MODEL_DISC.centerZ,
+    }),
+    [rect],
+  );
 
   const aspect = width / Math.max(height, 1);
   const overview = useMemo(() => {
@@ -68,8 +69,8 @@ export function CameraRig({ centerY, top, places }: CameraRigProps) {
   const limits = useMemo(() => {
     const [px, py, pz] = overview.position;
     const [tx, ty, tz] = overview.target;
-    return cameraLimits({ ...base.rect, top, overviewDistance: Math.hypot(px - tx, py - ty, pz - tz) });
-  }, [base, overview, top]);
+    return cameraLimits({ ...rect, top, overviewDistance: Math.hypot(px - tx, py - ty, pz - tz) });
+  }, [rect, overview, top]);
 
   useEffect(() => {
     const current = controls.current;
@@ -111,6 +112,19 @@ export function CameraRig({ centerY, top, places }: CameraRigProps) {
     void current.setFocalOffset(view.focal[0], -view.focal[1], 0, animate);
     void current.setLookAt(...view.position, ...view.target, animate);
   }, [overview, limits, aspect, open, exploring, places, instant]);
+
+  useEffect(() => {
+    const current = controls.current;
+    if (current === null || viewRequest === null) return;
+    const animate = !instant;
+    if (viewRequest.kind === "reset") {
+      void current.setFocalOffset(0, 0, 0, animate);
+      void current.setLookAt(...overview.position, ...overview.target, animate);
+      return;
+    }
+    const step = current.distance * ZOOM_STEP;
+    void current.dolly(viewRequest.kind === "zoom-in" ? step : -step, animate);
+  }, [viewRequest, overview, instant]);
 
   useFrame((_, delta) => {
     if (!exploring || instant) return;

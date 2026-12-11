@@ -1,6 +1,14 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { cameraState, landmarkStates, markerAt, openModel, showPlaces, sketchedCity } from "./helpers.ts";
+import {
+  cameraState,
+  chooseLanguage,
+  landmarkStates,
+  markerAt,
+  openModel,
+  openPlacesMenu,
+  sketchedCity,
+} from "./helpers.ts";
 
 const CATHEDRAL: readonly [number, number] = [-48, 108];
 
@@ -8,11 +16,14 @@ const span = (camera: { position: number[]; target: number[] }) =>
   Math.hypot(...camera.position.map((value, index) => value - (camera.target[index] ?? 0)));
 
 test.describe("places", () => {
-  test("lists the eight places, each linking to its page", async ({ page }) => {
+  test("lists the eight places in the places menu, each linking to its page", async ({ page }) => {
     await openModel(page);
-    await showPlaces(page);
-    const panel = page.getByRole("complementary", { name: "Lugares y leyenda" });
-    const links = panel.getByRole("list").last().getByRole("link");
+    await openPlacesMenu(page);
+    const links = page
+      .getByRole("navigation", { name: "Principal" })
+      .getByRole("list")
+      .nth(1)
+      .getByRole("link");
     await expect(links).toHaveCount(8);
     await expect(links.first()).toHaveAttribute("href", "/lugar/catedral");
     expect((await landmarkStates(page)).map(({ markerOpacity }) => markerOpacity)).toEqual(Array(8).fill(1));
@@ -20,8 +31,7 @@ test.describe("places", () => {
 
   test("dims the other categories on the model when the legend picks one", async ({ page }) => {
     await openModel(page);
-    await showPlaces(page);
-    const panel = page.getByRole("complementary", { name: "Lugares y leyenda" });
+    const panel = page.getByRole("region", { name: "Leyenda de la ciudad" });
     await panel.getByRole("button", { name: "Defensivo" }).click();
     await expect(panel.getByRole("status")).toHaveText("Se ven los lugares de la categoría Defensivo: 2.");
     await expect
@@ -31,12 +41,12 @@ test.describe("places", () => {
     expect(states.find(({ id }) => id === "cathedral")?.markerOpacity).toBeLessThan(1);
   });
 
-  test("opens the cathedral from the list: its card, its framing and the city sketched around it", async ({
+  test("opens the cathedral from the menu: its page, its framing and the city sketched around it", async ({
     page,
   }) => {
     await openModel(page);
     const overview = await cameraState(page);
-    await showPlaces(page);
+    await openPlacesMenu(page);
     await page.getByRole("link", { name: /Catedral de Santa María/ }).click();
     await expect(page).toHaveURL("/lugar/catedral");
     await expect(page).toHaveTitle("Catedral de Santa María de la Asunción · Coria en miniatura");
@@ -58,13 +68,13 @@ test.describe("places", () => {
   test("keeps the place and the camera when the language changes", async ({ page }) => {
     await openModel(page, "/lugar/catedral");
     const camera = await cameraState(page);
-    await page.getByRole("navigation", { name: "Idioma" }).getByRole("link", { name: "English" }).click();
+    await chooseLanguage(page, "Idioma", "English");
     await expect(page).toHaveURL("/en/place/cathedral");
     await expect(page.locator("html")).toHaveAttribute("lang", "en-GB");
     await expect(page.getByRole("heading", { level: 2 })).toHaveText(
       "Cathedral of Santa María de la Asunción",
     );
-    await page.getByRole("navigation", { name: "Language" }).getByRole("link", { name: "Português" }).click();
+    await chooseLanguage(page, "Language", "Português");
     await expect(page).toHaveURL("/pt/local/catedral");
     await expect(page.locator("html")).toHaveAttribute("lang", "pt-PT");
     expect(await cameraState(page)).toEqual(camera);
@@ -97,8 +107,21 @@ test.describe("places", () => {
     await openModel(page, "/lugar/castillo");
     await page.keyboard.press("Escape");
     await expect(page).toHaveURL("/");
-    await expect(page.getByRole("complementary", { name: "Lugares y leyenda" })).toBeAttached();
+    await expect(page.getByRole("region", { name: "Leyenda de la ciudad" })).toBeAttached();
     await expect.poll(() => sketchedCity(page)).toBe(false);
+  });
+
+  test("lists the distances to the other seven places and links them", async ({ page }) => {
+    await openModel(page, "/lugar/castillo");
+    const location = page.getByRole("region", { name: "Ubicación" });
+    await expect(location.getByRole("listitem")).toHaveCount(7);
+    const more = page.getByRole("region", { name: "Explora más" });
+    await more
+      .getByRole("link", { name: /Puente Medieval/ })
+      .first()
+      .click();
+    await expect(page).toHaveURL("/lugar/puente-medieval");
+    await expect(page.getByRole("heading", { level: 2 })).toHaveText("Puente Medieval");
   });
 
   test("shows the not found page for a place that does not exist", async ({ page }) => {
@@ -108,7 +131,7 @@ test.describe("places", () => {
 
   test("loads the photos of the place, each with its credit, and cites the sources", async ({ page }) => {
     await openModel(page, "/pt/local/convento-madre-de-dios");
-    const card = page.getByRole("complementary", { name: "Convento da Madre de Dios" });
+    const card = page.getByRole("article", { name: "Convento da Madre de Dios" });
     const photos = card.getByRole("img");
     await expect(photos).toHaveCount(2);
     for (const photo of await photos.all()) {
@@ -119,7 +142,7 @@ test.describe("places", () => {
     }
     await expect(card.getByText(/Foto: Zarateman/)).toHaveCount(2);
     await expect(card.getByRole("heading", { name: "Fontes" })).toBeVisible();
-    await expect(card.getByRole("list").last().getByRole("link")).toHaveCount(3);
+    await expect(card.getByRole("region", { name: "Fontes" }).getByRole("listitem")).toHaveCount(3);
   });
 
   test("has no accessibility violations with a place open", async ({ page }) => {

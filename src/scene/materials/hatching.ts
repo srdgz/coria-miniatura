@@ -1,7 +1,15 @@
 import { Color, type MeshStandardMaterial, type WebGLProgramParametersWithUniforms } from "three";
 
+export type NightOptions = {
+  readonly tint: string;
+  readonly ink: string;
+  readonly glow: string;
+  readonly lit: number;
+};
+
 export type HatchingOptions = {
   readonly ink: string;
+  readonly night: NightOptions;
   readonly spacing: number;
   readonly lineRatio: number;
   readonly threshold: number;
@@ -24,7 +32,9 @@ export type WindowOptions = {
   readonly ink: number;
 };
 
-export const HATCHING_CACHE_KEY = "coria-hatching-4";
+export const HATCHING_CACHE_KEY = "coria-hatching-6";
+
+export const nightUniform = { value: 0 };
 
 const VERTEX_HEADER = /* glsl */ `
 attribute vec4 facade;
@@ -57,6 +67,11 @@ uniform float uWindowMargin;
 uniform float uWindowGap;
 uniform float uWindowHeadroom;
 uniform float uWindowInk;
+uniform float uNight;
+uniform vec3 uNightTint;
+uniform vec3 uNightInk;
+uniform vec3 uNightGlow;
+uniform float uNightLit;
 varying vec3 vHatchNormal;
 uniform vec3 uHatchInk;
 uniform float uHatchSpacing;
@@ -89,7 +104,7 @@ float hatchStripes(float s) {
   return mix(line, uHatchLine, smoothstep(0.3, 0.7, width));
 }
 
-float hatchWindow(vec4 facade) {
+vec3 hatchWindow(vec4 facade) {
   vec2 pixel = fwidth(facade.xy);
   facade.zw = floor(facade.zw * 20.0 + 0.5) / 20.0;
   float level = floor(facade.y / uWindowLevel);
@@ -107,7 +122,8 @@ float hatchWindow(vec4 facade) {
     * step(level * uWindowLevel + uWindowSill + uWindowHeight, facade.w - uWindowHeadroom)
     * step(uWindowGap, hatchHash(vec2(column, level) + floor(facade.zw * 20.0 + 0.5) * vec2(0.0137, 0.0291)));
   float fade = 1.0 - smoothstep(0.12, 0.3, max(pixel.x, pixel.y));
-  return inside * allowed * fade;
+  float lit = step(hatchHash(vec2(column + 17.0, level + 5.0) + floor(facade.zw * 20.0 + 0.5) * vec2(0.0211, 0.0173)), uNightLit);
+  return vec3(inside * allowed * fade, lit, allowed * lit * (1.0 - fade) * 0.45);
 }
 
 vec2 hatchPlane(vec3 position, vec3 normal) {
@@ -125,11 +141,16 @@ const FRAGMENT_BODY = /* glsl */ `
   vec2 plane = hatchPlane(vHatchWorld, vHatchNormal) / uHatchSpacing;
   float single = hatchStripes(plane.x + plane.y) * (1.0 - smoothstep(uHatchThreshold - 0.04, uHatchThreshold + 0.04, hatchLight));
   float cross = hatchStripes(plane.x - plane.y) * (1.0 - smoothstep(uHatchCross - 0.04, uHatchCross + 0.04, hatchLight));
-  float ink = max(max(single, cross) * uHatchOpacity, hatchWindow(vHatchFacade) * uWindowInk);
+  vec3 window = hatchWindow(vHatchFacade);
+  float ink = max(max(single, cross) * uHatchOpacity, window.x * uWindowInk * (1.0 - uNight));
   float grain = hatchNoise(vHatchWorld.xz * 0.35) * 0.6 + hatchNoise(vHatchWorld.xz * 1.7) * 0.4;
   vec3 paper = diffuseColor.rgb * (1.0 - uHatchGrain * (grain - 0.5));
   paper *= mix(0.9, 1.0, smoothstep(0.35, 0.9, hatchLight));
-  outgoingLight = mix(paper, uHatchInk, ink);
+  paper = mix(paper, paper * uNightTint, uNight);
+  vec3 inkColor = mix(uHatchInk, uNightInk, uNight);
+  outgoingLight = mix(paper, inkColor, ink);
+  outgoingLight = mix(outgoingLight, mix(inkColor, uNightGlow, window.y), window.x * uNight);
+  outgoingLight = mix(outgoingLight, uNightGlow, window.z * uNight);
 }
 `;
 
@@ -156,6 +177,11 @@ export function patchHatchingShader(
   shader.uniforms.uWindowGap = { value: windows.gap };
   shader.uniforms.uWindowHeadroom = { value: windows.headroom };
   shader.uniforms.uWindowInk = { value: windows.ink };
+  shader.uniforms.uNight = nightUniform;
+  shader.uniforms.uNightTint = { value: new Color(options.night.tint) };
+  shader.uniforms.uNightInk = { value: new Color(options.night.ink) };
+  shader.uniforms.uNightGlow = { value: new Color(options.night.glow) };
+  shader.uniforms.uNightLit = { value: options.night.lit };
 
   shader.vertexShader = shader.vertexShader
     .replace("#include <common>", `#include <common>\n${VERTEX_HEADER}`)

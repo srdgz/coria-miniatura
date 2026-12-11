@@ -1,4 +1,5 @@
 import type { Category, LandmarkId } from "../domain/landmarks/catalogue.ts";
+import type { Lighting } from "../domain/view/lighting.ts";
 import { create } from "zustand";
 
 export type SceneStatus = "loading" | "ready" | "failed";
@@ -22,11 +23,22 @@ export type AppState = {
   setCoveredView: (covered: CoveredView) => void;
   requestedLandmark: LandmarkId | null;
   requestLandmark: (id: LandmarkId | null) => void;
+  lighting: Lighting;
+  setLighting: (lighting: Lighting) => void;
+  viewRequest: ViewRequest | null;
+  requestView: (kind: ViewRequest["kind"]) => void;
 };
 
-export type CoveredView = { readonly top: number; readonly right: number; readonly bottom: number };
+export type ViewRequest = { readonly kind: "zoom-in" | "zoom-out" | "reset"; readonly serial: number };
 
-export const UNCOVERED: CoveredView = { top: 0, right: 0, bottom: 0 };
+export type CoveredView = {
+  readonly top: number;
+  readonly right: number;
+  readonly bottom: number;
+  readonly left: number;
+};
+
+export const UNCOVERED: CoveredView = { top: 0, right: 0, bottom: 0, left: 0 };
 
 export const useAppStore = create<AppState>()((set) => ({
   sceneStatus: "loading",
@@ -60,5 +72,13 @@ export const useAppStore = create<AppState>()((set) => ({
   requestedLandmark: null,
   requestLandmark: (requestedLandmark) => {
     set({ requestedLandmark });
+  },
+  lighting: "day",
+  setLighting: (lighting) => {
+    set({ lighting });
+  },
+  viewRequest: null,
+  requestView: (kind) => {
+    set((state) => ({ viewRequest: { kind, serial: (state.viewRequest?.serial ?? 0) + 1 } }));
   },
 }));

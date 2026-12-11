@@ -189,42 +189,51 @@ describe("terrainGeometry", () => {
   const map: Heightmap = {
     columns: 3,
     rows: 3,
-    minX: -8,
-    maxX: 8,
-    minZ: -8,
-    maxZ: 8,
-    values: [10, 11, 12, 13, 14, 15, 16, 17, 18],
+    minX: -20,
+    maxX: 20,
+    minZ: -20,
+    maxZ: 20,
+    values: [10, 10, 10, 10, 14, 10, 10, 10, 10],
   };
+  const disc = { centerX: 0, centerZ: 0, radius: 10 };
   const rect = { minX: -10, maxX: 10, minZ: -10, maxZ: 10 };
-  const geometry = terrainGeometry({ map, rect, bottom: -5 });
+  const geometry = terrainGeometry({ map, disc, rect, bottom: -5, rings: 2, segments: 8 });
   const faces = triangles(geometry);
+  const surfaceCount = 8 + 2 * 8;
 
-  it("stretches the surface to the edges of the model and keeps the heights", () => {
+  it("lays the surface out as a disc that follows the heights of the terrain", () => {
     const position = geometry.getAttribute("position");
-    expect([position.getX(0), position.getY(0), position.getZ(0)]).toEqual([-10, 10, -10]);
-    expect([position.getX(4), position.getY(4), position.getZ(4)]).toEqual([0, 14, 0]);
-    expect([position.getX(8), position.getY(8), position.getZ(8)]).toEqual([10, 18, 10]);
+    expect([position.getX(0), position.getY(0), position.getZ(0)]).toEqual([0, 14, 0]);
+    for (let index = 1; index <= 16; index += 1) {
+      const radius = Math.hypot(position.getX(index), position.getZ(index));
+      expect([5, 10].some((ring) => Math.abs(ring - radius) < 1e-5)).toBe(true);
+    }
   });
 
   it("maps the ground texture so north is at the top of the image", () => {
     const uv = geometry.getAttribute("uv");
-    expect([uv.getX(0), uv.getY(0)]).toEqual([0, 1]);
-    expect([uv.getX(8), uv.getY(8)]).toEqual([1, 0]);
+    expect(uv.getX(0)).toBeCloseTo(0.5, 6);
+    expect(uv.getY(0)).toBeCloseTo(0.5, 6);
+    const north = Array.from({ length: uv.count }, (_, index) => index).find(
+      (index) => geometry.getAttribute("position").getZ(index) < -9.99,
+    ) as number;
+    expect(uv.getY(north)).toBeCloseTo(1, 6);
   });
 
-  it("splits the surface and the section into two material groups", () => {
+  it("splits the surface and the round section into two material groups", () => {
     expect(geometry.groups).toHaveLength(2);
-    expect(geometry.groups[0]).toMatchObject({ start: 0, count: 24, materialIndex: 0 });
+    expect(geometry.groups[0]).toMatchObject({ start: 0, count: surfaceCount * 3, materialIndex: 0 });
     expect(geometry.groups[1]?.materialIndex).toBe(1);
   });
 
-  it("faces the surface up, the sides out and the floor down", () => {
-    const surface = faces.slice(0, 8);
+  it("faces the surface up, the section out and the floor down", () => {
+    const surface = faces.slice(0, surfaceCount);
     expect(surface.every((face) => face.normal.y > 0)).toBe(true);
-    const sides = faces.slice(8, -2);
-    expect(sides).toHaveLength(16);
+    const sides = faces.slice(surfaceCount, surfaceCount + 16);
     for (const face of sides)
       expect(face.normal.dot(new Vector3(face.center.x, 0, face.center.z))).toBeGreaterThan(0);
-    expect(faces.slice(-2).every((face) => face.normal.y < 0 && face.center.y === -5)).toBe(true);
+    const floor = faces.slice(surfaceCount + 16);
+    expect(floor).toHaveLength(8);
+    expect(floor.every((face) => face.normal.y < 0 && face.center.y === -5)).toBe(true);
   });
 });

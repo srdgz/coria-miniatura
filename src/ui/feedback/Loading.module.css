@@ -1,0 +1,118 @@
+.screen {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1.5rem;
+  padding: 2rem;
+  background: var(--color-background);
+  pointer-events: none;
+  transition: opacity 0.7s ease;
+}
+
+.screen[data-state="done"] {
+  opacity: 0;
+}
+
+.drawing {
+  width: min(34rem, 82vw);
+  height: auto;
+  overflow: visible;
+}
+
+.ground,
+.profile {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+}
+
+.ground {
+  stroke-width: 1.5;
+  stroke-dashoffset: 1;
+  animation: ground 3.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+.profile {
+  stroke-width: 2.5;
+  stroke-dashoffset: 1;
+  animation: draw 3.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+.wash {
+  fill: var(--pigment-religious);
+  stroke: none;
+  opacity: 0;
+  animation: wash 3.2s ease-in-out infinite;
+}
+
+.label {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+@keyframes ground {
+  0% {
+    stroke-dashoffset: 1;
+  }
+  25%,
+  88% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+@keyframes draw {
+  0%,
+  12% {
+    stroke-dashoffset: 1;
+  }
+  68%,
+  88% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+@keyframes wash {
+  0%,
+  62% {
+    opacity: 0;
+  }
+  76%,
+  88% {
+    opacity: 0.12;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ground,
+  .profile {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+
+  .wash {
+    animation: none;
+    opacity: 0.12;
+  }
+}

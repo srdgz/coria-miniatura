@@ -156,3 +156,22 @@ export function directionsUrl(landmark: Pick<Landmark, "anchor">): string {
   const longitude = lon.toFixed(COORDINATE_DECIMALS);
   return `https://www.openstreetmap.org/?mlat=${latitude}&mlon=${longitude}#map=18/${latitude}/${longitude}`;
 }
+
+export const DISTANCE_STEP_M = 10;
+
+export function distanceBetween(from: LandmarkId, to: LandmarkId): number {
+  const [ax, az] = landmarkById(from).anchor;
+  const [bx, bz] = landmarkById(to).anchor;
+  return Math.round(Math.hypot(bx - ax, bz - az) / DISTANCE_STEP_M) * DISTANCE_STEP_M;
+}
+
+export function othersByDistance(id: LandmarkId): { readonly id: LandmarkId; readonly metres: number }[] {
+  return LANDMARKS.filter((landmark) => landmark.id !== id)
+    .map((landmark) => ({ id: landmark.id, metres: distanceBetween(id, landmark.id) }))
+    .sort((a, b) => a.metres - b.metres);
+}
+
+export function coordinatesOf(id: LandmarkId): { readonly lat: number; readonly lon: number } {
+  const [x, z] = landmarkById(id).anchor;
+  return projection.toGeo({ x, z });
+}

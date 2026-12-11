@@ -1,0 +1,56 @@
+.dialog {
+  width: min(34rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: 1.25rem;
+  box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 0.2);
+}
+
+.dialog::backdrop {
+  background: rgb(20 18 16 / 0.35);
+  backdrop-filter: blur(2px);
+}
+
+.body {
+  padding: 1.75rem 1.75rem 1.5rem;
+}
+
+.kicker {
+  margin: 0 0 0.5rem;
+  color: var(--color-accent);
+}
+
+.title {
+  margin: 0 0 1rem;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.paragraph {
+  margin: 0 0 0.85rem;
+}
+
+.credits {
+  margin: 1.25rem 0 0;
+  padding-top: 0.85rem;
+  font-size: 0.875rem;
+  color: var(--color-muted);
+  border-top: 1px solid var(--color-line);
+}
+
+.close {
+  margin-top: 1.25rem;
+  color: var(--color-on-inverse);
+  background: var(--color-inverse);
+}
+
+.close:hover {
+  color: var(--color-on-inverse);
+  background: var(--color-inverse);
+  opacity: 0.88;
+}
