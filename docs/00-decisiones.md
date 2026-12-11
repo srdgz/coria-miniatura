@@ -84,7 +84,7 @@ Todo el contenido vive en un canvas que solo existe en el navegador, así que el
 
 ### D-11 · React Three Fiber + drei — Aprobada (10/12/2026)
 
-React Three Fiber es la forma estándar de usar Three.js desde React: cada parte de la ciudad es un componente y el estado se comparte con la interfaz sin puentes. drei aporta piezas probadas (`CameraControls`, `Instances`, `PerformanceMonitor`, `Bvh`, `Text`) que la referencia programaba a mano.
+React Three Fiber es la forma estándar de usar Three.js desde React: cada parte de la ciudad es un componente y el estado se comparte con la interfaz sin puentes. drei aporta piezas probadas (`CameraControls`, `Instances`, `PerformanceMonitor`, `Bvh`) que la referencia programaba a mano.
 
 ### D-12 · Plano y relieve procesados en build, nunca en tiempo real — Aprobada (10/12/2026)
 
@@ -166,4 +166,4 @@ Para tres idiomas y unos pocos cientos de textos no hace falta i18next ni react-
 - Cada idioma es un módulo de TypeScript en `src/content/{es,en,pt}/`. El español define la forma y los otros dos tienen que cumplirla, así que **un texto que falte en inglés o portugués es un error de compilación**.
 - Números, fechas y plurales con las APIs `Intl` del navegador.
 - El idioma sale de la URL. En la primera visita a `/` se propone el del navegador con un aviso discreto, sin redirigir a la fuerza, y la elección se guarda en `localStorage`.
-- Cada idioma se carga con `import()` dinámico, así que quien visita en español no descarga el inglés ni el portugués.
+- El español va en el paquete principal porque es el idioma por defecto. El inglés y el portugués se cargan con `import()` dinámico en el loader de su ruta, así que quien visita en español no los descarga.

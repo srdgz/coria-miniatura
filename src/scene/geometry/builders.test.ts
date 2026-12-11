@@ -2,7 +2,8 @@ import { BufferAttribute, Vector3, type BufferGeometry } from "three";
 import { describe, expect, it } from "vitest";
 import type { Vec2 } from "../../domain/geo/polygon.ts";
 import type { Heightmap } from "../../domain/terrain/heightmap.ts";
-import { prismGeometry, ribbonGeometry, terrainGeometry, trianglesOf } from "./builders.ts";
+import { roofHeight, roofPlanes } from "../../domain/city/roof.ts";
+import { FACADE_ATTRIBUTE, prismGeometry, ribbonGeometry, terrainGeometry, trianglesOf } from "./builders.ts";
 
 const square: Vec2[] = [
   [0, 0],
@@ -46,6 +47,66 @@ describe("prismGeometry", () => {
         expect(face.normal.dot(away)).toBeGreaterThan(0);
       }
     }
+  });
+
+  it("colours the walls and the roof apart when asked", () => {
+    const geometry = prismGeometry([{ outer: square, holes: [], bottom: () => 0, top: () => 10 }], {
+      wall: "#FF0000",
+      roof: "#0000FF",
+    });
+    const color = geometry.getAttribute("color");
+    const normal = geometry.getAttribute("normal");
+    expect(color.count).toBe(geometry.getAttribute("position").count);
+    for (let index = 0; index < color.count; index += 1) {
+      const roof = normal.getY(index) > 0.5;
+      expect([color.getX(index), color.getZ(index)]).toEqual(roof ? [0, 1] : [1, 0]);
+    }
+  });
+
+  it("raises the walls under a gabled roof to the ridge and slopes the roof on both sides", () => {
+    const long: Vec2[] = [
+      [0, 0],
+      [20, 0],
+      [20, 6],
+      [0, 6],
+    ];
+    const roof = roofPlanes(long, "gabled", 10);
+    const geometry = prismGeometry([{ outer: long, holes: [], bottom: () => 0, top: () => 10, roof }]);
+    const faces = triangles(geometry);
+    const ridge = roofHeight(roof, [0, 3]);
+    const highest = Math.max(...faces.flatMap((face) => [face.a.y, face.b.y, face.c.y]));
+    expect(highest).toBeCloseTo(ridge, 6);
+    const gableEnd = faces.filter((face) => Math.abs(face.normal.x) > 0.9 && face.center.x < 1);
+    expect(Math.max(...gableEnd.flatMap((face) => [face.a.y, face.b.y, face.c.y]))).toBeCloseTo(ridge, 6);
+    const slopes = faces.filter((face) => face.normal.y > 0.5);
+    expect(slopes.every((face) => face.normal.y < 0.99)).toBe(true);
+    expect(new Set(slopes.map((face) => Math.sign(face.normal.z))).size).toBe(2);
+  });
+
+  it("marks each wall point with its place along the wall, its height and the eaves", () => {
+    const geometry = prismGeometry([
+      { outer: square, holes: [], bottom: () => 2, top: () => 8, facade: { base: 2, eave: 8 } },
+    ]);
+    const facade = geometry.getAttribute(FACADE_ATTRIBUTE);
+    const normal = geometry.getAttribute("normal");
+    const values = Array.from({ length: facade.count }, (_, index) => ({
+      roof: normal.getY(index) > 0.5,
+      along: facade.getX(index),
+      up: facade.getY(index),
+      length: facade.getZ(index),
+      eave: facade.getW(index),
+    }));
+    for (const value of values.filter((item) => item.roof)) expect(value.length).toBe(0);
+    const walls = values.filter((item) => !item.roof);
+    expect(new Set(walls.map((item) => item.along))).toEqual(new Set([0, 10]));
+    expect(new Set(walls.map((item) => item.up))).toEqual(new Set([0, 6]));
+    expect(walls.every((item) => item.length === 10 && item.eave === 6)).toBe(true);
+  });
+
+  it("leaves out the colours when none are given", () => {
+    const geometry = prismGeometry([{ outer: square, holes: [], bottom: () => 0, top: () => 10 }]);
+    expect(geometry.hasAttribute("color")).toBe(false);
+    expect(geometry.hasAttribute(FACADE_ATTRIBUTE)).toBe(false);
   });
 
   it("turns the walls of a courtyard towards the courtyard", () => {

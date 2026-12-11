@@ -154,11 +154,16 @@ export function convexHull(points: readonly Vec2[]): Vec2[] {
   return [...build(sorted), ...build([...sorted].reverse())];
 }
 
-export type OrientedBox = { readonly length: number; readonly width: number; readonly angle: number };
+export type OrientedBox = {
+  readonly length: number;
+  readonly width: number;
+  readonly angle: number;
+  readonly center: Vec2;
+};
 
 export function orientedBox(ring: Ring): OrientedBox {
   const hull = convexHull(ring);
-  let best: OrientedBox = { length: 0, width: 0, angle: 0 };
+  let best: OrientedBox = { length: 0, width: 0, angle: 0, center: [0, 0] };
   let bestArea = Infinity;
   for (let index = 0; index < hull.length; index += 1) {
     const a = hull[index] as Vec2;
@@ -172,10 +177,13 @@ export function orientedBox(ring: Ring): OrientedBox {
     const sizeB = box.maxZ - box.minZ;
     if (sizeA * sizeB < bestArea - 1e-9) {
       bestArea = sizeA * sizeB;
+      const middleA = (box.minX + box.maxX) / 2;
+      const middleB = (box.minZ + box.maxZ) / 2;
+      const center: Vec2 = [middleA * cos - middleB * sin, middleA * sin + middleB * cos];
       best =
         sizeA >= sizeB
-          ? { length: sizeA, width: sizeB, angle }
-          : { length: sizeB, width: sizeA, angle: angle + Math.PI / 2 };
+          ? { length: sizeA, width: sizeB, angle, center }
+          : { length: sizeB, width: sizeA, angle: angle + Math.PI / 2, center };
     }
   }
   return best;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clipLine, clipRing } from "./clip.ts";
+import { clipLine, clipRing, clipBelow, evaluate } from "./clip.ts";
 import { area, type Vec2 } from "./polygon.ts";
 
 const box = { minX: 0, maxX: 10, minZ: 0, maxZ: 10 };
@@ -130,5 +130,33 @@ describe("clipRing", () => {
         box,
       ),
     ).toEqual([]);
+  });
+});
+
+describe("clipBelow", () => {
+  const square: Vec2[] = [
+    [0, 0],
+    [4, 0],
+    [4, 4],
+    [0, 4],
+  ];
+
+  it("keeps the part of a polygon where the linear function is not positive", () => {
+    const piece = clipBelow(square, { a: 1, b: 0, c: -1 });
+    expect(piece).toEqual([
+      [0, 0],
+      [1, 0],
+      [1, 4],
+      [0, 4],
+    ]);
+  });
+
+  it("keeps a polygon whole when it touches the line and returns nothing when it is beyond it", () => {
+    expect(clipBelow(square, { a: 1, b: 0, c: -4 })).toEqual(square);
+    expect(clipBelow(square, { a: -1, b: 0, c: 5 })).toEqual([]);
+  });
+
+  it("evaluates a linear function at a point", () => {
+    expect(evaluate({ a: 2, b: -1, c: 3 }, [1, 4])).toBe(1);
   });
 });

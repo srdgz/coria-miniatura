@@ -80,11 +80,15 @@ function deterministicUnit(id: number): number {
   return (hash % 1000) / 1000;
 }
 
+const WORSHIP_HEIGHT_M: Readonly<Record<string, number>> = { cathedral: 20, church: 14, chapel: 8 };
+
 export function buildingHeight(input: { tags: Tags; area: number; zone: Zone; id: number }): number {
   const height = tagNumber(input.tags, "height");
   if (height !== null) return height;
   const levels = tagNumber(input.tags, "building:levels");
   if (levels !== null) return levels * LEVEL_HEIGHT_M + ROOF_ALLOWANCE_M;
+  const worship = WORSHIP_HEIGHT_M[input.tags.building ?? ""];
+  if (worship !== undefined) return worship;
 
   const [minLevels, maxLevels] = input.zone === "intramuros" ? [2, 3] : [1, 4];
   const bySize = input.area < 40 ? 0 : input.area < 120 ? 0.35 : 0.7;
@@ -93,21 +97,24 @@ export function buildingHeight(input: { tags: Tags; area: number; zone: Zone; id
   return estimated * LEVEL_HEIGHT_M + ROOF_ALLOWANCE_M;
 }
 
-export type RoofShape = "flat" | "gabled" | "hipped" | "pyramidal";
+export type RoofShape = "flat" | "gabled" | "side-hipped" | "hipped" | "pyramidal";
 
 const ROOF_TAGS: Readonly<Record<string, RoofShape>> = {
   flat: "flat",
   gabled: "gabled",
+  side_hipped: "side-hipped",
   hipped: "hipped",
   pyramidal: "pyramidal",
 };
 
-export function roofShape(tags: Tags, footprint: Ring): RoofShape {
+export function roofShape(tags: Tags, footprint: Ring, id: number): RoofShape {
   const tagged = ROOF_TAGS[tags["roof:shape"] ?? ""];
   if (tagged !== undefined) return tagged;
   const box = orientedBox(footprint);
   if (box.width === 0) return "flat";
-  return box.length / box.width < 1.35 ? "hipped" : "gabled";
+  if (box.length / box.width < 1.35) return "hipped";
+  const unit = deterministicUnit(id);
+  return unit < 0.45 ? "gabled" : unit < 0.75 ? "side-hipped" : "hipped";
 }
 
 export type GreenKind = "grass" | "orchard" | "wood" | "scrub" | "farmland";
@@ -140,6 +147,10 @@ export function isWater(tags: Tags): boolean {
 
 export function isRiver(tags: Tags): boolean {
   return tags.waterway === "river";
+}
+
+export function isWorship(tags: Tags): boolean {
+  return tags.amenity === "place_of_worship" || (tags.building ?? "") in WORSHIP_HEIGHT_M;
 }
 
 export function isCityWall(tags: Tags): boolean {

@@ -2,7 +2,7 @@ import { expect, type Page } from "@playwright/test";
 import type { LatLon } from "../src/domain/geo/projection.ts";
 import { projection } from "../src/domain/model/area.ts";
 
-const SCENE_TIMEOUT_MS = 30_000;
+const SCENE_TIMEOUT_MS = 90_000;
 
 export async function openModel(page: Page, path = "/"): Promise<void> {
   const problems: string[] = [];

@@ -26,7 +26,7 @@ Cada fase se hace en su propia rama y termina con los tests en verde y la web re
 
 - **Prueba de estilo** primero: papel, tinta, rayado y aguada sobre la Plaza de San Pedro y un tramo de muralla. Se para hasta que apruebes las capturas.
 - Tokens de «Plano antiguo» en `src/theme/`.
-- Tejados, fachadas, ventanas instanciadas, muralla con almenas, árboles y base de la maqueta con forma de pliego.
+- Tejados a dos, tres y cuatro aguas, fachadas, ventanas dibujadas en el shader, muralla con almenas, árboles y base de la maqueta con forma de pliego.
 - Cartela, rosa de los vientos, escala gráfica y rótulos de las calles principales.
 - Luz de día, sombras rayadas, plan B sin rayado y cámara inicial.
 - Cabecera, pie con créditos y tipografías.

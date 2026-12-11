@@ -1,0 +1,100 @@
+import { Color, MeshStandardMaterial, ShaderLib, type WebGLProgramParametersWithUniforms } from "three";
+import { describe, expect, it } from "vitest";
+import { HATCHING_CACHE_KEY, applyHatching, patchHatchingShader, type HatchingOptions } from "./hatching.ts";
+
+const options: HatchingOptions = {
+  ink: "#5A4632",
+  spacing: 0.9,
+  lineRatio: 0.22,
+  threshold: 0.72,
+  crossThreshold: 0.5,
+  opacity: 0.75,
+  grain: 0.07,
+  fullLight: 1,
+  windows: {
+    level: 3,
+    sill: 1,
+    height: 1.3,
+    width: 0.9,
+    spacing: 3.4,
+    margin: 1.6,
+    gap: 0.2,
+    headroom: 0.3,
+    ink: 0.7,
+  },
+};
+
+function standardShader(): WebGLProgramParametersWithUniforms {
+  const { vertexShader, fragmentShader, uniforms } = ShaderLib.standard;
+  return { vertexShader, fragmentShader, uniforms: { ...uniforms } } as WebGLProgramParametersWithUniforms;
+}
+
+describe("patchHatchingShader", () => {
+  it("passes every tuning value to the shader as a uniform", () => {
+    const shader = standardShader();
+    patchHatchingShader(shader, options);
+    expect(shader.uniforms.uHatchInk?.value).toEqual(new Color(options.ink));
+    expect(
+      [
+        "uHatchSpacing",
+        "uHatchLine",
+        "uHatchThreshold",
+        "uHatchCross",
+        "uHatchOpacity",
+        "uHatchGrain",
+        "uHatchFullLight",
+      ].map((name) => shader.uniforms[name]?.value as unknown),
+    ).toEqual([0.9, 0.22, 0.72, 0.5, 0.75, 0.07, 1]);
+  });
+
+  it("hands the world position and normal to the fragment shader and inks before the output", () => {
+    const shader = standardShader();
+    patchHatchingShader(shader, options);
+    expect(shader.vertexShader).toContain("vHatchWorld = (modelMatrix * hatchLocal).xyz;");
+    expect(shader.vertexShader).toContain("vHatchNormal = normalize(mat3(modelMatrix) * hatchNormal);");
+    expect(shader.fragmentShader).toContain("varying vec3 vHatchWorld;");
+    expect(shader.vertexShader).toContain("hatchLocal = instanceMatrix * hatchLocal;");
+    const ink = shader.fragmentShader.indexOf("outgoingLight = mix(paper, uHatchInk, ink);");
+    const output = shader.fragmentShader.indexOf("#include <opaque_fragment>");
+    expect(ink).toBeGreaterThan(0);
+    expect(ink).toBeLessThan(output);
+  });
+
+  it("finds every hook it needs in the standard material of this version of three", () => {
+    const { vertexShader, fragmentShader } = ShaderLib.standard;
+    for (const hook of ["#include <common>", "#include <fog_vertex>"]) expect(vertexShader).toContain(hook);
+    for (const hook of ["#include <common>", "#include <opaque_fragment>"])
+      expect(fragmentShader).toContain(hook);
+  });
+});
+
+describe("windows", () => {
+  it("reads the facade attribute and draws windows into the ink", () => {
+    const shader = standardShader();
+    patchHatchingShader(shader, options);
+    expect(shader.vertexShader).toContain("attribute vec4 facade;");
+    expect(shader.vertexShader).toContain("vHatchFacade = facade;");
+    expect(shader.fragmentShader).toContain("hatchWindow(vHatchFacade) * uWindowInk");
+    expect(
+      [
+        "uWindowLevel",
+        "uWindowSill",
+        "uWindowHeight",
+        "uWindowWidth",
+        "uWindowSpacing",
+        "uWindowGap",
+        "uWindowInk",
+      ].map((name) => shader.uniforms[name]?.value as unknown),
+    ).toEqual([3, 1, 1.3, 0.9, 3.4, 0.2, 0.7]);
+  });
+});
+
+describe("applyHatching", () => {
+  it("patches the material when it compiles and shares one program among hatched materials", () => {
+    const material = applyHatching(new MeshStandardMaterial(), options);
+    const shader = standardShader();
+    material.onBeforeCompile(shader, undefined as never);
+    expect(shader.uniforms.uHatchSpacing?.value).toBe(0.9);
+    expect(material.customProgramCacheKey()).toBe(HATCHING_CACHE_KEY);
+  });
+});

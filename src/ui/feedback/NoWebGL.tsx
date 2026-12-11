@@ -1,7 +1,8 @@
-import { ui } from "../../content/es/ui.ts";
+import { useMessages } from "../i18n/messages.ts";
 import styles from "./Feedback.module.css";
 
 export function NoWebGL() {
+  const { ui } = useMessages();
   return (
     <section role="alert" className={styles.panel}>
       <h2 className={styles.title}>{ui.noWebgl.title}</h2>

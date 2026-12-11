@@ -22,8 +22,9 @@ export const cityDataSchema = z
         holes: z.array(ring).readonly(),
         base: z.number(),
         height: z.number().positive(),
-        roof: z.enum(["flat", "gabled", "hipped", "pyramidal"]),
+        roof: z.enum(["flat", "gabled", "side-hipped", "hipped", "pyramidal"]),
         zone: z.enum(["intramuros", "extramuros"]),
+        worship: z.literal(true).optional(),
       }),
     ),
     walls: z.array(

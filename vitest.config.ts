@@ -19,7 +19,12 @@ export default defineConfig({
         test: {
           name: "unit",
           environment: "node",
-          include: ["src/domain/**/*.test.ts", "src/theme/**/*.test.ts", "scripts/**/*.test.ts"],
+          include: [
+            "src/domain/**/*.test.ts",
+            "src/theme/**/*.test.ts",
+            "src/content/**/*.test.ts",
+            "scripts/**/*.test.ts",
+          ],
         },
       },
       {

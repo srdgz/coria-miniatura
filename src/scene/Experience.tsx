@@ -1,13 +1,17 @@
 import { Canvas } from "@react-three/fiber";
 import { Suspense } from "react";
 import { loadModelData } from "../data/model-data.ts";
-import { camera } from "../theme/tokens.ts";
+import { camera, lighting } from "../theme/tokens.ts";
+import type { MarginTexts } from "./cartography/margin.ts";
+import { QualityMonitor } from "./QualityMonitor.tsx";
 import { ReadySignal } from "./ReadySignal.tsx";
 import { World } from "./World.tsx";
 
 const SHADOW_EXTENT_M = 650;
 
-export default function Experience() {
+export type SceneTexts = MarginTexts;
+
+export default function Experience({ texts }: { readonly texts: SceneTexts }) {
   return (
     <Canvas
       shadows
@@ -16,10 +20,10 @@ export default function Experience() {
       gl={{ antialias: true, alpha: true }}
       camera={{ fov: camera.fovDeg, near: 2, far: 20_000, position: [900, 1100, 1400] }}
     >
-      <hemisphereLight args={["#FFF8EA", "#C9B48A", 1.4]} />
+      <hemisphereLight args={[lighting.sky, lighting.ground, lighting.hemisphere]} />
       <directionalLight
-        position={[-500, 900, 400]}
-        intensity={1.6}
+        position={[...lighting.sunPosition]}
+        intensity={lighting.sun}
         castShadow
         shadow-mapSize={[4096, 4096]}
         shadow-bias={-0.0004}
@@ -32,8 +36,9 @@ export default function Experience() {
         shadow-camera-far={3000}
       />
       <Suspense fallback={null}>
-        <World data={loadModelData()} />
+        <World data={loadModelData()} texts={texts} />
         <ReadySignal />
+        <QualityMonitor />
       </Suspense>
     </Canvas>
   );

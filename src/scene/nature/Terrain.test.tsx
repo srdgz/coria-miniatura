@@ -2,7 +2,8 @@ import ReactThreeTestRenderer from "@react-three/test-renderer";
 import { Color, Mesh, MeshStandardMaterial } from "three";
 import { describe, expect, it } from "vitest";
 import type { Heightmap } from "../../domain/terrain/heightmap.ts";
-import { draft, palette } from "../../theme/tokens.ts";
+import { palette, terrainColors } from "../../theme/tokens.ts";
+import { HATCHING_CACHE_KEY } from "../materials/hatching.ts";
 import { Terrain } from "./Terrain.tsx";
 
 const map: Heightmap = {
@@ -18,7 +19,7 @@ const rect = { minX: -5, maxX: 5, minZ: -5, maxZ: 5 };
 const hex = (color: string) => `#${new Color(color).getHexString()}`;
 
 describe("Terrain", () => {
-  it("paints the ground as paper and the cut sides as the section colour, and takes shadows", async () => {
+  it("paints the ground as paper and the cut sides as the section colour, hatched, and takes shadows", async () => {
     const renderer = await ReactThreeTestRenderer.create(<Terrain map={map} rect={rect} bottom={200} />);
     const mesh: unknown = renderer.scene.findByProps({ name: "terrain" }).instance;
     if (!(mesh instanceof Mesh)) throw new Error("terrain is not a mesh");
@@ -28,8 +29,9 @@ describe("Terrain", () => {
     );
     expect(materials.map((item) => `#${item.color.getHexString()}`)).toEqual([
       hex(palette.paper),
-      hex(draft.section),
+      hex(terrainColors.section),
     ]);
+    expect(materials.every((item) => item.customProgramCacheKey() === HATCHING_CACHE_KEY)).toBe(true);
     expect(mesh.receiveShadow).toBe(true);
   });
 });

@@ -83,3 +83,25 @@ export function clipRing(ring: Ring, box: Bounds): Vec2[] {
   }
   return output;
 }
+
+export type Linear = { readonly a: number; readonly b: number; readonly c: number };
+
+export function evaluate(linear: Linear, [x, z]: Vec2): number {
+  return linear.a * x + linear.b * z + linear.c;
+}
+
+export function clipBelow(polygon: readonly Vec2[], linear: Linear): Vec2[] {
+  const result: Vec2[] = [];
+  for (let index = 0; index < polygon.length; index += 1) {
+    const current = polygon[index] as Vec2;
+    const next = polygon[(index + 1) % polygon.length] as Vec2;
+    const valueCurrent = evaluate(linear, current);
+    const valueNext = evaluate(linear, next);
+    if (valueCurrent <= 0) result.push(current);
+    if ((valueCurrent < 0 && valueNext > 0) || (valueCurrent > 0 && valueNext < 0)) {
+      const t = valueCurrent / (valueCurrent - valueNext);
+      result.push([current[0] + (next[0] - current[0]) * t, current[1] + (next[1] - current[1]) * t]);
+    }
+  }
+  return result;
+}

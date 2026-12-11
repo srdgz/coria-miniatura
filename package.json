@@ -12,7 +12,7 @@
     "build": "vite build",
     "build:test": "vite build --mode test --outDir dist-test",
     "preview": "vite preview",
-    "preview:test": "vite preview --mode test --outDir dist-test --port 4191 --strictPort",
+    "preview:test": "vite preview --mode test --outDir dist-test --host 127.0.0.1 --port 4191 --strictPort",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "format": "prettier --write .",
