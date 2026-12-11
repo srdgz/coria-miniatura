@@ -1,8 +1,9 @@
-import { ui } from "../../content/es/ui.ts";
+import { useMessages } from "../i18n/messages.ts";
 import { useAppStore } from "../../state/store.ts";
 import styles from "./Feedback.module.css";
 
 export function Loading() {
+  const { ui } = useMessages();
   const status = useAppStore((state) => state.sceneStatus);
   if (status !== "loading") return null;
   return (

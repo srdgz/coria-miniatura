@@ -81,6 +81,7 @@ Contra el build de producción con `?prueba`:
 - axe sin errores en todas las pantallas.
 - La consola no muestra errores de compilación de shaders en ningún navegador.
 - Con el rendimiento forzado a bajo, los materiales pasan al sombreado plano sin rayado.
+- En la primera visita con el navegador en portugués o inglés se propone ese idioma, y la respuesta se recuerda.
 - Proyectos: escritorio Chromium, Firefox y WebKit; Pixel 7 y iPhone 15 emulados.
 
 ## 6 · Capturas

@@ -94,7 +94,7 @@ Se comprueban con `eslint-plugin-boundaries`, así que el CI falla si alguien la
 
 ## Flujo de una visita a `/en/place/cathedral`
 
-1. El layout de idioma lee `en` de la URL, carga los textos en inglés con `import()` dinámico y pone `lang="en"` en el documento.
+1. El loader de la ruta `/en` carga los textos en inglés con `import()` dinámico. El layout de idioma los reparte por contexto y pone `lang="en-GB"` en el documento.
 2. La ruta `Landmark` traduce el slug `cathedral` al id estable del lugar con `domain/i18n`. Si no existe en ese idioma, muestra la 404.
 3. La ruta guarda en el store el id del lugar abierto y pinta la ficha desde `content/en`.
 4. `CameraRig` ve el cambio y pide a `domain/camera` el encuadre de la Catedral. Vuela hasta él, o corta directamente con movimiento reducido.
@@ -108,7 +108,7 @@ Se comprueban con `eslint-plugin-boundaries`, así que el CI falla si alguien la
 - **InstancedMesh** para árboles, farolas, personas, coches y cigüeñas. Las ventanas no son geometría: las dibuja el shader del rayado sobre las fachadas.
 - **Colores de vértice** en lugar de muchos materiales distintos, con 4 o 5 materiales en toda la escena.
 - **Contornos de tinta fusionados**: las aristas de cada zona van en un solo `LineSegments`.
-- **Rayado con plan B**: si `PerformanceMonitor` detecta que no se llega a 30 fps, los materiales cambian a sombreado plano a dos tonos sin rayado.
+- **Rayado con plan B**: si `PerformanceMonitor` detecta que no se llega a 30 fps, los materiales cambian a sombreado plano a dos tonos sin rayado (`MeshToonMaterial`). El cambio es de una sola vez y no se vuelve atrás. Con `?prueba` el monitor no se monta, para que las capturas no dependan de la máquina.
 - **Sombras** de una sola luz direccional, con un mapa de sombras ajustado al encuadre y actualizado solo cuando cambia el sol.
 - **Raycasting** acelerado con `Bvh` y limitado a los lugares y a los elementos animados.
 - **`PerformanceMonitor` y `AdaptiveDpr`** bajan la resolución si el dispositivo no llega a los fotogramas objetivo.

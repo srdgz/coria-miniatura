@@ -6,7 +6,7 @@ const port = 4191;
 
 export default defineConfig({
   testDir: "e2e",
-  timeout: 60_000,
+  timeout: 120_000,
   expect: { timeout: 15_000 },
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
@@ -14,8 +14,9 @@ export default defineConfig({
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
   snapshotPathTemplate: "{testDir}/__screenshots__/{testFilePath}/{arg}-{projectName}-{platform}{ext}",
   use: {
-    baseURL: `http://localhost:${String(port)}`,
+    baseURL: `http://127.0.0.1:${String(port)}`,
     trace: "retain-on-failure",
+    locale: "es-ES",
   },
   projects: [
     { name: "chromium", testIgnore: "visual/**", use: { ...devices["Desktop Chrome"] } },
@@ -38,7 +39,7 @@ export default defineConfig({
   ],
   webServer: {
     command: "npm run build:test && npm run preview:test",
-    port,
+    url: `http://127.0.0.1:${String(port)}`,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
   },

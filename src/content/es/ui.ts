@@ -20,6 +20,14 @@ export const ui = {
     varas: "Varas castellanas",
     north: "N",
   },
+  language: {
+    label: "Idioma",
+  },
+  languageNotice: {
+    text: "Esta maqueta también está en español.",
+    accept: "Ver en español",
+    dismiss: "Cerrar",
+  },
   credits: "Datos del mapa © colaboradores de OpenStreetMap · MDT05 © Instituto Geográfico Nacional",
 };
 

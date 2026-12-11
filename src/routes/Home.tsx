@@ -1,17 +1,21 @@
-import { lazy, Suspense, useState } from "react";
-import { ui } from "../content/es/ui.ts";
+import { lazy, Suspense, useMemo, useState } from "react";
+import { DEFAULT_LOCALE } from "../domain/i18n/locales.ts";
 import { hasWebGL } from "../platform/webgl.ts";
 import { Loading } from "../ui/feedback/Loading.tsx";
 import { NoWebGL } from "../ui/feedback/NoWebGL.tsx";
 import { SceneBoundary } from "../ui/feedback/SceneBoundary.tsx";
+import { useMessages } from "../ui/i18n/messages.ts";
 import { Footer } from "../ui/layout/Footer.tsx";
 import { Header } from "../ui/layout/Header.tsx";
+import { LanguageNotice } from "../ui/layout/LanguageNotice.tsx";
 import styles from "./Home.module.css";
 
 const Experience = lazy(() => import("../scene/Experience.tsx"));
 
 export function Home() {
+  const { locale, ui } = useMessages();
   const [webgl] = useState(hasWebGL);
+  const texts = useMemo(() => ({ title: ui.appName, ...ui.map }), [ui]);
 
   return (
     <>
@@ -23,7 +27,7 @@ export function Home() {
             <div role="img" aria-label={ui.sceneLabel} className={styles.canvas}>
               <SceneBoundary>
                 <Suspense fallback={null}>
-                  <Experience />
+                  <Experience texts={texts} />
                 </Suspense>
               </SceneBoundary>
             </div>
@@ -33,6 +37,7 @@ export function Home() {
           <NoWebGL />
         )}
       </main>
+      {locale === DEFAULT_LOCALE && <LanguageNotice />}
       <Footer />
     </>
   );
