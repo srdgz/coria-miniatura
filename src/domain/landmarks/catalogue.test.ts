@@ -6,7 +6,19 @@ import { BRIDGE_STREET } from "./bridge.ts";
 import { CASTLE_BUILDING } from "./castle.ts";
 import { CATHEDRAL_BUILDING } from "./cathedral.ts";
 import { CONVENT, CONVENT_BUILDING, cloisterHole } from "./churches.ts";
-import { LANDMARKS, createSite, replacedBuildings, replacedStreets } from "./catalogue.ts";
+import {
+  CATEGORIES,
+  LANDMARKS,
+  createSite,
+  inCategory,
+  isDimmed,
+  landmarkById,
+  landmarkNumber,
+  neighbours,
+  replacedBuildings,
+  replacedStreets,
+} from "./catalogue.ts";
+import { modelTop } from "./shapes.ts";
 
 const data = cityDataSchema.parse(city);
 const site = createSite(data, () => 250);
@@ -57,5 +69,30 @@ describe("createSite", () => {
     expect(site.line(BRIDGE_STREET).length).toBeGreaterThan(1);
     expect(() => site.footprint(-1)).toThrow("building -1");
     expect(() => site.line(-1)).toThrow("street -1");
+  });
+});
+
+describe("tour", () => {
+  it("numbers the places and walks round them in both directions", () => {
+    expect(landmarkNumber("cathedral")).toBe(1);
+    expect(landmarkNumber("santiago-church")).toBe(8);
+    expect(neighbours("cathedral")).toEqual({ previous: "santiago-church", next: "castle" });
+    expect(neighbours("santiago-church")).toEqual({ previous: "madre-de-dios-convent", next: "cathedral" });
+    expect(landmarkById("walls").category).toBe("defensive");
+  });
+
+  it("files every place under a category of the legend, and dims the others when one is chosen", () => {
+    for (const landmark of LANDMARKS) expect(CATEGORIES).toContain(landmark.category);
+    expect(CATEGORIES.map((category) => inCategory(category).length)).toEqual([3, 2, 1, 1, 1]);
+    const cathedral = landmarkById("cathedral");
+    expect(isDimmed(cathedral, null)).toBe(false);
+    expect(isDimmed(cathedral, "religious")).toBe(false);
+    expect(isDimmed(cathedral, "civil")).toBe(true);
+  });
+
+  it("reaches the top of each place, its bell tower or its paving", () => {
+    expect(modelTop(landmarkById("cathedral").model(site))).toBeCloseTo(250 + 40, 0);
+    expect(modelTop(landmarkById("san-pedro-square").model(site))).toBe(-Infinity);
+    expect(modelTop(landmarkById("medieval-bridge").model(site))).toBeGreaterThan(250);
   });
 });

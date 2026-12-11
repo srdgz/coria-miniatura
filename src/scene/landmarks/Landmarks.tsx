@@ -1,29 +1,29 @@
+import { useThree } from "@react-three/fiber";
 import { useEffect, useMemo } from "react";
-import type { CityData } from "../../domain/city/schema.ts";
-import { LANDMARKS, createSite, type Landmark } from "../../domain/landmarks/catalogue.ts";
-import type { Site } from "../../domain/landmarks/shapes.ts";
+import { Sprite, type Material } from "three";
+import { isDimmed } from "../../domain/landmarks/catalogue.ts";
+import { exposeTestHook } from "../../platform/test-hooks.ts";
+import { useAppStore } from "../../state/store.ts";
+import { inkStyle, palette, sketchStyle } from "../../theme/tokens.ts";
 import type { HeightAt } from "../geometry/builders.ts";
 import { landmarkGeometry } from "../geometry/landmarks.ts";
 import { InkEdges } from "../materials/InkEdges.tsx";
 import { useInkedMaterial } from "../materials/useInkedMaterial.ts";
+import type { LandmarkEntry } from "./markers.ts";
 
-type LandmarksProps = {
-  readonly city: Pick<CityData, "buildings" | "streets">;
-  readonly heightAt: HeightAt;
-};
+type LandmarksProps = { readonly entries: readonly LandmarkEntry[]; readonly heightAt: HeightAt };
 
 type LandmarkMeshProps = {
-  readonly landmark: Landmark;
-  readonly site: Site;
+  readonly entry: LandmarkEntry;
   readonly heightAt: HeightAt;
-  readonly material: ReturnType<typeof useInkedMaterial>;
+  readonly washed: Material;
+  readonly sketched: Material;
 };
 
-function LandmarkMesh({ landmark, site, heightAt, material }: LandmarkMeshProps) {
-  const geometry = useMemo(
-    () => landmarkGeometry(landmark.model(site), heightAt),
-    [landmark, site, heightAt],
-  );
+function LandmarkMesh({ entry: { landmark, model }, heightAt, washed, sketched }: LandmarkMeshProps) {
+  const geometry = useMemo(() => landmarkGeometry(model, heightAt), [model, heightAt]);
+  const dimmed = useAppStore((state) => isDimmed(landmark, state.categoryFilter));
+  const pointed = useAppStore((state) => state.pointedLandmark === landmark.id);
   useEffect(
     () => () => {
       geometry.dispose();
@@ -31,31 +31,52 @@ function LandmarkMesh({ landmark, site, heightAt, material }: LandmarkMeshProps)
     [geometry],
   );
   return (
-    <group name={`landmark-${landmark.id}`}>
+    <group name={`landmark-${landmark.id}`} userData={{ dimmed, pointed }}>
       <mesh
         name={`landmark-${landmark.id}-body`}
         geometry={geometry}
-        material={material}
+        material={dimmed ? sketched : washed}
         castShadow
         receiveShadow
       />
-      <InkEdges name={`landmark-${landmark.id}-ink`} geometry={geometry} />
+      <InkEdges
+        name={`landmark-${landmark.id}-ink`}
+        geometry={geometry}
+        color={pointed ? palette.rubric : inkStyle.color}
+        opacity={dimmed ? sketchStyle.edgeOpacity : inkStyle.edgeOpacity}
+      />
     </group>
   );
 }
 
-export function Landmarks({ city, heightAt }: LandmarksProps) {
-  const site = useMemo(() => createSite(city, heightAt), [city, heightAt]);
-  const material = useInkedMaterial({ vertexColors: true });
+export function Landmarks({ entries, heightAt }: LandmarksProps) {
+  const washed = useInkedMaterial({ vertexColors: true });
+  const sketched = useInkedMaterial({ color: sketchStyle.color });
+  const scene = useThree((state) => state.scene);
+  useEffect(() => {
+    exposeTestHook("landmarks", () =>
+      entries.map(({ landmark: { id } }) => {
+        const group = scene.getObjectByName(`landmark-${id}`);
+        const marker: unknown = scene.getObjectByName(`marker-${id}`);
+        const opacity = marker instanceof Sprite ? marker.material.opacity : Number.NaN;
+        return {
+          id,
+          dimmed: group?.userData.dimmed === true,
+          pointed: group?.userData.pointed === true,
+          markerOpacity: opacity,
+        };
+      }),
+    );
+  }, [entries, scene]);
   return (
     <group name="landmarks">
-      {LANDMARKS.map((landmark) => (
+      {entries.map((entry) => (
         <LandmarkMesh
-          key={landmark.id}
-          landmark={landmark}
-          site={site}
+          key={entry.landmark.id}
+          entry={entry}
           heightAt={heightAt}
-          material={material}
+          washed={washed}
+          sketched={sketched}
         />
       ))}
     </group>

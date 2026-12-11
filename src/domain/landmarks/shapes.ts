@@ -1,5 +1,6 @@
 import { merlons } from "../city/battlements.ts";
 import { roofPlanes, type Plane } from "../city/roof.ts";
+import { evaluate } from "../geo/clip.ts";
 import { centroid, distance, type Line, type Ring, type Vec2 } from "../geo/polygon.ts";
 
 export type Tone = "ashlar" | "stone" | "plaster" | "tile" | "opening" | "paving";
@@ -215,4 +216,18 @@ export function combine(...models: readonly Partial<LandmarkModel>[]): LandmarkM
     profiles: models.flatMap((model) => model.profiles ?? []),
     pavings: models.flatMap((model) => model.pavings ?? []),
   };
+}
+
+export function solidTop(solid: Solid): number {
+  if (solid.roof.length === 0) return solid.eave;
+  const points = [...solid.outer, centroid(solid.outer)];
+  return Math.max(...points.map((point) => Math.min(...solid.roof.map((plane) => evaluate(plane, point)))));
+}
+
+export function modelTop(model: LandmarkModel): number {
+  return Math.max(
+    -Infinity,
+    ...model.solids.map(solidTop),
+    ...model.profiles.flatMap((profile) => profile.outline.map(([, y]) => y)),
+  );
 }

@@ -94,6 +94,7 @@ export const streetStyle = {
 export const categoryPigments = {
   religious: "#A23E2B",
   defensive: "#3E4F6B",
+  engineering: "#6B4E71",
   civil: "#A8772B",
   squares: "#8A5A3C",
   nature: "#5F7A4E",
@@ -136,6 +137,16 @@ export function cssVariables(): Record<string, string> {
     "--font-text": fonts.text,
   };
 }
+
+export const markerStyle = {
+  sizePx: 40,
+  liftM: 9,
+  texturePx: 128,
+  dimmedOpacity: 0.3,
+  pointedScale: 1.3,
+} as const;
+
+export const sketchStyle = { color: palette.paper, edgeOpacity: 0.4 } as const;
 
 export const landmarkTones = {
   ashlar: "#DCC394",

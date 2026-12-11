@@ -8,6 +8,7 @@ import { useMessages } from "../ui/i18n/messages.ts";
 import { Footer } from "../ui/layout/Footer.tsx";
 import { Header } from "../ui/layout/Header.tsx";
 import { LanguageNotice } from "../ui/layout/LanguageNotice.tsx";
+import { PlacesPanel } from "../ui/places-list/PlacesPanel.tsx";
 import styles from "./Home.module.css";
 
 const Experience = lazy(() => import("../scene/Experience.tsx"));
@@ -36,6 +37,7 @@ export function Home() {
         ) : (
           <NoWebGL />
         )}
+        <PlacesPanel />
       </main>
       {locale === DEFAULT_LOCALE && <LanguageNotice />}
       <Footer />

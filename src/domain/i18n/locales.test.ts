@@ -2,10 +2,12 @@ import { describe, expect, it } from "vitest";
 import {
   DEFAULT_LOCALE,
   HOME,
+  LANDMARK_SLUGS,
   LANGUAGE_TAGS,
   LOCALES,
   homePath,
   isLocale,
+  landmarkScreen,
   localeOfTag,
   parsePath,
   pathFor,
@@ -42,6 +44,29 @@ describe("paths", () => {
       }
     }
     expect(translatePath("/calle-perdida", "en")).toBe("/en");
+  });
+
+  it("gives every place its own slug in each language and reads it back", () => {
+    expect(pathFor("es", landmarkScreen("cathedral"))).toBe("/lugar/catedral");
+    expect(pathFor("en", landmarkScreen("cathedral"))).toBe("/en/place/cathedral");
+    expect(pathFor("pt", landmarkScreen("cathedral"))).toBe("/pt/local/catedral");
+    for (const locale of LOCALES) {
+      const slugs = Object.values(LANDMARK_SLUGS).map((slugs) => slugs[locale]);
+      expect(new Set(slugs).size).toBe(slugs.length);
+      for (const id of Object.keys(LANDMARK_SLUGS) as (keyof typeof LANDMARK_SLUGS)[]) {
+        expect(parsePath(pathFor(locale, landmarkScreen(id)))).toEqual({
+          locale,
+          screen: landmarkScreen(id),
+        });
+      }
+    }
+    expect(translatePath("/lugar/puente-medieval", "pt")).toBe("/pt/local/ponte-medieval");
+  });
+
+  it("refuses unknown places and paths of the wrong shape", () => {
+    expect(parsePath("/lugar/alcazar").screen).toBeNull();
+    expect(parsePath("/en/lugar/catedral").screen).toBeNull();
+    expect(parsePath("/lugar/catedral/fotos").screen).toBeNull();
   });
 });
 

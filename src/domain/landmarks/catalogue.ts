@@ -113,3 +113,30 @@ export function createSite(city: Pick<CityData, "buildings" | "streets">, ground
     line: (id) => find(lines, "street", id),
   };
 }
+
+export const CATEGORIES: readonly Category[] = ["religious", "defensive", "engineering", "civil", "squares"];
+
+export function landmarkById(id: LandmarkId): Landmark {
+  return LANDMARKS.find((landmark) => landmark.id === id) as Landmark;
+}
+
+export function landmarkNumber(id: LandmarkId): number {
+  return LANDMARKS.findIndex((landmark) => landmark.id === id) + 1;
+}
+
+export function neighbours(id: LandmarkId): { readonly previous: LandmarkId; readonly next: LandmarkId } {
+  const index = landmarkNumber(id) - 1;
+  const count = LANDMARKS.length;
+  return {
+    previous: (LANDMARKS[(index - 1 + count) % count] as Landmark).id,
+    next: (LANDMARKS[(index + 1) % count] as Landmark).id,
+  };
+}
+
+export function inCategory(category: Category): Landmark[] {
+  return LANDMARKS.filter((landmark) => landmark.category === category);
+}
+
+export function isDimmed(landmark: Pick<Landmark, "category">, filter: Category | null): boolean {
+  return filter !== null && landmark.category !== filter;
+}
