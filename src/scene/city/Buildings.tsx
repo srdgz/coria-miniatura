@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from "react";
 import type { Building } from "../../domain/city/schema.ts";
-import { palette } from "../../theme/tokens.ts";
+import { inkStyle, palette } from "../../theme/tokens.ts";
 import { prismGeometry, type HeightAt } from "../geometry/builders.ts";
 import { buildingPrism } from "../geometry/city.ts";
 import { InkEdges } from "../materials/InkEdges.tsx";
@@ -35,8 +35,16 @@ export function Buildings({ buildings, heightAt }: BuildingsProps) {
     <group name="buildings">
       <mesh name="buildings-intramuros" geometry={intramuros} material={material} castShadow receiveShadow />
       <mesh name="buildings-extramuros" geometry={extramuros} material={material} castShadow receiveShadow />
-      <InkEdges name="buildings-intramuros-ink" geometry={intramuros} />
-      <InkEdges name="buildings-extramuros-ink" geometry={extramuros} />
+      <InkEdges
+        name="buildings-intramuros-ink"
+        geometry={intramuros}
+        thresholdDeg={inkStyle.roofEdgeThresholdDeg}
+      />
+      <InkEdges
+        name="buildings-extramuros-ink"
+        geometry={extramuros}
+        thresholdDeg={inkStyle.roofEdgeThresholdDeg}
+      />
     </group>
   );
 }

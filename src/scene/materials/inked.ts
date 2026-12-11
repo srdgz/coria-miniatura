@@ -51,6 +51,9 @@ export function createInkedMaterial({
   return applyHatching(material, hatchingOptions);
 }
 
-export function inkEdges(geometry: BufferGeometry, thresholdDeg = inkStyle.edgeThresholdDeg): EdgesGeometry {
+export function inkEdges(
+  geometry: BufferGeometry,
+  thresholdDeg: number = inkStyle.edgeThresholdDeg,
+): EdgesGeometry {
   return new EdgesGeometry(geometry, thresholdDeg);
 }

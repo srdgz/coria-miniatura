@@ -15,6 +15,11 @@ export const ui = {
     body: "La página que buscas no existe.",
     back: "Volver a la maqueta",
   },
+  map: {
+    metres: "Metros",
+    varas: "Varas castellanas",
+    north: "N",
+  },
   credits: "Datos del mapa © colaboradores de OpenStreetMap · MDT05 © Instituto Geográfico Nacional",
 };
 

@@ -5,6 +5,7 @@ import { Box3, Vector3 } from "three";
 import { overviewFraming } from "../../domain/camera/framing.ts";
 import { cameraLimits } from "../../domain/camera/limits.ts";
 import { modelBase } from "../../domain/model/area.ts";
+import { sheetBounds } from "../../domain/model/sheet.ts";
 import { exposeTestHook } from "../../platform/test-hooks.ts";
 import { camera } from "../../theme/tokens.ts";
 
@@ -15,10 +16,19 @@ export function CameraRig({ centerY, top }: CameraRigProps) {
   const width = useThree((state) => state.size.width);
   const height = useThree((state) => state.size.height);
   const base = modelBase();
+  const sheet = useMemo(() => {
+    const bounds = sheetBounds(base.rect);
+    return {
+      width: bounds.maxX - bounds.minX,
+      depth: bounds.maxZ - bounds.minZ,
+      centerX: (bounds.minX + bounds.maxX) / 2,
+      centerZ: (bounds.minZ + bounds.maxZ) / 2,
+    };
+  }, [base]);
 
   const framing = useMemo(
-    () => overviewFraming({ ...base, ...camera, centerY, aspect: width / Math.max(height, 1) }),
-    [base, centerY, width, height],
+    () => overviewFraming({ ...sheet, ...camera, centerY, aspect: width / Math.max(height, 1) }),
+    [sheet, centerY, width, height],
   );
   const limits = useMemo(() => {
     const [px, py, pz] = framing.position;

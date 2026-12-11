@@ -3,10 +3,14 @@ import type { BufferGeometry } from "three";
 import { inkStyle } from "../../theme/tokens.ts";
 import { inkEdges } from "./inked.ts";
 
-type InkEdgesProps = { readonly geometry: BufferGeometry; readonly name: string };
+type InkEdgesProps = {
+  readonly geometry: BufferGeometry;
+  readonly name: string;
+  readonly thresholdDeg?: number;
+};
 
-export function InkEdges({ geometry, name }: InkEdgesProps) {
-  const edges = useMemo(() => inkEdges(geometry), [geometry]);
+export function InkEdges({ geometry, name, thresholdDeg = inkStyle.edgeThresholdDeg }: InkEdgesProps) {
+  const edges = useMemo(() => inkEdges(geometry, thresholdDeg), [geometry, thresholdDeg]);
   useEffect(
     () => () => {
       edges.dispose();

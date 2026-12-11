@@ -28,5 +28,6 @@ describe("inkEdges", () => {
     const edges = inkEdges(new BoxGeometry(1, 1, 1));
     expect(edges.getAttribute("position").count).toBe(24);
     expect(inkStyle.edgeThresholdDeg).toBeGreaterThan(0);
+    expect(inkEdges(new BoxGeometry(1, 1, 1), 95).getAttribute("position").count).toBe(0);
   });
 });

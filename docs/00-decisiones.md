@@ -84,7 +84,7 @@ Todo el contenido vive en un canvas que solo existe en el navegador, así que el
 
 ### D-11 · React Three Fiber + drei — Aprobada (10/12/2026)
 
-React Three Fiber es la forma estándar de usar Three.js desde React: cada parte de la ciudad es un componente y el estado se comparte con la interfaz sin puentes. drei aporta piezas probadas (`CameraControls`, `Instances`, `PerformanceMonitor`, `Bvh`, `Text`) que la referencia programaba a mano.
+React Three Fiber es la forma estándar de usar Three.js desde React: cada parte de la ciudad es un componente y el estado se comparte con la interfaz sin puentes. drei aporta piezas probadas (`CameraControls`, `Instances`, `PerformanceMonitor`, `Bvh`) que la referencia programaba a mano.
 
 ### D-12 · Plano y relieve procesados en build, nunca en tiempo real — Aprobada (10/12/2026)
 

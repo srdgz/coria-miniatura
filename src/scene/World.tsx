@@ -6,6 +6,8 @@ import { exposeTestHook } from "../platform/test-hooks.ts";
 import { CameraRig } from "./camera/CameraRig.tsx";
 import { Bridges } from "./city/Bridges.tsx";
 import { Buildings } from "./city/Buildings.tsx";
+import { MarginFurniture } from "./cartography/MarginFurniture.tsx";
+import { StreetLabels } from "./cartography/StreetLabels.tsx";
 import { CityWalls } from "./city/CityWalls.tsx";
 import { GROUND_STYLE, groundStreets } from "./nature/groundStyle.ts";
 import { useGroundTexture } from "./nature/groundTexture.ts";
@@ -40,8 +42,10 @@ export function World({ data }: WorldProps) {
     <>
       <group name="world" position={[0, -datum, 0]}>
         <PaperSheet rect={base.rect} level={datum - base.thickness} />
+        <MarginFurniture rect={base.rect} level={datum - base.thickness} />
         <Terrain map={terrain} rect={base.rect} bottom={datum - base.thickness} ground={ground} />
         <Trees nature={city.nature} heightAt={heightAt} />
+        <StreetLabels streets={city.streets} heightAt={heightAt} />
         <Buildings buildings={city.buildings} heightAt={heightAt} />
         <CityWalls walls={city.walls} heightAt={heightAt} />
         <Bridges streets={city.streets} heightAt={heightAt} />

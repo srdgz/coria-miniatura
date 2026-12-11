@@ -27,6 +27,7 @@ export const lighting = {
 export const inkStyle = {
   color: palette.ink,
   edgeThresholdDeg: 30,
+  roofEdgeThresholdDeg: 12,
   edgeOpacity: 0.85,
   hatchSpacingM: 0.9,
   hatchLineRatio: 0.22,
@@ -60,6 +61,18 @@ export const sheetStyle = {
   shadowOpacity: 0.85,
   shadowOffset: [5, 7] as readonly [number, number],
   shadowDrop: 0.4,
+} as const;
+
+export const cartographyStyle = {
+  marginPxPerM: 3,
+  labelHeightM: 5,
+  labelPxPerM: 12,
+  labelLiftM: 0.35,
+  labelHaloPx: 5,
+  varaM: 0.8359,
+  scaleStepM: 50,
+  scaleSteps: 4,
+  scaleStepVaras: 50,
 } as const;
 
 export const washStyle = {
