@@ -1,20 +1,42 @@
 import type { Bounds, Vec2 } from "../geo/polygon.ts";
 import { spotUnit } from "../geo/noise.ts";
 
-export const SHEET_MARGIN_M = 36;
+export type Margins = {
+  readonly north: number;
+  readonly east: number;
+  readonly south: number;
+  readonly west: number;
+};
+
+export const SHEET_MARGINS: Margins = { north: 36, east: 36, south: 150, west: 36 };
 export const SHEET_STEP_M = 8;
 export const SHEET_DECKLE_M = 3;
 
+export function sheetBounds(rect: Bounds, margins: Margins = SHEET_MARGINS): Bounds {
+  return {
+    minX: rect.minX - margins.west,
+    maxX: rect.maxX + margins.east,
+    minZ: rect.minZ - margins.north,
+    maxZ: rect.maxZ + margins.south,
+  };
+}
+
+export function marginStrip(rect: Bounds, margins: Margins = SHEET_MARGINS, inset = 8): Bounds {
+  return {
+    minX: rect.minX - margins.west + inset,
+    maxX: rect.maxX + margins.east - inset,
+    minZ: rect.maxZ + inset,
+    maxZ: rect.maxZ + margins.south - inset,
+  };
+}
+
 export function sheetOutline(
   rect: Bounds,
-  margin = SHEET_MARGIN_M,
+  margins: Margins = SHEET_MARGINS,
   step = SHEET_STEP_M,
   deckle = SHEET_DECKLE_M,
 ): Vec2[] {
-  const minX = rect.minX - margin;
-  const maxX = rect.maxX + margin;
-  const minZ = rect.minZ - margin;
-  const maxZ = rect.maxZ + margin;
+  const { minX, maxX, minZ, maxZ } = sheetBounds(rect, margins);
   const sides: [Vec2, Vec2, Vec2][] = [
     [
       [minX, minZ],
