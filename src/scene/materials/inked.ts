@@ -7,13 +7,19 @@ import {
 } from "three";
 import type { Quality } from "../../state/store.ts";
 import { LEVEL_HEIGHT_M } from "../../domain/city/classify.ts";
-import { inkStyle, lighting, windowStyle } from "../../theme/tokens.ts";
+import { inkStyle, lighting, nightStyle, windowStyle } from "../../theme/tokens.ts";
 import { applyHatching, type HatchingOptions } from "./hatching.ts";
 
 export const FULL_LIGHT = (lighting.hemisphere + lighting.sun) / Math.PI;
 
 export const hatchingOptions: HatchingOptions = {
   ink: inkStyle.color,
+  night: {
+    tint: nightStyle.tint,
+    ink: nightStyle.ink,
+    glow: nightStyle.windowGlow,
+    lit: nightStyle.windowLit,
+  },
   spacing: inkStyle.hatchSpacingM,
   lineRatio: inkStyle.hatchLineRatio,
   threshold: inkStyle.hatchThreshold,

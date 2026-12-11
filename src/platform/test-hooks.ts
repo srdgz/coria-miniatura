@@ -12,6 +12,7 @@ export type TestHooks = {
   camera?: () => CameraState;
   markerAt?: (id: string) => { x: number; y: number } | null;
   sketchedCity?: () => boolean;
+  night?: () => number;
 };
 
 export type CameraState = { position: Triple; target: Triple; focal: Triple };

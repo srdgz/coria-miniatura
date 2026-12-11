@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { openModel } from "./helpers.ts";
+import { chooseLanguage, openModel } from "./helpers.ts";
 
 test.describe("languages", () => {
   test("switches to English and Portuguese without redrawing the model", async ({ page }) => {
@@ -8,15 +8,13 @@ test.describe("languages", () => {
     await page.locator("canvas").evaluate((canvas) => {
       canvas.dataset.kept = "true";
     });
-    const nav = page.getByRole("navigation", { name: "Idioma" });
-
-    await nav.getByRole("link", { name: "English" }).click();
+    await chooseLanguage(page, "Idioma", "English");
     await expect(page).toHaveURL("/en");
     await expect(page.locator("html")).toHaveAttribute("lang", "en-GB");
     await expect(page).toHaveTitle("Coria, the walled town, in miniature");
     await expect(page.getByRole("contentinfo")).toContainText("Map data © OpenStreetMap contributors");
 
-    await page.getByRole("navigation", { name: "Language" }).getByRole("link", { name: "Português" }).click();
+    await chooseLanguage(page, "Language", "Português");
     await expect(page).toHaveURL("/pt");
     await expect(page.locator("html")).toHaveAttribute("lang", "pt-PT");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
@@ -62,7 +60,7 @@ test.describe("language notice", () => {
 
     await page.goto("/?prueba");
     await expect(page.getByRole("link", { name: "Ver em português" })).toBeVisible();
-    await page.getByRole("navigation", { name: "Idioma" }).getByRole("link", { name: "Español" }).click();
+    await chooseLanguage(page, "Idioma", "Español");
     await page.goto("/?prueba");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.getByRole("link", { name: "Ver em português" })).toHaveCount(0);

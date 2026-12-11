@@ -99,9 +99,28 @@ export async function markerAt(page: Page, id: string) {
   }, id);
 }
 
-export async function showPlaces(page: Page): Promise<void> {
-  const panel = page.getByRole("complementary", { name: "Lugares y leyenda" });
-  if (!(await panel.getByRole("heading", { name: "Lugares", exact: true }).isVisible())) {
-    await panel.getByText("Lugares y leyenda").click();
-  }
+async function unfoldMenu(page: Page, label: string): Promise<void> {
+  const toggle = page.getByRole("button", { name: label, exact: true });
+  if ((await toggle.isVisible()) && (await toggle.getAttribute("aria-expanded")) === "false")
+    await toggle.click();
+}
+
+export async function openPlacesMenu(page: Page, menu = "Menú", nav = "Principal", places = "Lugares") {
+  await unfoldMenu(page, menu);
+  const button = page.getByRole("navigation", { name: nav }).getByRole("button", { name: places });
+  if ((await button.getAttribute("aria-expanded")) === "false") await button.click();
+}
+
+export async function chooseLanguage(page: Page, nav: string, language: string): Promise<void> {
+  const languages = page.getByRole("navigation", { name: nav });
+  await languages.getByRole("button").click();
+  await languages.getByRole("link", { name: language }).click();
+}
+
+export async function nightLevel(page: Page): Promise<number> {
+  return page.evaluate(() => {
+    const read = window.__coria?.night;
+    if (!read) throw new Error("Test hooks are not exposed");
+    return read();
+  });
 }

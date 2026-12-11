@@ -1,0 +1,100 @@
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { page, userEvent } from "vitest/browser";
+import { useAppStore } from "../../state/store.ts";
+import { inLocale } from "../i18n/inLocale.tsx";
+import { TopBar } from "./TopBar.tsx";
+
+beforeEach(async () => {
+  await page.viewport(1280, 900);
+});
+
+afterEach(() => {
+  useAppStore.setState({ lighting: "day", openLandmark: null, viewRequest: null });
+});
+
+describe("TopBar", () => {
+  it("names the model and marks exploring the town as the current page", async () => {
+    const screen = await inLocale("es", "/", <TopBar />);
+    await expect
+      .element(screen.getByRole("heading", { level: 1 }))
+      .toHaveTextContent("Coria, la ciudad amurallada, en miniatura");
+    const nav = screen.getByRole("navigation", { name: "Principal" });
+    await expect
+      .element(nav.getByRole("link", { name: "Explorar la ciudad" }))
+      .toHaveAttribute("aria-current", "page");
+  });
+
+  it("lists the eight places, numbered, in a dropdown that Escape closes", async () => {
+    const screen = await inLocale("en", "/en", <TopBar />);
+    const places = screen.getByRole("button", { name: "Places" });
+    await expect.element(places).toHaveAttribute("aria-expanded", "false");
+    await places.click();
+    await expect.element(places).toHaveAttribute("aria-expanded", "true");
+    const castle = screen.getByRole("link", { name: /Coria Castle.*Defensive/ });
+    await expect.element(castle).toHaveAttribute("href", "/en/place/castle");
+    await expect.element(screen.getByText("02", { exact: true })).toBeVisible();
+    await userEvent.keyboard("{Escape}");
+    await expect.element(places).toHaveAttribute("aria-expanded", "false");
+    await expect.element(places).toHaveFocus();
+  });
+
+  it("changes language from a dropdown that keeps the page", async () => {
+    const screen = await inLocale("es", "/lugar/castillo", <TopBar />);
+    const language = screen.getByRole("button", { name: /^es.*Idioma: Español$/ });
+    await language.click();
+    await expect
+      .element(screen.getByRole("link", { name: "English" }))
+      .toHaveAttribute("href", "/en/place/castle");
+    await expect.element(screen.getByRole("link", { name: "Português" })).toHaveAttribute("lang", "pt-PT");
+    await expect
+      .element(screen.getByRole("link", { name: "Español" }))
+      .toHaveAttribute("aria-current", "page");
+  });
+
+  it("switches between day and night", async () => {
+    const screen = await inLocale("es", "/", <TopBar />);
+    const night = screen.getByRole("button", { name: "Noche" });
+    await expect.element(night).toHaveAttribute("aria-pressed", "false");
+    await night.click();
+    await expect.element(night).toHaveAttribute("aria-pressed", "true");
+    expect(useAppStore.getState().lighting).toBe("night");
+    await screen.getByRole("button", { name: "Día" }).click();
+    expect(useAppStore.getState().lighting).toBe("day");
+  });
+
+  it("asks the model to go back to the starting view", async () => {
+    const screen = await inLocale("es", "/", <TopBar />);
+    await screen.getByRole("button", { name: "Volver a la vista inicial" }).click();
+    expect(useAppStore.getState().viewRequest?.kind).toBe("reset");
+  });
+
+  it("opens and closes the about dialog", async () => {
+    const screen = await inLocale("pt", "/pt", <TopBar />);
+    await screen.getByRole("button", { name: "Sobre" }).click();
+    const dialog = screen.getByRole("dialog", { name: "Sobre a maqueta" });
+    await expect.element(dialog).toBeVisible();
+    await expect.element(dialog.getByText(/OpenStreetMap/).first()).toBeVisible();
+    await dialog.getByRole("button", { name: "Fechar" }).click();
+    await expect.element(dialog).not.toBeInTheDocument();
+  });
+
+  it("folds the navigation into a menu button on a narrow screen", async () => {
+    await page.viewport(390, 800);
+    const screen = await inLocale("es", "/", <TopBar />);
+    const menu = screen.getByRole("button", { name: "Menú" });
+    await expect.element(menu).toHaveAttribute("aria-expanded", "false");
+    const nav = document.getElementById(menu.element().getAttribute("aria-controls") ?? "");
+    expect(nav === null ? "missing" : getComputedStyle(nav).display).toBe("none");
+    await menu.click();
+    await expect.element(menu).toHaveAttribute("aria-expanded", "true");
+    await expect.element(screen.getByRole("navigation", { name: "Principal" })).toBeVisible();
+  });
+
+  it("offers a way back to the town while a place is open", async () => {
+    useAppStore.setState({ openLandmark: "castle" });
+    const screen = await inLocale("en", "/en/place/castle", <TopBar />);
+    await expect
+      .element(screen.getByRole("link", { name: /Back to the town/ }))
+      .toHaveAttribute("href", "/en");
+  });
+});

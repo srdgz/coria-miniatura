@@ -1,0 +1,67 @@
+import { Link } from "react-router";
+import { LANDMARKS } from "../../domain/landmarks/catalogue.ts";
+import { landmarkScreen, pathFor } from "../../domain/i18n/locales.ts";
+import { useAppStore } from "../../state/store.ts";
+import controls from "../controls/controls.module.css";
+import { useMessages } from "../i18n/messages.ts";
+import { Legend } from "../legend/Legend.tsx";
+import styles from "./CityControls.module.css";
+
+export function CityControls() {
+  const { locale, ui } = useMessages();
+  const requestView = useAppStore((state) => state.requestView);
+  const first = LANDMARKS[0];
+
+  return (
+    <>
+      <div className={styles.legend}>
+        <Legend />
+      </div>
+      <div className={styles.center}>
+        {first !== undefined && (
+          <Link
+            to={pathFor(locale, landmarkScreen(first.id))}
+            className={`${controls.mono} ${styles.explore}`}
+          >
+            <span className={styles.beacon} aria-hidden="true" />
+            {ui.tour.start}
+            <span aria-hidden="true">↑</span>
+          </Link>
+        )}
+        <ul className={`${controls.mono} ${styles.hint}`}>
+          {ui.hint.map((hint) => (
+            <li key={hint}>{hint}</li>
+          ))}
+        </ul>
+      </div>
+      <div role="group" aria-label={ui.view.label} className={styles.zoom}>
+        <button
+          type="button"
+          className={controls.round}
+          aria-label={ui.view.zoomIn}
+          title={ui.view.zoomIn}
+          onClick={() => {
+            requestView("zoom-in");
+          }}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M12 6v12M6 12h12" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          className={controls.round}
+          aria-label={ui.view.zoomOut}
+          title={ui.view.zoomOut}
+          onClick={() => {
+            requestView("zoom-out");
+          }}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M6 12h12" />
+          </svg>
+        </button>
+      </div>
+    </>
+  );
+}

@@ -9,13 +9,16 @@ import { CONVENT, CONVENT_BUILDING, cloisterHole } from "./churches.ts";
 import {
   CATEGORIES,
   LANDMARKS,
+  coordinatesOf,
   createSite,
+  distanceBetween,
   directionsUrl,
   inCategory,
   isDimmed,
   landmarkById,
   landmarkNumber,
   neighbours,
+  othersByDistance,
   replacedBuildings,
   replacedStreets,
 } from "./catalogue.ts";
@@ -126,5 +129,31 @@ describe("tour", () => {
     expect(modelTop(landmarkById("cathedral").model(site))).toBeCloseTo(250 + 40, 0);
     expect(modelTop(landmarkById("san-pedro-square").model(site))).toBe(-Infinity);
     expect(modelTop(landmarkById("medieval-bridge").model(site))).toBeGreaterThan(250);
+  });
+});
+
+describe("distances between places", () => {
+  it("measures the straight line between two places, rounded to ten metres", () => {
+    expect(distanceBetween("cathedral", "cathedral")).toBe(0);
+    expect(distanceBetween("cathedral", "castle")).toBe(distanceBetween("castle", "cathedral"));
+    expect(distanceBetween("cathedral", "castle") % 10).toBe(0);
+    expect(distanceBetween("cathedral", "castle")).toBeGreaterThan(250);
+    expect(distanceBetween("cathedral", "castle")).toBeLessThan(300);
+  });
+
+  it("lists the other seven places from the nearest to the farthest", () => {
+    const others = othersByDistance("cathedral");
+    expect(others).toHaveLength(LANDMARKS.length - 1);
+    expect(others.map(({ id }) => id)).not.toContain("cathedral");
+    const metres = others.map((other) => other.metres);
+    expect(metres).toEqual([...metres].sort((a, b) => a - b));
+  });
+
+  it("gives each place its latitude and longitude, inside Coria", () => {
+    const { lat, lon } = coordinatesOf("cathedral");
+    expect(lat).toBeGreaterThan(39.97);
+    expect(lat).toBeLessThan(39.99);
+    expect(lon).toBeGreaterThan(-6.55);
+    expect(lon).toBeLessThan(-6.52);
   });
 });

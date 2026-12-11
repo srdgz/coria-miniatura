@@ -1,6 +1,5 @@
 export const palette = {
   paper: "#EFE3C8",
-  paperShade: "#E2D2AE",
   ink: "#5A4632",
   facade: "#F4EBD6",
   roof: "#B98B6A",
@@ -9,7 +8,6 @@ export const palette = {
   washGreen: "#9DAF86",
   washRiver: "#8FB3B0",
   rubric: "#A23E2B",
-  desk: "#D7C6A1",
 } as const;
 
 export const terrainColors = {
@@ -48,6 +46,19 @@ export const windowStyle = {
   ink: 0.72,
 } as const;
 
+export const nightStyle = {
+  tint: "#3B4668",
+  ink: "#10141F",
+  windowGlow: "#FFC870",
+  windowLit: 0.55,
+  lamp: "#FFD796",
+  lampSpacingM: 24,
+  lampHeightM: 4.5,
+  lampSizePx: 9,
+  fadeSeconds: 0.9,
+  flatLight: 0.35,
+} as const;
+
 export const treeStyle = {
   crown: palette.washGreen,
   radiusM: 2.3,
@@ -56,23 +67,19 @@ export const treeStyle = {
   outlineM: 0.12,
 } as const;
 
-export const sheetStyle = {
-  shadow: palette.paperShade,
-  shadowOpacity: 0.85,
-  shadowOffset: [5, 7] as readonly [number, number],
-  shadowDrop: 0.4,
+export const baseShadowStyle = {
+  color: "rgba(60, 48, 36, 0.55)",
+  opacity: 0.45,
+  scale: 1.25,
+  drop: 40,
+  offset: [18, 26] as readonly [number, number],
 } as const;
 
 export const cartographyStyle = {
-  marginPxPerM: 3,
   labelHeightM: 5,
   labelPxPerM: 12,
   labelLiftM: 0.35,
   labelHaloPx: 5,
-  varaM: 0.8359,
-  scaleStepM: 50,
-  scaleSteps: 4,
-  scaleStepVaras: 50,
 } as const;
 
 export const washStyle = {
@@ -101,15 +108,45 @@ export const categoryPigments = {
 } as const;
 
 export const fonts = {
-  display: '"IM Fell English", "Iowan Old Style", Georgia, serif',
-  text: '"EB Garamond Variable", "EB Garamond", Georgia, serif',
+  display: '"Newsreader Variable", "Iowan Old Style", Georgia, serif',
+  text: '"Atkinson Hyperlegible Next Variable", "Segoe UI", system-ui, sans-serif',
+  mono: '"IBM Plex Mono", ui-monospace, "Cascadia Mono", monospace',
 } as const;
+
+export type Lighting = "day" | "night";
+
+export const uiColors = {
+  day: {
+    background: "#F8F6F1",
+    backgroundEdge: "#EEEAE2",
+    surface: "#FFFDF9",
+    line: "#E4DDD1",
+    ink: "#2A2520",
+    muted: "#5C534A",
+    accent: "#A23E2B",
+    inverse: "#24201C",
+    onInverse: "#FFFDF9",
+    focus: "#A23E2B",
+  },
+  night: {
+    background: "#171A22",
+    backgroundEdge: "#0F1117",
+    surface: "#222632",
+    line: "#3A3F4D",
+    ink: "#EFE9DE",
+    muted: "#BDB4A6",
+    accent: "#F0A07F",
+    inverse: "#EFE9DE",
+    onInverse: "#1B1E27",
+    focus: "#F0A07F",
+  },
+} as const satisfies Record<Lighting, Record<string, string>>;
 
 export const camera = {
   fovDeg: 30,
   elevationDeg: 38,
   azimuthDeg: 35,
-  margin: 1.04,
+  margin: 1.32,
   portrait: { elevationDeg: 46, azimuthDeg: 12 },
   place: {
     elevationDeg: 34,
@@ -122,28 +159,73 @@ export const camera = {
   },
 } as const;
 
-export const textPairs = [
-  { name: "ink on paper", foreground: palette.ink, background: palette.paper },
-  { name: "rubric on paper", foreground: palette.rubric, background: palette.paper },
-  { name: "ink on desk", foreground: palette.ink, background: palette.desk },
-  { name: "paper on rubric", foreground: palette.paper, background: palette.rubric },
-] as const;
+export const nightPigments = {
+  religious: "#E08A75",
+  defensive: "#93A8CF",
+  engineering: "#B79ABF",
+  civil: "#D9AE62",
+  squares: "#C99877",
+  nature: "#9DBB89",
+} as const satisfies Record<keyof typeof categoryPigments, string>;
 
-export const graphicPairs = Object.entries(categoryPigments).map(([name, color]) => ({
-  name: `${name} pigment on paper`,
-  foreground: color,
-  background: palette.paper,
-}));
+const LIGHTINGS: readonly Lighting[] = ["day", "night"];
 
-export function cssVariables(): Record<string, string> {
+export const textPairs = LIGHTINGS.flatMap((lighting) => {
+  const colors = uiColors[lighting];
+  return [
+    { name: `${lighting}: ink on surface`, foreground: colors.ink, background: colors.surface },
+    { name: `${lighting}: ink on background`, foreground: colors.ink, background: colors.background },
+    { name: `${lighting}: muted on surface`, foreground: colors.muted, background: colors.surface },
+    { name: `${lighting}: muted on background`, foreground: colors.muted, background: colors.background },
+    { name: `${lighting}: accent on surface`, foreground: colors.accent, background: colors.surface },
+    { name: `${lighting}: accent on background`, foreground: colors.accent, background: colors.background },
+    { name: `${lighting}: inverse text`, foreground: colors.onInverse, background: colors.inverse },
+  ];
+});
+
+export const graphicPairs = [
+  ...Object.entries(categoryPigments).map(([name, color]) => ({
+    name: `day: ${name} pigment on surface`,
+    foreground: color,
+    background: uiColors.day.surface,
+  })),
+  ...Object.entries(nightPigments).map(([name, color]) => ({
+    name: `night: ${name} pigment on surface`,
+    foreground: color,
+    background: uiColors.night.surface,
+  })),
+  ...LIGHTINGS.flatMap((lighting) => [
+    {
+      name: `${lighting}: focus ring on background`,
+      foreground: uiColors[lighting].focus,
+      background: uiColors[lighting].background,
+    },
+    {
+      name: `${lighting}: control border on surface`,
+      foreground: uiColors[lighting].muted,
+      background: uiColors[lighting].surface,
+    },
+  ]),
+];
+
+export function cssVariables(lighting: Lighting = "day"): Record<string, string> {
+  const colors = uiColors[lighting];
+  const pigments = lighting === "day" ? categoryPigments : nightPigments;
   return {
-    "--color-paper": palette.paper,
-    "--color-paper-shade": palette.paperShade,
-    "--color-ink": palette.ink,
-    "--color-rubric": palette.rubric,
-    "--color-desk": palette.desk,
+    "--color-background": colors.background,
+    "--color-background-edge": colors.backgroundEdge,
+    "--color-surface": colors.surface,
+    "--color-line": colors.line,
+    "--color-ink": colors.ink,
+    "--color-muted": colors.muted,
+    "--color-accent": colors.accent,
+    "--color-inverse": colors.inverse,
+    "--color-on-inverse": colors.onInverse,
+    "--color-focus": colors.focus,
+    ...Object.fromEntries(Object.entries(pigments).map(([name, color]) => [`--pigment-${name}`, color])),
     "--font-display": fonts.display,
     "--font-text": fonts.text,
+    "--font-mono": fonts.mono,
   };
 }
 

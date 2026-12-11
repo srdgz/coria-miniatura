@@ -1,17 +1,18 @@
 import { Canvas } from "@react-three/fiber";
 import { Suspense } from "react";
 import { loadModelData } from "../data/model-data.ts";
-import { camera, lighting } from "../theme/tokens.ts";
-import type { MarginTexts } from "./cartography/margin.ts";
+import { useAppStore } from "../state/store.ts";
+import { camera, lighting, nightStyle } from "../theme/tokens.ts";
+import { NightFade } from "./night/NightFade.tsx";
 import { QualityMonitor } from "./QualityMonitor.tsx";
 import { ReadySignal } from "./ReadySignal.tsx";
 import { World } from "./World.tsx";
 
 const SHADOW_EXTENT_M = 650;
 
-export type SceneTexts = MarginTexts;
-
-export default function Experience({ texts }: { readonly texts: SceneTexts }) {
+export default function Experience() {
+  const dim = useAppStore((state) => state.lighting === "night" && state.quality === "flat");
+  const scale = dim ? nightStyle.flatLight : 1;
   return (
     <Canvas
       shadows
@@ -20,10 +21,10 @@ export default function Experience({ texts }: { readonly texts: SceneTexts }) {
       gl={{ antialias: true, alpha: true }}
       camera={{ fov: camera.fovDeg, near: 2, far: 20_000, position: [900, 1100, 1400] }}
     >
-      <hemisphereLight args={[lighting.sky, lighting.ground, lighting.hemisphere]} />
+      <hemisphereLight args={[lighting.sky, lighting.ground, lighting.hemisphere * scale]} />
       <directionalLight
         position={[...lighting.sunPosition]}
-        intensity={lighting.sun}
+        intensity={lighting.sun * scale}
         castShadow
         shadow-mapSize={[4096, 4096]}
         shadow-bias={-0.0004}
@@ -36,8 +37,9 @@ export default function Experience({ texts }: { readonly texts: SceneTexts }) {
         shadow-camera-far={3000}
       />
       <Suspense fallback={null}>
-        <World data={loadModelData()} texts={texts} />
+        <World data={loadModelData()} />
         <ReadySignal />
+        <NightFade />
         <QualityMonitor />
       </Suspense>
     </Canvas>

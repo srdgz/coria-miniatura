@@ -18,3 +18,25 @@ export function textureOf(element: HTMLCanvasElement): CanvasTexture {
   texture.anisotropy = 8;
   return texture;
 }
+
+export type PaintCanvas = Pick<
+  CanvasRenderingContext2D,
+  | "fillStyle"
+  | "strokeStyle"
+  | "lineWidth"
+  | "font"
+  | "textAlign"
+  | "textBaseline"
+  | "clearRect"
+  | "fillRect"
+  | "strokeRect"
+  | "fillText"
+  | "beginPath"
+  | "moveTo"
+  | "lineTo"
+  | "closePath"
+  | "arc"
+  | "bezierCurveTo"
+  | "fill"
+  | "stroke"
+>;

@@ -41,3 +41,28 @@ export const DATUM_MARGIN_M = 2;
 export function groundDatum(lowestTerrain: number): number {
   return Math.floor(lowestTerrain) - DATUM_MARGIN_M;
 }
+
+export type Disc = { readonly centerX: number; readonly centerZ: number; readonly radius: number };
+
+export const MODEL_DISC: Disc = { centerX: -15, centerZ: 100, radius: 330 };
+
+export function discBounds(disc: Disc): Rect {
+  return {
+    minX: disc.centerX - disc.radius,
+    maxX: disc.centerX + disc.radius,
+    minZ: disc.centerZ - disc.radius,
+    maxZ: disc.centerZ + disc.radius,
+  };
+}
+
+export function insideDisc(disc: Disc, [x, z]: readonly [number, number], inset = 0): boolean {
+  return Math.hypot(x - disc.centerX, z - disc.centerZ) <= disc.radius - inset;
+}
+
+export function allInsideDisc(
+  disc: Disc,
+  points: readonly (readonly [number, number])[],
+  inset = 0,
+): boolean {
+  return points.length > 0 && points.every((point) => insideDisc(disc, point, inset));
+}

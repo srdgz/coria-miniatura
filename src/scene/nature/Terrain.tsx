@@ -6,8 +6,11 @@ import { useInkedMaterial } from "../materials/useInkedMaterial.ts";
 
 type TerrainProps = TerrainBlock & { readonly ground?: Texture };
 
-export function Terrain({ map, rect, bottom, ground }: TerrainProps) {
-  const geometry = useMemo(() => terrainGeometry({ map, rect, bottom }), [map, rect, bottom]);
+export function Terrain({ map, disc, rect, bottom, rings, segments, ground }: TerrainProps) {
+  const geometry = useMemo(
+    () => terrainGeometry({ map, disc, rect, bottom, rings, segments }),
+    [map, disc, rect, bottom, rings, segments],
+  );
   const surface = useInkedMaterial(
     ground === undefined ? { color: palette.paper } : { color: "#FFFFFF", map: ground },
   );

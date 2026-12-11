@@ -1,0 +1,113 @@
+import { useId, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router";
+import { homePath } from "../../domain/i18n/locales.ts";
+import { useAppStore } from "../../state/store.ts";
+import controls from "../controls/controls.module.css";
+import { useMessages } from "../i18n/messages.ts";
+import { AboutDialog } from "./AboutDialog.tsx";
+import { LandmarksMenu } from "./LandmarksMenu.tsx";
+import { LanguageMenu } from "./LanguageMenu.tsx";
+import { LightingSwitch } from "./LightingSwitch.tsx";
+import styles from "./TopBar.module.css";
+
+export function TopBar() {
+  const { locale, ui } = useMessages();
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const open = useAppStore((state) => state.openLandmark);
+  const requestView = useAppStore((state) => state.requestView);
+  const [menuAt, setMenuAt] = useState<string | null>(null);
+  const menuOpen = menuAt === pathname;
+  const [aboutOpen, setAboutOpen] = useState(false);
+  const navId = useId();
+  const home = homePath(locale);
+
+  return (
+    <header className={styles.bar}>
+      <div className={styles.brandArea}>
+        {open !== null && (
+          <Link to={home} className={`${controls.item} ${styles.back}`}>
+            <span aria-hidden="true">←</span>
+            <span className={styles.backLabel}>{ui.landmark.back}</span>
+          </Link>
+        )}
+        <div className={styles.brand} data-compact={open !== null}>
+          <h1 className={styles.title}>
+            <span className={styles.town}>{ui.brand.place}</span>
+            <span className={styles.visuallyHidden}>, </span>
+            <span className={`${controls.mono} ${styles.subtitle}`}>{ui.brand.subtitle}</span>
+          </h1>
+          <p className={styles.tagline}>{ui.tagline}</p>
+        </div>
+      </div>
+      <div className={styles.controls}>
+        <button
+          type="button"
+          className={`${controls.round} ${styles.menuToggle}`}
+          aria-expanded={menuOpen}
+          aria-controls={navId}
+          aria-label={ui.nav.menu}
+          onClick={() => {
+            setMenuAt(menuOpen ? null : pathname);
+          }}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d={menuOpen ? "M6 6l12 12M18 6L6 18" : "M4 7h16M4 12h16M4 17h16"} />
+          </svg>
+        </button>
+        <nav id={navId} aria-label={ui.nav.label} className={styles.nav} data-open={menuOpen}>
+          <ul className={`${controls.pill} ${styles.navList}`}>
+            <li>
+              <Link to={home} className={controls.item} aria-current={open === null ? "page" : undefined}>
+                {ui.nav.explore}
+              </Link>
+            </li>
+            <li>
+              <LandmarksMenu
+                onAbout={() => {
+                  setAboutOpen(true);
+                }}
+              />
+            </li>
+            <li>
+              <button
+                type="button"
+                className={controls.item}
+                aria-haspopup="dialog"
+                onClick={() => {
+                  setAboutOpen(true);
+                }}
+              >
+                {ui.nav.about}
+              </button>
+            </li>
+          </ul>
+        </nav>
+        <div className={controls.pill}>
+          <LanguageMenu />
+        </div>
+        <LightingSwitch />
+        <button
+          type="button"
+          className={controls.round}
+          aria-label={ui.view.reset}
+          title={ui.view.reset}
+          onClick={() => {
+            if (open === null) requestView("reset");
+            else void navigate(home);
+          }}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4.5v3.7h3.7" />
+          </svg>
+        </button>
+      </div>
+      <AboutDialog
+        open={aboutOpen}
+        onClose={() => {
+          setAboutOpen(false);
+        }}
+      />
+    </header>
+  );
+}

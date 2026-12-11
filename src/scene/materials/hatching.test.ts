@@ -1,9 +1,16 @@
 import { Color, MeshStandardMaterial, ShaderLib, type WebGLProgramParametersWithUniforms } from "three";
 import { describe, expect, it } from "vitest";
-import { HATCHING_CACHE_KEY, applyHatching, patchHatchingShader, type HatchingOptions } from "./hatching.ts";
+import {
+  HATCHING_CACHE_KEY,
+  applyHatching,
+  nightUniform,
+  patchHatchingShader,
+  type HatchingOptions,
+} from "./hatching.ts";
 
 const options: HatchingOptions = {
   ink: "#5A4632",
+  night: { tint: "#3B4668", ink: "#10141F", glow: "#FFC870", lit: 0.5 },
   spacing: 0.9,
   lineRatio: 0.22,
   threshold: 0.72,
@@ -54,7 +61,7 @@ describe("patchHatchingShader", () => {
     expect(shader.vertexShader).toContain("vHatchNormal = normalize(mat3(modelMatrix) * hatchNormal);");
     expect(shader.fragmentShader).toContain("varying vec3 vHatchWorld;");
     expect(shader.vertexShader).toContain("hatchLocal = instanceMatrix * hatchLocal;");
-    const ink = shader.fragmentShader.indexOf("outgoingLight = mix(paper, uHatchInk, ink);");
+    const ink = shader.fragmentShader.indexOf("outgoingLight = mix(paper, inkColor, ink);");
     const output = shader.fragmentShader.indexOf("#include <opaque_fragment>");
     expect(ink).toBeGreaterThan(0);
     expect(ink).toBeLessThan(output);
@@ -74,7 +81,8 @@ describe("windows", () => {
     patchHatchingShader(shader, options);
     expect(shader.vertexShader).toContain("attribute vec4 facade;");
     expect(shader.vertexShader).toContain("vHatchFacade = facade;");
-    expect(shader.fragmentShader).toContain("hatchWindow(vHatchFacade) * uWindowInk");
+    expect(shader.fragmentShader).toContain("vec3 window = hatchWindow(vHatchFacade);");
+    expect(shader.fragmentShader).toContain("window.x * uWindowInk * (1.0 - uNight)");
     expect(
       [
         "uWindowLevel",
@@ -86,6 +94,26 @@ describe("windows", () => {
         "uWindowInk",
       ].map((name) => shader.uniforms[name]?.value as unknown),
     ).toEqual([3, 1, 1.3, 0.9, 3.4, 0.2, 0.7]);
+  });
+});
+
+describe("night", () => {
+  it("shares one night uniform among every material, so the whole town changes at once", () => {
+    const first = standardShader();
+    const second = standardShader();
+    patchHatchingShader(first, options);
+    patchHatchingShader(second, options);
+    expect(first.uniforms["uNight"]).toBe(nightUniform);
+    expect(second.uniforms["uNight"]).toBe(nightUniform);
+    expect(first.uniforms["uNightLit"]?.value).toBe(0.5);
+  });
+
+  it("tints the paper, darkens the ink and lights some windows as the night comes in", () => {
+    const shader = standardShader();
+    patchHatchingShader(shader, options);
+    expect(shader.fragmentShader).toContain("paper = mix(paper, paper * uNightTint, uNight);");
+    expect(shader.fragmentShader).toContain("vec3 inkColor = mix(uHatchInk, uNightInk, uNight);");
+    expect(shader.fragmentShader).toContain("mix(inkColor, uNightGlow, window.y), window.x * uNight");
   });
 });
 

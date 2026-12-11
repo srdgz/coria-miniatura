@@ -16,11 +16,14 @@ const map: Heightmap = {
   values: [220, 230, 240, 250],
 };
 const rect = { minX: -5, maxX: 5, minZ: -5, maxZ: 5 };
+const disc = { centerX: 0, centerZ: 0, radius: 5 };
 const hex = (color: string) => `#${new Color(color).getHexString()}`;
 
 describe("Terrain", () => {
   it("paints the ground as paper and the cut sides as the section colour, hatched, and takes shadows", async () => {
-    const renderer = await ReactThreeTestRenderer.create(<Terrain map={map} rect={rect} bottom={200} />);
+    const renderer = await ReactThreeTestRenderer.create(
+      <Terrain map={map} disc={disc} rect={rect} bottom={200} rings={2} segments={12} />,
+    );
     const mesh: unknown = renderer.scene.findByProps({ name: "terrain" }).instance;
     if (!(mesh instanceof Mesh)) throw new Error("terrain is not a mesh");
     const material: unknown = mesh.material;

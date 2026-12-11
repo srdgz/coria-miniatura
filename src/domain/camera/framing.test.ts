@@ -102,7 +102,7 @@ describe("placeFraming", () => {
     azimuthDeg: 35,
     margin: 1.6,
     minDistance: 60,
-    covered: { top: 0, right: 0, bottom: 0 },
+    covered: { top: 0, right: 0, bottom: 0, left: 0 },
   };
   const span = (framing: { position: readonly number[]; target: readonly number[] }) =>
     distance(framing.position, framing.target);
@@ -127,26 +127,30 @@ describe("placeFraming", () => {
     expect(span(placeFraming({ ...place, margin: 1.1 }))).toBeLessThan(span(placeFraming(place)));
   });
 
-  it("slides the view so the place sits beside a panel on the right or above one at the bottom", () => {
-    const beside = placeFraming({ ...place, covered: { top: 0, right: 0.5, bottom: 0 } });
+  it("slides the view so the place sits beside a panel on either side, or above one at the bottom", () => {
+    const beside = placeFraming({ ...place, covered: { top: 0, right: 0.5, bottom: 0, left: 0 } });
     expect(beside.focal[0]).toBeGreaterThan(0);
     expect(beside.focal[1]).toBe(0);
     expect(span(beside)).toBeGreaterThan(span(placeFraming(place)));
-    const above = placeFraming({ ...place, covered: { top: 0, right: 0, bottom: 0.4 } });
+    const above = placeFraming({ ...place, covered: { top: 0, right: 0, bottom: 0.4, left: 0 } });
     expect(above.focal[0]).toBe(0);
     expect(above.focal[1]).toBeLessThan(0);
-    const between = placeFraming({ ...place, covered: { top: 0.2, right: 0, bottom: 0.2 } });
+    const between = placeFraming({ ...place, covered: { top: 0.2, right: 0, bottom: 0.2, left: 0 } });
     expect(between.focal[1]).toBe(0);
     expect(span(between)).toBeGreaterThan(span(placeFraming(place)));
-    const below = placeFraming({ ...place, covered: { top: 0.3, right: 0, bottom: 0 } });
+    const below = placeFraming({ ...place, covered: { top: 0.3, right: 0, bottom: 0, left: 0 } });
     expect(below.focal[1]).toBeGreaterThan(0);
+    const after = placeFraming({ ...place, covered: { top: 0, right: 0, bottom: 0, left: 0.45 } });
+    expect(after.focal[0]).toBeLessThan(0);
+    expect(after.focal[1]).toBe(0);
+    expect(span(after)).toBeGreaterThan(span(placeFraming(place)));
   });
 
   it("keeps most of the screen for the place however big the panel is", () => {
-    const huge = placeFraming({ ...place, covered: { top: 0.5, right: 2, bottom: 0.9 } });
-    const capped = placeFraming({ ...place, covered: { top: 0.1, right: 0.6, bottom: 0.6 } });
+    const huge = placeFraming({ ...place, covered: { top: 0.5, right: 2, bottom: 0.9, left: 1 } });
+    const capped = placeFraming({ ...place, covered: { top: 0.1, right: 0.6, bottom: 0.6, left: 0 } });
     expect(huge).toEqual(capped);
-    const negative = placeFraming({ ...place, covered: { top: -1, right: -1, bottom: -1 } });
+    const negative = placeFraming({ ...place, covered: { top: -1, right: -1, bottom: -1, left: -1 } });
     expect(negative).toEqual(placeFraming(place));
   });
 });

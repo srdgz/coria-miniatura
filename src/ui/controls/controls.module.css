@@ -1,0 +1,86 @@
+.pill {
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+  padding: 0.25rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  box-shadow: 0 0.25rem 1rem rgb(0 0 0 / 0.06);
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.item {
+  composes: mono;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.25rem;
+  padding: 0 0.95rem;
+  color: var(--color-muted);
+  text-decoration: none;
+  white-space: nowrap;
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.item:hover {
+  color: var(--color-ink);
+  background: var(--color-line);
+}
+
+.item[aria-current="page"],
+.item[aria-pressed="true"] {
+  color: var(--color-on-inverse);
+  background: var(--color-inverse);
+}
+
+.round {
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: 50%;
+  box-shadow: 0 0.25rem 1rem rgb(0 0 0 / 0.06);
+  cursor: pointer;
+}
+
+.round:hover {
+  background: var(--color-line);
+}
+
+.round svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.dot {
+  display: inline-block;
+  flex: none;
+  width: 0.625rem;
+  height: 0.625rem;
+  background: var(--dot);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--color-surface);
+}
