@@ -1,3 +1,4 @@
+import { MERLON_HEIGHT_M, merlons } from "../../domain/city/battlements.ts";
 import { ROOF_ALLOWANCE_M } from "../../domain/city/classify.ts";
 import { roofPlanes } from "../../domain/city/roof.ts";
 import type { Building, Street, Wall } from "../../domain/city/schema.ts";
@@ -41,6 +42,20 @@ export function wallPrism(wall: Wall, heightAt: HeightAt): Prism {
     bottom: (x, z) => heightAt(x, z) - WALL_FOOTING_M,
     top: (x, z) => heightAt(x, z) + wall.height,
   };
+}
+
+export const MERLON_SINK_M = 0.2;
+
+export function merlonPrisms(wall: Wall, heightAt: HeightAt): Prism[] {
+  const { points } = wall.outline;
+  const outline = wall.outline.type === "ring" ? points : bufferLine(points, wall.thickness);
+  const crest: HeightAt = (x, z) => heightAt(x, z) + wall.height;
+  return merlons(outline).map((block) => ({
+    outer: block,
+    holes: [],
+    bottom: (x, z) => crest(x, z) - MERLON_SINK_M,
+    top: (x, z) => crest(x, z) + MERLON_HEIGHT_M,
+  }));
 }
 
 export const BRIDGE_STEP_M = 2;

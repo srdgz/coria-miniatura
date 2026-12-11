@@ -47,6 +47,21 @@ export const windowStyle = {
   ink: 0.72,
 } as const;
 
+export const treeStyle = {
+  crown: palette.washGreen,
+  radiusM: 2.3,
+  trunkM: 1.6,
+  outlineScale: 1.08,
+  outlineM: 0.12,
+} as const;
+
+export const sheetStyle = {
+  shadow: palette.paperShade,
+  shadowOpacity: 0.85,
+  shadowOffset: [5, 7] as readonly [number, number],
+  shadowDrop: 0.4,
+} as const;
+
 export const washStyle = {
   fillOpacity: 0.78,
   edgeOpacity: 0.55,

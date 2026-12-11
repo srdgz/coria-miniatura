@@ -1,14 +1,17 @@
 import { describe, expect, it } from "vitest";
+import { MERLON_HEIGHT_M } from "../../domain/city/battlements.ts";
 import { ROOF_ALLOWANCE_M } from "../../domain/city/classify.ts";
 import type { Building, Street, Wall } from "../../domain/city/schema.ts";
 import { area } from "../../domain/geo/polygon.ts";
 import {
   BRIDGE_DECK_M,
   BRIDGE_PARAPET_M,
+  MERLON_SINK_M,
   PIER_FOOTING_M,
   WALL_FOOTING_M,
   bridgeDeck,
   bridgePrisms,
+  merlonPrisms,
   buildingPrism,
   wallPrism,
 } from "./city.ts";
@@ -148,5 +151,48 @@ describe("bridges", () => {
       ],
     };
     expect(bridgePrisms(repeated, valley).length).toBeGreaterThan(1);
+  });
+});
+
+describe("merlonPrisms", () => {
+  const line: Wall = {
+    id: 3,
+    outline: {
+      type: "line",
+      points: [
+        [0, 0],
+        [30, 0],
+      ],
+    },
+    height: 9,
+    thickness: 2.6,
+  };
+
+  it("crowns a wall with merlons that sit just into its top, on both faces", () => {
+    const blocks = merlonPrisms(line, slope);
+    expect(blocks.length).toBeGreaterThan(20);
+    for (const block of blocks) {
+      const [x, z] = block.outer[0] ?? [0, 0];
+      expect(block.bottom(x, z)).toBeCloseTo(slope(x) + 9 - MERLON_SINK_M, 6);
+      expect(block.top(x, z)).toBeCloseTo(slope(x) + 9 + MERLON_HEIGHT_M, 6);
+    }
+    const sides = new Set(blocks.map((block) => Math.sign(block.outer.reduce((sum, [, z]) => sum + z, 0))));
+    expect(sides).toEqual(new Set([1, -1]));
+  });
+
+  it("follows the outline of a wall drawn as an area", () => {
+    const ring: Wall = {
+      ...line,
+      outline: {
+        type: "ring",
+        points: [
+          [0, 0],
+          [12, 0],
+          [12, 4],
+          [0, 4],
+        ],
+      },
+    };
+    expect(merlonPrisms(ring, slope).length).toBeGreaterThan(8);
   });
 });

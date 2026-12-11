@@ -2,7 +2,7 @@ import { useEffect, useMemo } from "react";
 import type { Wall } from "../../domain/city/schema.ts";
 import { palette } from "../../theme/tokens.ts";
 import { prismGeometry, type HeightAt } from "../geometry/builders.ts";
-import { wallPrism } from "../geometry/city.ts";
+import { merlonPrisms, wallPrism } from "../geometry/city.ts";
 import { InkEdges } from "../materials/InkEdges.tsx";
 import { useInkedMaterial } from "../materials/useInkedMaterial.ts";
 
@@ -10,7 +10,8 @@ type CityWallsProps = { readonly walls: readonly Wall[]; readonly heightAt: Heig
 
 export function CityWalls({ walls, heightAt }: CityWallsProps) {
   const geometry = useMemo(
-    () => prismGeometry(walls.map((wall) => wallPrism(wall, heightAt))),
+    () =>
+      prismGeometry(walls.flatMap((wall) => [wallPrism(wall, heightAt), ...merlonPrisms(wall, heightAt)])),
     [walls, heightAt],
   );
   const material = useInkedMaterial({ color: palette.stone });

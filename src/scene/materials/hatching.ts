@@ -24,7 +24,7 @@ export type WindowOptions = {
   readonly ink: number;
 };
 
-export const HATCHING_CACHE_KEY = "coria-hatching-3";
+export const HATCHING_CACHE_KEY = "coria-hatching-4";
 
 const VERTEX_HEADER = /* glsl */ `
 attribute vec4 facade;
@@ -35,8 +35,14 @@ varying vec3 vHatchNormal;
 
 const VERTEX_BODY = /* glsl */ `
 vHatchFacade = facade;
-vHatchWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;
-vHatchNormal = normalize(mat3(modelMatrix) * objectNormal);
+vec4 hatchLocal = vec4(transformed, 1.0);
+vec3 hatchNormal = objectNormal;
+#ifdef USE_INSTANCING
+hatchLocal = instanceMatrix * hatchLocal;
+hatchNormal = mat3(instanceMatrix) * hatchNormal;
+#endif
+vHatchWorld = (modelMatrix * hatchLocal).xyz;
+vHatchNormal = normalize(mat3(modelMatrix) * hatchNormal);
 `;
 
 const FRAGMENT_HEADER = /* glsl */ `

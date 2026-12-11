@@ -50,9 +50,10 @@ describe("patchHatchingShader", () => {
   it("hands the world position and normal to the fragment shader and inks before the output", () => {
     const shader = standardShader();
     patchHatchingShader(shader, options);
-    expect(shader.vertexShader).toContain("vHatchWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;");
-    expect(shader.vertexShader).toContain("vHatchNormal = normalize(mat3(modelMatrix) * objectNormal);");
+    expect(shader.vertexShader).toContain("vHatchWorld = (modelMatrix * hatchLocal).xyz;");
+    expect(shader.vertexShader).toContain("vHatchNormal = normalize(mat3(modelMatrix) * hatchNormal);");
     expect(shader.fragmentShader).toContain("varying vec3 vHatchWorld;");
+    expect(shader.vertexShader).toContain("hatchLocal = instanceMatrix * hatchLocal;");
     const ink = shader.fragmentShader.indexOf("outgoingLight = mix(paper, uHatchInk, ink);");
     const output = shader.fragmentShader.indexOf("#include <opaque_fragment>");
     expect(ink).toBeGreaterThan(0);

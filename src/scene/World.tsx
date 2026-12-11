@@ -9,7 +9,9 @@ import { Buildings } from "./city/Buildings.tsx";
 import { CityWalls } from "./city/CityWalls.tsx";
 import { GROUND_STYLE, groundStreets } from "./nature/groundStyle.ts";
 import { useGroundTexture } from "./nature/groundTexture.ts";
+import { PaperSheet } from "./nature/PaperSheet.tsx";
 import { Terrain } from "./nature/Terrain.tsx";
+import { Trees } from "./nature/Trees.tsx";
 
 type WorldProps = { readonly data: Promise<ModelData> };
 
@@ -37,7 +39,9 @@ export function World({ data }: WorldProps) {
   return (
     <>
       <group name="world" position={[0, -datum, 0]}>
+        <PaperSheet rect={base.rect} level={datum - base.thickness} />
         <Terrain map={terrain} rect={base.rect} bottom={datum - base.thickness} ground={ground} />
+        <Trees nature={city.nature} heightAt={heightAt} />
         <Buildings buildings={city.buildings} heightAt={heightAt} />
         <CityWalls walls={city.walls} heightAt={heightAt} />
         <Bridges streets={city.streets} heightAt={heightAt} />

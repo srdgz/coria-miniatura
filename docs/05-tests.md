@@ -89,7 +89,7 @@ Con el tiempo congelado y la semilla fija (también la del ruido del papel), se 
 
 ## 7 · Rendimiento
 
-- Un test E2E lee `window.__coria.renderer` en la vista general y falla si hay más de 150 llamadas de dibujo.
+- Un test E2E lee `window.__coria.renderer` en la vista general y falla si hay más de 150 llamadas de dibujo o más de 500.000 triángulos.
 - Un script compara el peso del build con el presupuesto (1,5 MB con gzip).
 - Lighthouse CI sobre el build: 90 o más en rendimiento, accesibilidad, buenas prácticas y SEO.
 
