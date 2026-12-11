@@ -60,9 +60,12 @@ Las **puertas** de la muralla no tienen nombre en OpenStreetMap. Se colocan a ma
 | ---------- | ------------------------------------------ |
 | Religioso  | Catedral, iglesias y conventos             |
 | Defensivo  | Castillo, muralla y puertas                |
+| Ingeniería | Puente Medieval                            |
 | Civil      | Cárcel Real, palacios y edificios públicos |
 | Plazas     | Plazas y miradores                         |
 | Naturaleza | Río, ribera, arbolado y cigüeñas           |
+
+La leyenda solo muestra las categorías que tienen algún lugar. Naturaleza entra cuando lleguen la ribera y las cigüeñas; hasta entonces su pigmento queda reservado.
 
 ## Vida y ambiente
 

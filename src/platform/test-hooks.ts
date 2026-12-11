@@ -8,7 +8,15 @@ export type TestHooks = {
   groundAt?: (x: number, z: number) => number;
   setQuality?: (quality: "full" | "flat") => void;
   materials?: () => string[];
+  landmarks?: () => LandmarkState[];
+  camera?: () => CameraState;
+  markerAt?: (id: string) => { x: number; y: number } | null;
+  sketchedCity?: () => boolean;
 };
+
+export type CameraState = { position: Triple; target: Triple; focal: Triple };
+
+export type LandmarkState = { id: string; dimmed: boolean; pointed: boolean; markerOpacity: number };
 
 declare global {
   interface Window {
@@ -18,7 +26,7 @@ declare global {
 
 export function isTestMode(): boolean {
   if (import.meta.env.MODE === "production") return false;
-  return new URLSearchParams(window.location.search).has("prueba");
+  return typeof window !== "undefined" && new URLSearchParams(window.location.search).has("prueba");
 }
 
 export function exposeTestHook<K extends keyof TestHooks>(key: K, value: NonNullable<TestHooks[K]>): void {

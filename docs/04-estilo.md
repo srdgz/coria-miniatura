@@ -123,6 +123,7 @@ Los cartógrafos usaban pocos pigmentos, así que cada categoría tiene uno.
 | ---------- | -------- | --------- |
 | Religioso  | Carmín   | `#A23E2B` |
 | Defensivo  | Índigo   | `#3E4F6B` |
+| Ingeniería | Folio    | `#6B4E71` |
 | Civil      | Ocre     | `#A8772B` |
 | Plazas     | Siena    | `#8A5A3C` |
 | Naturaleza | Verdete  | `#5F7A4E` |

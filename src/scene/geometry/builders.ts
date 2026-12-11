@@ -24,6 +24,16 @@ export type Prism = {
   readonly top: HeightAt;
   readonly roof?: readonly Plane[];
   readonly facade?: Facade;
+  readonly colors?: PrismColors;
+};
+
+export type ExtrudedProfile = {
+  readonly outline: Ring;
+  readonly holes: readonly Ring[];
+  readonly origin: Vec2;
+  readonly direction: Vec2;
+  readonly depth: number;
+  readonly color?: string;
 };
 
 export type PrismColors = { readonly wall: string; readonly roof: string };
@@ -124,11 +134,82 @@ export function trianglesOf(outer: Ring, holes: readonly Ring[] = []): Triangle[
   ]);
 }
 
-export function prismGeometry(prisms: readonly Prism[], colors?: PrismColors): BufferGeometry {
+function profileCorner(profile: ExtrudedProfile, [along, y]: Vec2, across: number): Corner {
+  const [dx, dz] = profile.direction;
+  return {
+    position: new Vector3(
+      profile.origin[0] + dx * along - dz * across,
+      y,
+      profile.origin[1] + dz * along + dx * across,
+    ),
+  };
+}
+
+function addProfileSides(
+  soup: TriangleSoup,
+  profile: ExtrudedProfile,
+  ring: Ring,
+  hole: boolean,
+  color?: Color,
+) {
+  const positive = signedArea(ring) >= 0 !== hole;
+  const half = profile.depth / 2;
+  const [dx, dz] = profile.direction;
+  for (let index = 0; index < ring.length; index += 1) {
+    const start = ring[index] as Vec2;
+    const end = ring[(index + 1) % ring.length] as Vec2;
+    const sign = positive ? 1 : -1;
+    const normalAlong = sign * (end[1] - start[1]);
+    const normalUp = -sign * (end[0] - start[0]);
+    const facing = new Vector3(dx * normalAlong, normalUp, dz * normalAlong);
+    const a = profileCorner(profile, start, -half);
+    const b = profileCorner(profile, end, -half);
+    const c = profileCorner(profile, end, half);
+    const d = profileCorner(profile, start, half);
+    soup.add(a, b, c, facing, color);
+    soup.add(a, c, d, facing, color);
+  }
+}
+
+function addProfile(soup: TriangleSoup, profile: ExtrudedProfile, fallback?: Color) {
+  const color = profile.color === undefined ? fallback : new Color(profile.color);
+  const half = profile.depth / 2;
+  const [dx, dz] = profile.direction;
+  const front = new Vector3(-dz, 0, dx);
+  const back = front.clone().negate();
+  for (const triangle of trianglesOf(profile.outline, profile.holes)) {
+    const [a, b, c] = triangle;
+    soup.add(
+      profileCorner(profile, a, half),
+      profileCorner(profile, b, half),
+      profileCorner(profile, c, half),
+      front,
+      color,
+    );
+    soup.add(
+      profileCorner(profile, a, -half),
+      profileCorner(profile, b, -half),
+      profileCorner(profile, c, -half),
+      back,
+      color,
+    );
+  }
+  addProfileSides(soup, profile, profile.outline, false, color);
+  for (const hole of profile.holes) addProfileSides(soup, profile, hole, true, color);
+}
+
+export function prismGeometry(
+  prisms: readonly Prism[],
+  colors?: PrismColors,
+  profiles: readonly ExtrudedProfile[] = [],
+): BufferGeometry {
   const soup = new TriangleSoup();
-  const wall = colors === undefined ? undefined : new Color(colors.wall);
-  const roof = colors === undefined ? undefined : new Color(colors.roof);
+  const fallbackWall = colors === undefined ? undefined : new Color(colors.wall);
+  const fallbackRoof = colors === undefined ? undefined : new Color(colors.roof);
+  for (const profile of profiles) addProfile(soup, profile, fallbackWall);
   for (const prism of prisms) {
+    const wall = prism.colors === undefined ? fallbackWall : new Color(prism.colors.wall);
+    const roof = prism.colors === undefined ? fallbackRoof : new Color(prism.colors.roof);
     addWalls(soup, prism.outer, prism, false, wall);
     for (const hole of prism.holes) addWalls(soup, hole, prism, true, wall);
     for (const triangle of trianglesOf(prism.outer, prism.holes)) {

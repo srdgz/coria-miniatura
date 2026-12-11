@@ -1,3 +1,4 @@
+import type { LandmarkId } from "../landmarks/catalogue.ts";
 export const LOCALES = ["es", "en", "pt"] as const;
 
 export type Locale = (typeof LOCALES)[number];
@@ -9,7 +10,7 @@ export const LANGUAGE_TAGS = { es: "es-ES", en: "en-GB", pt: "pt-PT" } as const 
   string
 >;
 
-export type Screen = { readonly kind: "home" };
+export type Screen = { readonly kind: "home" } | { readonly kind: "landmark"; readonly id: LandmarkId };
 
 export const HOME: Screen = { kind: "home" };
 
@@ -17,16 +18,45 @@ export function isLocale(value: string): value is Locale {
   return (LOCALES as readonly string[]).includes(value);
 }
 
-const SEGMENTS: Record<Screen["kind"], Record<Locale, string>> = { home: { es: "", en: "", pt: "" } };
+export const PLACE_SEGMENTS: Record<Locale, string> = { es: "lugar", en: "place", pt: "local" };
+
+export const LANDMARK_SLUGS: Record<LandmarkId, Record<Locale, string>> = {
+  cathedral: { es: "catedral", en: "cathedral", pt: "catedral" },
+  castle: { es: "castillo", en: "castle", pt: "castelo" },
+  walls: { es: "muralla", en: "walls", pt: "muralha" },
+  "medieval-bridge": { es: "puente-medieval", en: "medieval-bridge", pt: "ponte-medieval" },
+  "royal-jail": { es: "carcel-real", en: "royal-jail", pt: "cadeia-real" },
+  "san-pedro-square": { es: "plaza-san-pedro", en: "san-pedro-square", pt: "praca-de-san-pedro" },
+  "madre-de-dios-convent": {
+    es: "convento-madre-de-dios",
+    en: "madre-de-dios-convent",
+    pt: "convento-madre-de-dios",
+  },
+  "santiago-church": { es: "iglesia-santiago", en: "santiago-church", pt: "igreja-de-santiago" },
+};
+
+export function landmarkScreen(id: LandmarkId): Screen {
+  return { kind: "landmark", id };
+}
 
 export function pathFor(locale: Locale, screen: Screen): string {
   const prefix = locale === DEFAULT_LOCALE ? "" : `/${locale}`;
-  const segment = SEGMENTS[screen.kind][locale];
-  return `${prefix}/${segment}`.replace(/\/+$/, "") || "/";
+  const rest = screen.kind === "home" ? "" : `${PLACE_SEGMENTS[locale]}/${LANDMARK_SLUGS[screen.id][locale]}`;
+  return `${prefix}/${rest}`.replace(/\/+$/, "") || "/";
 }
 
 export function homePath(locale: Locale): string {
   return pathFor(locale, HOME);
+}
+
+function screenOf(locale: Locale, rest: readonly string[]): Screen | null {
+  if (rest.length === 0) return HOME;
+  const [segment, slug] = rest;
+  if (rest.length !== 2 || segment !== PLACE_SEGMENTS[locale]) return null;
+  const found = (Object.keys(LANDMARK_SLUGS) as LandmarkId[]).find(
+    (id) => LANDMARK_SLUGS[id][locale] === slug,
+  );
+  return found === undefined ? null : landmarkScreen(found);
 }
 
 export function parsePath(pathname: string): { readonly locale: Locale; readonly screen: Screen | null } {
@@ -34,7 +64,7 @@ export function parsePath(pathname: string): { readonly locale: Locale; readonly
   const first = segments[0] ?? "";
   const locale = first !== DEFAULT_LOCALE && isLocale(first) ? first : DEFAULT_LOCALE;
   const rest = locale === DEFAULT_LOCALE ? segments : segments.slice(1);
-  return { locale, screen: rest.join("/") === SEGMENTS.home[locale] ? HOME : null };
+  return { locale, screen: screenOf(locale, rest) };
 }
 
 export function translatePath(pathname: string, target: Locale): string {

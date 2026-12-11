@@ -1,3 +1,4 @@
+import { sheets } from "./sheets.ts";
 import type { UiMessages } from "../es/ui.ts";
 
 export const ui: UiMessages = {
@@ -30,5 +31,48 @@ export const ui: UiMessages = {
     accept: "Ver em português",
     dismiss: "Fechar",
   },
+  places: {
+    title: "Lugares",
+    toggle: "Lugares e legenda",
+    legend: "Legenda",
+    all: "Todos",
+    showingAll: "Veem-se os {count} lugares.",
+    showing: "Veem-se os lugares da categoria {category}: {count}.",
+    categories: {
+      religious: "Religioso",
+      defensive: "Defensivo",
+      engineering: "Engenharia",
+      civil: "Civil",
+      squares: "Praças",
+    },
+    names: {
+      cathedral: "Catedral de Santa María de la Asunción",
+      castle: "Castelo de Coria",
+      walls: "Muralha e portas",
+      "medieval-bridge": "Ponte Medieval",
+      "royal-jail": "Museu da Cadeia Real",
+      "san-pedro-square": "Praça de San Pedro",
+      "madre-de-dios-convent": "Convento da Madre de Dios",
+      "santiago-church": "Igreja de Santiago",
+    },
+  },
+  landmark: {
+    close: "Fechar a ficha",
+    explore: "Explorar de perto",
+    directions: "Como chegar",
+    newTab: "(abre num novo separador)",
+    tour: "Percurso pelos locais",
+    previous: "Anterior",
+    next: "Seguinte",
+    counter: "{current} / {total}",
+    position: "Local {current} de {total}",
+    facts: "Dados em destaque",
+    gallery: "Fotografias",
+    photoBy: "Foto: {author}",
+    original: "Original na Wikimedia Commons",
+    sources: "Fontes",
+    era: "Época",
+  },
+  sheets,
   credits: "Dados do mapa © colaboradores do OpenStreetMap · MDT05 © Instituto Geográfico Nacional",
 };

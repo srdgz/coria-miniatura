@@ -11,7 +11,7 @@ test.describe("model page", () => {
     );
     await expect(page.getByRole("img", { name: "Maqueta 3D del recinto amurallado de Coria" })).toBeVisible();
     await expect(page.locator("canvas")).toBeVisible();
-    await expect(page.getByRole("status")).toHaveCount(0);
+    await expect(page.getByText("Dibujando Coria…")).toHaveCount(0);
   });
 
   test("sets the walled town on its hill, about 40 m above the medieval bridge", async ({ page }) => {

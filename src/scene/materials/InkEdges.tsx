@@ -7,9 +7,17 @@ type InkEdgesProps = {
   readonly geometry: BufferGeometry;
   readonly name: string;
   readonly thresholdDeg?: number;
+  readonly color?: string;
+  readonly opacity?: number;
 };
 
-export function InkEdges({ geometry, name, thresholdDeg = inkStyle.edgeThresholdDeg }: InkEdgesProps) {
+export function InkEdges({
+  geometry,
+  name,
+  thresholdDeg = inkStyle.edgeThresholdDeg,
+  color = inkStyle.color,
+  opacity = inkStyle.edgeOpacity,
+}: InkEdgesProps) {
   const edges = useMemo(() => inkEdges(geometry, thresholdDeg), [geometry, thresholdDeg]);
   useEffect(
     () => () => {
@@ -20,7 +28,7 @@ export function InkEdges({ geometry, name, thresholdDeg = inkStyle.edgeThreshold
 
   return (
     <lineSegments name={name} geometry={edges}>
-      <lineBasicMaterial color={inkStyle.color} transparent opacity={inkStyle.edgeOpacity} />
+      <lineBasicMaterial color={color} transparent opacity={opacity} />
     </lineSegments>
   );
 }

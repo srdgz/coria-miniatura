@@ -94,6 +94,7 @@ export const streetStyle = {
 export const categoryPigments = {
   religious: "#A23E2B",
   defensive: "#3E4F6B",
+  engineering: "#6B4E71",
   civil: "#A8772B",
   squares: "#8A5A3C",
   nature: "#5F7A4E",
@@ -110,6 +111,15 @@ export const camera = {
   azimuthDeg: 35,
   margin: 1.04,
   portrait: { elevationDeg: 46, azimuthDeg: 12 },
+  place: {
+    elevationDeg: 34,
+    flatElevationDeg: 58,
+    margin: 1.9,
+    closeMargin: 1.05,
+    minDistanceM: 110,
+    orbitDegPerSecond: 8,
+    smoothTime: 0.55,
+  },
 } as const;
 
 export const textPairs = [
@@ -136,3 +146,22 @@ export function cssVariables(): Record<string, string> {
     "--font-text": fonts.text,
   };
 }
+
+export const markerStyle = {
+  sizePx: 40,
+  liftM: 9,
+  texturePx: 128,
+  dimmedOpacity: 0.3,
+  pointedScale: 1.3,
+} as const;
+
+export const sketchStyle = { color: palette.paper, edgeOpacity: 0.4 } as const;
+
+export const landmarkTones = {
+  ashlar: "#DCC394",
+  stone: palette.stone,
+  plaster: palette.facade,
+  tile: palette.roof,
+  opening: "#6E5A44",
+  paving: "#E3D2AC",
+} as const;

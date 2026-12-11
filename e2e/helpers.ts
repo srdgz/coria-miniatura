@@ -66,3 +66,42 @@ export async function lookAt(page: Page, position: LatLon, distance: number, hei
     [x, z, distance, height] as const,
   );
 }
+
+export async function cameraState(page: Page) {
+  return page.evaluate(() => {
+    const read = window.__coria?.camera;
+    if (!read) throw new Error("Test hooks are not exposed");
+    return read();
+  });
+}
+
+export async function landmarkStates(page: Page) {
+  return page.evaluate(() => {
+    const read = window.__coria?.landmarks;
+    if (!read) throw new Error("Test hooks are not exposed");
+    return read();
+  });
+}
+
+export async function sketchedCity(page: Page) {
+  return page.evaluate(() => {
+    const read = window.__coria?.sketchedCity;
+    if (!read) throw new Error("Test hooks are not exposed");
+    return read();
+  });
+}
+
+export async function markerAt(page: Page, id: string) {
+  return page.evaluate((landmark) => {
+    const read = window.__coria?.markerAt;
+    if (!read) throw new Error("Test hooks are not exposed");
+    return read(landmark);
+  }, id);
+}
+
+export async function showPlaces(page: Page): Promise<void> {
+  const panel = page.getByRole("complementary", { name: "Lugares y leyenda" });
+  if (!(await panel.getByRole("heading", { name: "Lugares", exact: true }).isVisible())) {
+    await panel.getByText("Lugares y leyenda").click();
+  }
+}

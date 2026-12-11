@@ -1,3 +1,4 @@
+import { sheets } from "./sheets.ts";
 import type { UiMessages } from "../es/ui.ts";
 
 export const ui: UiMessages = {
@@ -30,5 +31,48 @@ export const ui: UiMessages = {
     accept: "View in English",
     dismiss: "Close",
   },
+  places: {
+    title: "Places",
+    toggle: "Places and legend",
+    legend: "Legend",
+    all: "All",
+    showingAll: "Showing all {count} places.",
+    showing: "Showing the {category} places: {count}.",
+    categories: {
+      religious: "Religious",
+      defensive: "Defensive",
+      engineering: "Engineering",
+      civil: "Civic",
+      squares: "Squares",
+    },
+    names: {
+      cathedral: "Cathedral of Santa María de la Asunción",
+      castle: "Coria Castle",
+      walls: "Walls and gates",
+      "medieval-bridge": "Medieval Bridge",
+      "royal-jail": "Royal Jail Museum",
+      "san-pedro-square": "San Pedro Square",
+      "madre-de-dios-convent": "Convent of the Madre de Dios",
+      "santiago-church": "Church of Santiago",
+    },
+  },
+  landmark: {
+    close: "Close the place card",
+    explore: "Explore up close",
+    directions: "Directions",
+    newTab: "(opens in a new tab)",
+    tour: "Tour of the places",
+    previous: "Previous",
+    next: "Next",
+    counter: "{current} / {total}",
+    position: "Place {current} of {total}",
+    facts: "Key facts",
+    gallery: "Photographs",
+    photoBy: "Photo: {author}",
+    original: "Original on Wikimedia Commons",
+    sources: "Sources",
+    era: "Period",
+  },
+  sheets,
   credits: "Map data © OpenStreetMap contributors · MDT05 © Instituto Geográfico Nacional",
 };

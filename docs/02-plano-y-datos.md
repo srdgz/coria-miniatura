@@ -140,7 +140,9 @@ El CNIG publica un MDT de 2 m obtenido con LiDAR, pero solo en descarga manual p
 - Una miniatura WebP de 800 px en `src/data/photos/`.
 - El autor, la licencia y el enlace original en `photos.json`.
 
-Solo se usan fotos con licencias que permiten reutilizarlas (CC0, CC BY, CC BY-SA o dominio público).
+Solo se usan fotos con licencias que permiten reutilizarlas (CC0, CC BY, CC BY-SA o dominio público). El script consulta la licencia en la API de Commons y se detiene si alguna no lo permite; las miniaturas se generan con `sharp`.
+
+Las fuentes de los textos de cada ficha están en `src/content/sources.ts`, compartidas por los tres idiomas.
 
 ## Licencias de los datos
 
