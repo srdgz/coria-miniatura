@@ -1,3 +1,4 @@
+import { sheets } from "./sheets.ts";
 import type { UiMessages } from "../es/ui.ts";
 
 export const ui: UiMessages = {
@@ -65,6 +66,13 @@ export const ui: UiMessages = {
     next: "Seguinte",
     counter: "{current} / {total}",
     position: "Local {current} de {total}",
+    facts: "Dados em destaque",
+    gallery: "Fotografias",
+    photoBy: "Foto: {author}",
+    original: "Original na Wikimedia Commons",
+    sources: "Fontes",
+    era: "Época",
   },
+  sheets,
   credits: "Dados do mapa © colaboradores do OpenStreetMap · MDT05 © Instituto Geográfico Nacional",
 };

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
+import { photosOf } from "../data/photos.ts";
 import { DEFAULT_LOCALE, landmarkScreen, parsePath, pathFor } from "../domain/i18n/locales.ts";
 import { hasWebGL } from "../platform/webgl.ts";
 import { useAppStore } from "../state/store.ts";
@@ -60,7 +61,7 @@ export function Home() {
         ) : (
           <NoWebGL />
         )}
-        {open === null ? <PlacesPanel /> : <LandmarkPanel id={open} />}
+        {open === null ? <PlacesPanel /> : <LandmarkPanel id={open} photos={photosOf(open)} />}
       </main>
       {locale === DEFAULT_LOCALE && <LanguageNotice />}
       <Footer />

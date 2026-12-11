@@ -1,3 +1,4 @@
+import { sheets } from "./sheets.ts";
 export const ui = {
   appName: "Coria, la ciudad amurallada, en miniatura",
   shortName: "Coria en miniatura",
@@ -63,7 +64,14 @@ export const ui = {
     next: "Siguiente",
     counter: "{current} / {total}",
     position: "Lugar {current} de {total}",
+    facts: "Datos destacados",
+    gallery: "Fotografías",
+    photoBy: "Foto: {author}",
+    original: "Original en Wikimedia Commons",
+    sources: "Fuentes",
+    era: "Época",
   },
+  sheets,
   credits: "Datos del mapa © colaboradores de OpenStreetMap · MDT05 © Instituto Geográfico Nacional",
 };
 

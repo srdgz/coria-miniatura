@@ -103,7 +103,7 @@ export default defineConfig([
               "styles",
               "app",
             ]),
-            allowFrom("scripts", ["domain", "scripts"]),
+            allowFrom("scripts", ["domain", "content", "scripts"]),
           ],
         },
       ],

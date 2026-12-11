@@ -106,6 +106,22 @@ test.describe("places", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Esta calle no aparece en el plano");
   });
 
+  test("loads the photos of the place, each with its credit, and cites the sources", async ({ page }) => {
+    await openModel(page, "/pt/local/convento-madre-de-dios");
+    const card = page.getByRole("complementary", { name: "Convento da Madre de Dios" });
+    const photos = card.getByRole("img");
+    await expect(photos).toHaveCount(2);
+    for (const photo of await photos.all()) {
+      await photo.scrollIntoViewIfNeeded();
+      await expect
+        .poll(() => photo.evaluate((image: HTMLImageElement) => image.naturalWidth))
+        .toBeGreaterThan(0);
+    }
+    await expect(card.getByText(/Foto: Zarateman/)).toHaveCount(2);
+    await expect(card.getByRole("heading", { name: "Fontes" })).toBeVisible();
+    await expect(card.getByRole("list").last().getByRole("link")).toHaveCount(3);
+  });
+
   test("has no accessibility violations with a place open", async ({ page }) => {
     await openModel(page, "/en/place/royal-jail");
     const results = await new AxeBuilder({ page }).analyze();

@@ -1,0 +1,178 @@
+{
+  "cathedral": [
+    {
+      "file": "Coria - Catedral, exteriores 16.jpg",
+      "image": "cathedral-1.webp",
+      "width": 800,
+      "height": 600,
+      "author": "Zarateman",
+      "licence": "CC0",
+      "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:Coria_-_Catedral,_exteriores_16.jpg"
+    },
+    {
+      "file": "Vista de la torre de la Catedral de Coria.JPG",
+      "image": "cathedral-2.webp",
+      "width": 600,
+      "height": 800,
+      "author": "Lancastermerrin88",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Vista_de_la_torre_de_la_Catedral_de_Coria.JPG"
+    }
+  ],
+  "castle": [
+    {
+      "file": "Coria - Castillo Ducal de Alba 1.jpg",
+      "image": "castle-1.webp",
+      "width": 600,
+      "height": 800,
+      "author": "Zarateman",
+      "licence": "CC0",
+      "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:Coria_-_Castillo_Ducal_de_Alba_1.jpg"
+    },
+    {
+      "file": "Coria - Castillo Ducal de Alba 2.jpg",
+      "image": "castle-2.webp",
+      "width": 600,
+      "height": 800,
+      "author": "Zarateman",
+      "licence": "CC0",
+      "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:Coria_-_Castillo_Ducal_de_Alba_2.jpg"
+    }
+  ],
+  "walls": [
+    {
+      "file": "Coria - Murallas 1.jpg",
+      "image": "walls-1.webp",
+      "width": 800,
+      "height": 600,
+      "author": "Zarateman",
+      "licence": "CC0",
+      "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:Coria_-_Murallas_1.jpg"
+    },
+    {
+      "file": "Coria - Puerta de San Francisco.jpg",
+      "image": "walls-2.webp",
+      "width": 600,
+      "height": 800,
+      "author": "Zarateman",
+      "licence": "CC0",
+      "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:Coria_-_Puerta_de_San_Francisco.jpg"
+    }
+  ],
+  "medieval-bridge": [
+    {
+      "file": "Coria - Puente Viejo 2.jpg",
+      "image": "medieval-bridge-1.webp",
+      "width": 800,
+      "height": 600,
+      "author": "Zarateman",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Coria_-_Puente_Viejo_2.jpg"
+    },
+    {
+      "file": "Río Alagón, puente seco.jpg",
+      "image": "medieval-bridge-2.webp",
+      "width": 800,
+      "height": 450,
+      "author": "Miguel Martín Calles",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:R%C3%ADo_Alag%C3%B3n,_puente_seco.jpg"
+    }
+  ],
+  "royal-jail": [
+    {
+      "file": "Coria - Museo de Historia, Arqueología y Etnografía de la Ciudad de Coria (antigua Cárcel Real) 1.jpg",
+      "image": "royal-jail-1.webp",
+      "width": 600,
+      "height": 800,
+      "author": "Zarateman",
+      "licence": "CC0",
+      "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:Coria_-_Museo_de_Historia,_Arqueolog%C3%ADa_y_Etnograf%C3%ADa_de_la_Ciudad_de_Coria_(antigua_C%C3%A1rcel_Real)_1.jpg"
+    },
+    {
+      "file": "Coria - Museo de Historia, Arqueología y Etnografía de la Ciudad de Coria (antigua Cárcel Real) 2.jpg",
+      "image": "royal-jail-2.webp",
+      "width": 800,
+      "height": 600,
+      "author": "Zarateman",
+      "licence": "CC0",
+      "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:Coria_-_Museo_de_Historia,_Arqueolog%C3%ADa_y_Etnograf%C3%ADa_de_la_Ciudad_de_Coria_(antigua_C%C3%A1rcel_Real)_2.jpg"
+    }
+  ],
+  "san-pedro-square": [
+    {
+      "file": "Coria - Plaza de San Pedro, Ayuntamiento Nuevo.jpg",
+      "image": "san-pedro-square-1.webp",
+      "width": 800,
+      "height": 600,
+      "author": "Zarateman",
+      "licence": "CC0",
+      "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:Coria_-_Plaza_de_San_Pedro,_Ayuntamiento_Nuevo.jpg"
+    },
+    {
+      "file": "Coria - Puerta de San Pedro o del Sol.jpg",
+      "image": "san-pedro-square-2.webp",
+      "width": 600,
+      "height": 800,
+      "author": "Zarateman",
+      "licence": "CC0",
+      "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:Coria_-_Puerta_de_San_Pedro_o_del_Sol.jpg"
+    }
+  ],
+  "madre-de-dios-convent": [
+    {
+      "file": "Coria - Convento de la Madre de Dios 2.jpg",
+      "image": "madre-de-dios-convent-1.webp",
+      "width": 600,
+      "height": 800,
+      "author": "Zarateman",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Coria_-_Convento_de_la_Madre_de_Dios_2.jpg"
+    },
+    {
+      "file": "Coria - Convento de la Madre de Dios 1.jpg",
+      "image": "madre-de-dios-convent-2.webp",
+      "width": 600,
+      "height": 800,
+      "author": "Zarateman",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Coria_-_Convento_de_la_Madre_de_Dios_1.jpg"
+    }
+  ],
+  "santiago-church": [
+    {
+      "file": "Coria - Iglesia de Santiago Apóstol.jpg",
+      "image": "santiago-church-1.webp",
+      "width": 600,
+      "height": 800,
+      "author": "Zarateman",
+      "licence": "CC0",
+      "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:Coria_-_Iglesia_de_Santiago_Ap%C3%B3stol.jpg"
+    },
+    {
+      "file": "Interior de la iglesia de Santiago, Coria.jpg",
+      "image": "santiago-church-2.webp",
+      "width": 800,
+      "height": 450,
+      "author": "Alonso de Mendoza",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Interior_de_la_iglesia_de_Santiago,_Coria.jpg"
+    }
+  ]
+}
