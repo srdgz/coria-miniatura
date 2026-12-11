@@ -13,12 +13,18 @@ export function roofHeight(planes: readonly Plane[], point: Vec2): number {
   return Math.min(...planes.map((plane) => evaluate(plane, point)));
 }
 
-export function roofPlanes(footprint: Ring, shape: RoofShape, eave: number): Plane[] {
+export function roofPlanes(
+  footprint: Ring,
+  shape: RoofShape,
+  eave: number,
+  pitchDeg = ROOF_PITCH_DEG,
+  maxRise = ROOF_MAX_RISE_M,
+): Plane[] {
   const box = orientedBox(footprint);
   const halfWidth = box.width / 2;
   if (shape === "flat" || halfWidth === 0) return [{ a: 0, b: 0, c: eave }];
   const halfLength = box.length / 2;
-  const slope = Math.min(Math.tan((ROOF_PITCH_DEG * Math.PI) / 180), ROOF_MAX_RISE_M / halfWidth);
+  const slope = Math.min(Math.tan((pitchDeg * Math.PI) / 180), maxRise / halfWidth);
   const cos = Math.cos(box.angle);
   const sin = Math.sin(box.angle);
   const [centerX, centerZ] = box.center;

@@ -136,3 +136,12 @@ export function cssVariables(): Record<string, string> {
     "--font-text": fonts.text,
   };
 }
+
+export const landmarkTones = {
+  ashlar: "#DCC394",
+  stone: palette.stone,
+  plaster: palette.facade,
+  tile: palette.roof,
+  opening: "#6E5A44",
+  paving: "#E3D2AC",
+} as const;

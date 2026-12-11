@@ -1,4 +1,5 @@
 import { use, useCallback, useEffect, useMemo } from "react";
+import { replacedBuildings, replacedStreets } from "../domain/landmarks/catalogue.ts";
 import { groundDatum, modelBase } from "../domain/model/area.ts";
 import { heightRange, sampleHeight } from "../domain/terrain/heightmap.ts";
 import type { ModelData } from "../data/model-data.ts";
@@ -10,6 +11,7 @@ import { MarginFurniture } from "./cartography/MarginFurniture.tsx";
 import { StreetLabels } from "./cartography/StreetLabels.tsx";
 import type { MarginTexts } from "./cartography/margin.ts";
 import { CityWalls } from "./city/CityWalls.tsx";
+import { Landmarks } from "./landmarks/Landmarks.tsx";
 import { GROUND_STYLE, groundStreets } from "./nature/groundStyle.ts";
 import { useGroundTexture } from "./nature/groundTexture.ts";
 import { PaperSheet } from "./nature/PaperSheet.tsx";
@@ -34,6 +36,14 @@ export function World({ data, texts }: WorldProps) {
     [city.nature, city.streets],
   );
   const ground = useGroundTexture(base.rect, layers, GROUND_STYLE);
+  const ordinary = useMemo(() => {
+    const buildings = replacedBuildings();
+    const streets = replacedStreets();
+    return {
+      buildings: city.buildings.filter((building) => !buildings.has(building.id)),
+      streets: city.streets.filter((street) => !streets.has(street.id)),
+    };
+  }, [city.buildings, city.streets]);
 
   useEffect(() => {
     exposeTestHook("groundAt", (x, z) => heightAt(x, z) - datum);
@@ -47,9 +57,10 @@ export function World({ data, texts }: WorldProps) {
         <Terrain map={terrain} rect={base.rect} bottom={datum - base.thickness} ground={ground} />
         <Trees nature={city.nature} heightAt={heightAt} />
         <StreetLabels streets={city.streets} heightAt={heightAt} />
-        <Buildings buildings={city.buildings} heightAt={heightAt} />
+        <Buildings buildings={ordinary.buildings} heightAt={heightAt} />
         <CityWalls walls={city.walls} heightAt={heightAt} />
-        <Bridges streets={city.streets} heightAt={heightAt} />
+        <Bridges streets={ordinary.streets} heightAt={heightAt} />
+        <Landmarks city={city} heightAt={heightAt} />
       </group>
       <CameraRig centerY={heightAt(base.centerX, base.centerZ) - datum} top={range.max - datum} />
     </>
