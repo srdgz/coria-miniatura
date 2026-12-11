@@ -1,8 +1,8 @@
-import { BoxGeometry, Color, MeshStandardMaterial } from "three";
+import { BoxGeometry, Color, MeshStandardMaterial, MeshToonMaterial } from "three";
 import { describe, expect, it } from "vitest";
 import { inkStyle, lighting } from "../../theme/tokens.ts";
 import { HATCHING_CACHE_KEY } from "./hatching.ts";
-import { FULL_LIGHT, createInkedMaterial, inkEdges } from "./inked.ts";
+import { FULL_LIGHT, createInkedMaterial, createSceneMaterial, inkEdges } from "./inked.ts";
 
 describe("createInkedMaterial", () => {
   it("makes a matte, hatched material that sits just behind its ink lines", () => {
@@ -20,6 +20,22 @@ describe("createInkedMaterial", () => {
 
   it("measures light against what a face turned to the sun receives", () => {
     expect(FULL_LIGHT).toBeCloseTo((lighting.hemisphere + lighting.sun) / Math.PI, 10);
+  });
+});
+
+describe("createSceneMaterial", () => {
+  it("hatches at full quality and falls back to two flat tones without hatching", () => {
+    expect(createSceneMaterial({ color: "#F4EBD6" }, "full").customProgramCacheKey()).toBe(
+      HATCHING_CACHE_KEY,
+    );
+    const flat = createSceneMaterial({ color: "#F4EBD6", vertexColors: true }, "flat");
+    expect(flat).toBeInstanceOf(MeshToonMaterial);
+    expect([flat.vertexColors, flat.polygonOffset, flat.color.equals(new Color("#F4EBD6"))]).toEqual([
+      true,
+      true,
+      true,
+    ]);
+    expect(createSceneMaterial({}, "flat").color.equals(new Color("#FFFFFF"))).toBe(true);
   });
 });
 

@@ -8,6 +8,7 @@ import { Bridges } from "./city/Bridges.tsx";
 import { Buildings } from "./city/Buildings.tsx";
 import { MarginFurniture } from "./cartography/MarginFurniture.tsx";
 import { StreetLabels } from "./cartography/StreetLabels.tsx";
+import type { MarginTexts } from "./cartography/margin.ts";
 import { CityWalls } from "./city/CityWalls.tsx";
 import { GROUND_STYLE, groundStreets } from "./nature/groundStyle.ts";
 import { useGroundTexture } from "./nature/groundTexture.ts";
@@ -15,9 +16,9 @@ import { PaperSheet } from "./nature/PaperSheet.tsx";
 import { Terrain } from "./nature/Terrain.tsx";
 import { Trees } from "./nature/Trees.tsx";
 
-type WorldProps = { readonly data: Promise<ModelData> };
+type WorldProps = { readonly data: Promise<ModelData>; readonly texts: MarginTexts };
 
-export function World({ data }: WorldProps) {
+export function World({ data, texts }: WorldProps) {
   const { city, terrain } = use(data);
   const base = modelBase();
   const range = useMemo(() => heightRange(terrain.values), [terrain]);
@@ -42,7 +43,7 @@ export function World({ data }: WorldProps) {
     <>
       <group name="world" position={[0, -datum, 0]}>
         <PaperSheet rect={base.rect} level={datum - base.thickness} />
-        <MarginFurniture rect={base.rect} level={datum - base.thickness} />
+        <MarginFurniture rect={base.rect} level={datum - base.thickness} texts={texts} />
         <Terrain map={terrain} rect={base.rect} bottom={datum - base.thickness} ground={ground} />
         <Trees nature={city.nature} heightAt={heightAt} />
         <StreetLabels streets={city.streets} heightAt={heightAt} />

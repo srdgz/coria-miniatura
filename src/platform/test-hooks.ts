@@ -6,6 +6,8 @@ export type TestHooks = {
   renderStats?: () => RenderStats;
   lookAt?: (position: Triple, target: Triple) => Promise<void>;
   groundAt?: (x: number, z: number) => number;
+  setQuality?: (quality: "full" | "flat") => void;
+  materials?: () => string[];
 };
 
 declare global {

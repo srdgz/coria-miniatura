@@ -1,15 +1,20 @@
 import { useEffect, useMemo } from "react";
-import { createInkedMaterial, type InkedMaterialOptions } from "./inked.ts";
+import { useAppStore } from "../../state/store.ts";
+import { createSceneMaterial, type InkedMaterialOptions } from "./inked.ts";
 
 export function useInkedMaterial({ color, vertexColors, map }: InkedMaterialOptions) {
+  const quality = useAppStore((state) => state.quality);
   const material = useMemo(
     () =>
-      createInkedMaterial({
-        ...(color === undefined ? {} : { color }),
-        ...(vertexColors === undefined ? {} : { vertexColors }),
-        ...(map === undefined ? {} : { map }),
-      }),
-    [color, vertexColors, map],
+      createSceneMaterial(
+        {
+          ...(color === undefined ? {} : { color }),
+          ...(vertexColors === undefined ? {} : { vertexColors }),
+          ...(map === undefined ? {} : { map }),
+        },
+        quality,
+      ),
+    [color, vertexColors, map, quality],
   );
   useEffect(
     () => () => {

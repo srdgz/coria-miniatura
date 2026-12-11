@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { overviewFraming, type OverviewInput } from "./framing.ts";
+import { boxCorners, overviewFraming, screenSpread, type OverviewInput } from "./framing.ts";
 
 const input: OverviewInput = {
   width: 770,
   depth: 800,
   centerX: 10,
   centerZ: -20,
+  bottom: -10,
+  top: 40,
   fovDeg: 30,
   aspect: 16 / 9,
   elevationDeg: 40,
@@ -16,36 +18,69 @@ const input: OverviewInput = {
 const distance = (a: readonly number[], b: readonly number[]) =>
   Math.hypot(...a.map((value, index) => value - (b[index] ?? 0)));
 
-describe("overviewFraming", () => {
-  it("looks at the centre of the base", () => {
-    expect(overviewFraming(input).target).toEqual([10, 0, -20]);
+describe("boxCorners", () => {
+  it("lists the eight corners of the base between its bottom and its top", () => {
+    const corners = boxCorners(input);
+    expect(corners).toHaveLength(8);
+    expect(corners).toContainEqual([-375, -10, -420]);
+    expect(corners).toContainEqual([395, 40, 380]);
   });
 
+  it("uses a flat base at the centre height when no bottom or top is given", () => {
+    const corners = boxCorners({
+      width: 2,
+      depth: 2,
+      centerX: 0,
+      centerZ: 0,
+      centerY: 5,
+      fovDeg: 30,
+      aspect: 1,
+      elevationDeg: 40,
+      azimuthDeg: 0,
+      margin: 1,
+    });
+    expect(new Set(corners.map((corner) => corner[1]))).toEqual(new Set([5]));
+    const unset = boxCorners({
+      width: 2,
+      depth: 2,
+      centerX: 0,
+      centerZ: 0,
+      fovDeg: 30,
+      aspect: 1,
+      elevationDeg: 40,
+      azimuthDeg: 0,
+      margin: 1,
+    });
+    expect(new Set(unset.map((corner) => corner[1]))).toEqual(new Set([0]));
+  });
+});
+
+describe("overviewFraming", () => {
   it("keeps the camera above the base at the requested elevation", () => {
     const { position, target } = overviewFraming(input);
-    const height = position[1];
-    expect(height).toBeGreaterThan(0);
-    expect(Math.asin(height / distance(position, target)) / (Math.PI / 180)).toBeCloseTo(40, 6);
+    expect(position[1]).toBeGreaterThan(target[1]);
+    expect(Math.asin((position[1] - target[1]) / distance(position, target)) / (Math.PI / 180)).toBeCloseTo(
+      40,
+      6,
+    );
   });
 
-  it("moves back far enough for the whole base to fit the narrowest side of the view", () => {
-    const { position, target } = overviewFraming(input);
-    const radius = (Math.hypot(770, 800) / 2) * 1.05;
-    expect(distance(position, target)).toBeCloseTo(radius / Math.sin((15 * Math.PI) / 180), 6);
+  it("fits the whole base in the view with the margin to spare, centred on screen", () => {
+    const framing = overviewFraming(input);
+    const spread = screenSpread(boxCorners(input), framing, input);
+    expect(Math.max(-spread.minX, spread.maxX, -spread.minY, spread.maxY)).toBeLessThanOrEqual(
+      1 / 1.05 + 1e-6,
+    );
+    expect(Math.max(-spread.minX, spread.maxX, -spread.minY, spread.maxY)).toBeGreaterThan(0.85);
+    expect(Math.abs(spread.minX + spread.maxX)).toBeLessThan(0.05);
+    expect(Math.abs(spread.minY + spread.maxY)).toBeLessThan(0.05);
   });
 
-  it("uses the horizontal field of view on portrait screens", () => {
+  it("moves further back on portrait screens", () => {
     const portrait = overviewFraming({ ...input, aspect: 0.5 });
     const landscape = overviewFraming(input);
     expect(distance(portrait.position, portrait.target)).toBeGreaterThan(
       distance(landscape.position, landscape.target),
     );
-  });
-
-  it("can look at a point above the base, such as the top of the hill", () => {
-    const raised = overviewFraming({ ...input, centerY: 30 });
-    const flat = overviewFraming(input);
-    expect(raised.target).toEqual([10, 30, -20]);
-    expect(raised.position[1] - flat.position[1]).toBeCloseTo(30, 6);
   });
 });

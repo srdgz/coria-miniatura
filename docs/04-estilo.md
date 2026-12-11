@@ -153,7 +153,7 @@ No se usa postprocesado. El viñeteado y el tono de la mesa se hacen con CSS det
 
 ### Detalles de cartografía
 
-El pliego deja un margen ancho al sur (150 m) para estas tres piezas, pintadas en un canvas sobre el papel. La vista general encuadra el pliego entero.
+El pliego deja un margen ancho al sur (150 m) para estas tres piezas, pintadas en un canvas sobre el papel. La vista general encuadra el pliego entero: la cámara se aleja lo justo para que quepan las esquinas del pliego, con el pliego centrado en pantalla. En horizontal mira desde el sudeste (azimut 35°, elevación 38°); en vertical, casi desde el sur y algo más alta (12° y 46°), para que el pliego llene la pantalla del móvil.
 
 - **Cartela** en el centro del margen con el nombre completo en el idioma activo («Coria, la ciudad amurallada, en miniatura») en IM Fell English, doble filete y volutas.
 - **Rosa de los vientos** a la derecha, apuntando al norte real. Como está dibujada sobre el pliego, gira con la cámara.

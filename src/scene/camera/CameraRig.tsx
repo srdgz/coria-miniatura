@@ -26,10 +26,21 @@ export function CameraRig({ centerY, top }: CameraRigProps) {
     };
   }, [base]);
 
-  const framing = useMemo(
-    () => overviewFraming({ ...sheet, ...camera, centerY, aspect: width / Math.max(height, 1) }),
-    [sheet, centerY, width, height],
-  );
+  const framing = useMemo(() => {
+    const aspect = width / Math.max(height, 1);
+    const angles = aspect < 1 ? camera.portrait : camera;
+    return overviewFraming({
+      ...sheet,
+      fovDeg: camera.fovDeg,
+      margin: camera.margin,
+      elevationDeg: angles.elevationDeg,
+      azimuthDeg: angles.azimuthDeg,
+      centerY,
+      bottom: 0,
+      top,
+      aspect,
+    });
+  }, [sheet, centerY, top, width, height]);
   const limits = useMemo(() => {
     const [px, py, pz] = framing.position;
     const [tx, ty, tz] = framing.target;

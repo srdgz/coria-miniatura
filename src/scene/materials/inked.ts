@@ -1,4 +1,11 @@
-import { EdgesGeometry, MeshStandardMaterial, type BufferGeometry, type Texture } from "three";
+import {
+  EdgesGeometry,
+  MeshStandardMaterial,
+  MeshToonMaterial,
+  type BufferGeometry,
+  type Texture,
+} from "three";
+import type { Quality } from "../../state/store.ts";
 import { LEVEL_HEIGHT_M } from "../../domain/city/classify.ts";
 import { inkStyle, lighting, windowStyle } from "../../theme/tokens.ts";
 import { applyHatching, type HatchingOptions } from "./hatching.ts";
@@ -49,6 +56,25 @@ export function createInkedMaterial({
     polygonOffsetUnits: 1,
   });
   return applyHatching(material, hatchingOptions);
+}
+
+export function createFlatMaterial({
+  color = "#FFFFFF",
+  vertexColors = false,
+  map = null,
+}: InkedMaterialOptions) {
+  return new MeshToonMaterial({
+    color,
+    vertexColors,
+    map,
+    polygonOffset: true,
+    polygonOffsetFactor: 1,
+    polygonOffsetUnits: 1,
+  });
+}
+
+export function createSceneMaterial(options: InkedMaterialOptions, quality: Quality) {
+  return quality === "flat" ? createFlatMaterial(options) : createInkedMaterial(options);
 }
 
 export function inkEdges(
