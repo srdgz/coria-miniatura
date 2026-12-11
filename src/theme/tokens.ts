@@ -111,6 +111,15 @@ export const camera = {
   azimuthDeg: 35,
   margin: 1.04,
   portrait: { elevationDeg: 46, azimuthDeg: 12 },
+  place: {
+    elevationDeg: 34,
+    flatElevationDeg: 58,
+    margin: 1.9,
+    closeMargin: 1.05,
+    minDistanceM: 110,
+    orbitDegPerSecond: 8,
+    smoothTime: 0.55,
+  },
 } as const;
 
 export const textPairs = [

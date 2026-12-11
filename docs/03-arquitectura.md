@@ -95,9 +95,10 @@ Se comprueban con `eslint-plugin-boundaries`, así que el CI falla si alguien la
 ## Flujo de una visita a `/en/place/cathedral`
 
 1. El loader de la ruta `/en` carga los textos en inglés con `import()` dinámico. El layout de idioma los reparte por contexto y pone `lang="en-GB"` en el documento.
-2. La ruta `Landmark` traduce el slug `cathedral` al id estable del lugar con `domain/i18n`. Si no existe en ese idioma, muestra la 404.
+2. La ruta de lugar usa la misma pantalla que la maqueta, así que el canvas no se vuelve a montar. Esa pantalla traduce el slug `cathedral` al id estable del lugar con `domain/i18n`. Si no existe en ese idioma, muestra la 404.
 3. La ruta guarda en el store el id del lugar abierto y pinta la ficha desde `content/en`.
-4. `CameraRig` ve el cambio y pide a `domain/camera` el encuadre de la Catedral. Vuela hasta él, o corta directamente con movimiento reducido.
+4. `CameraRig` ve el cambio y pide a `domain/camera` el encuadre de la Catedral, descontando la parte de la pantalla que tapa la ficha. Vuela hasta él, o corta directamente con movimiento reducido.
+   Un clic en la maqueta no navega desde `scene`: deja en el store el lugar pedido y la pantalla navega a su URL.
 5. `scene/landmarks` resalta la Catedral y apaga un poco lo demás.
 6. Al cerrar la ficha, la ruta navega a `/en` y la cámara vuelve a la vista general.
 7. Si se cambia a portugués, `domain/i18n` da la URL equivalente (`/pt/local/catedral`). Como el id del lugar no cambia, la cámara no se mueve.

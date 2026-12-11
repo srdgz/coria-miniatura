@@ -55,5 +55,16 @@ export const ui: UiMessages = {
       "santiago-church": "Church of Santiago",
     },
   },
+  landmark: {
+    close: "Close the place card",
+    explore: "Explore up close",
+    directions: "Directions",
+    newTab: "(opens in a new tab)",
+    tour: "Tour of the places",
+    previous: "Previous",
+    next: "Next",
+    counter: "{current} / {total}",
+    position: "Place {current} of {total}",
+  },
   credits: "Map data © OpenStreetMap contributors · MDT05 © Instituto Geográfico Nacional",
 };

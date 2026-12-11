@@ -11,6 +11,8 @@ import { InkEdges } from "../materials/InkEdges.tsx";
 import { useInkedMaterial } from "../materials/useInkedMaterial.ts";
 import type { LandmarkEntry } from "./markers.ts";
 
+export const CLICK_TOLERANCE_PX = 6;
+
 type LandmarksProps = { readonly entries: readonly LandmarkEntry[]; readonly heightAt: HeightAt };
 
 type LandmarkMeshProps = {
@@ -22,8 +24,12 @@ type LandmarkMeshProps = {
 
 function LandmarkMesh({ entry: { landmark, model }, heightAt, washed, sketched }: LandmarkMeshProps) {
   const geometry = useMemo(() => landmarkGeometry(model, heightAt), [model, heightAt]);
-  const dimmed = useAppStore((state) => isDimmed(landmark, state.categoryFilter));
-  const pointed = useAppStore((state) => state.pointedLandmark === landmark.id);
+  const dimmed = useAppStore((state) => isDimmed(landmark, state.categoryFilter, state.openLandmark));
+  const pointed = useAppStore(
+    (state) => state.pointedLandmark === landmark.id || state.openLandmark === landmark.id,
+  );
+  const setPointed = useAppStore((state) => state.setPointedLandmark);
+  const requestLandmark = useAppStore((state) => state.requestLandmark);
   useEffect(
     () => () => {
       geometry.dispose();
@@ -38,6 +44,20 @@ function LandmarkMesh({ entry: { landmark, model }, heightAt, washed, sketched }
         material={dimmed ? sketched : washed}
         castShadow
         receiveShadow
+        onPointerOver={(event) => {
+          event.stopPropagation();
+          setPointed(landmark.id);
+          document.body.style.cursor = "pointer";
+        }}
+        onPointerOut={() => {
+          setPointed(null);
+          document.body.style.cursor = "";
+        }}
+        onClick={(event) => {
+          if (event.delta > CLICK_TOLERANCE_PX) return;
+          event.stopPropagation();
+          requestLandmark(landmark.id);
+        }}
       />
       <InkEdges
         name={`landmark-${landmark.id}-ink`}

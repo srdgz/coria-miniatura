@@ -1,20 +1,44 @@
 import { CameraControls } from "@react-three/drei";
-import { useThree } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import { Box3, Vector3 } from "three";
-import { overviewFraming } from "../../domain/camera/framing.ts";
+import {
+  overviewFraming,
+  placeElevationDeg,
+  placeFraming,
+  type PlaceFraming,
+} from "../../domain/camera/framing.ts";
 import { cameraLimits } from "../../domain/camera/limits.ts";
+import type { LandmarkId } from "../../domain/landmarks/catalogue.ts";
+import type { Box } from "../../domain/landmarks/shapes.ts";
 import { modelBase } from "../../domain/model/area.ts";
 import { sheetBounds } from "../../domain/model/sheet.ts";
-import { exposeTestHook } from "../../platform/test-hooks.ts";
+import { prefersReducedMotion } from "../../platform/media.ts";
+import { exposeTestHook, isTestMode, type Triple } from "../../platform/test-hooks.ts";
+import { useAppStore } from "../../state/store.ts";
 import { camera } from "../../theme/tokens.ts";
 
-type CameraRigProps = { readonly centerY: number; readonly top: number };
+type CameraRigProps = {
+  readonly centerY: number;
+  readonly top: number;
+  readonly places: ReadonlyMap<LandmarkId, Box>;
+};
 
-export function CameraRig({ centerY, top }: CameraRigProps) {
+const DEG_TO_RAD = Math.PI / 180;
+const SCREEN_UP = new Vector3(1, -1, 1);
+
+const triple = (vector: Vector3): Triple => [vector.x, vector.y, vector.z];
+
+export function CameraRig({ centerY, top, places }: CameraRigProps) {
   const controls = useRef<CameraControls>(null);
+  const placed = useRef(false);
+  const released = useRef(false);
   const width = useThree((state) => state.size.width);
   const height = useThree((state) => state.size.height);
+  const open = useAppStore((state) => state.openLandmark);
+  const exploring = useAppStore((state) => state.exploring);
+  const setExploring = useAppStore((state) => state.setExploring);
+  const instant = useMemo(() => isTestMode() || prefersReducedMotion(), []);
   const base = modelBase();
   const sheet = useMemo(() => {
     const bounds = sheetBounds(base.rect);
@@ -26,8 +50,8 @@ export function CameraRig({ centerY, top }: CameraRigProps) {
     };
   }, [base]);
 
-  const framing = useMemo(() => {
-    const aspect = width / Math.max(height, 1);
+  const aspect = width / Math.max(height, 1);
+  const overview = useMemo(() => {
     const angles = aspect < 1 ? camera.portrait : camera;
     return overviewFraming({
       ...sheet,
@@ -40,31 +64,73 @@ export function CameraRig({ centerY, top }: CameraRigProps) {
       top,
       aspect,
     });
-  }, [sheet, centerY, top, width, height]);
+  }, [sheet, centerY, top, aspect]);
   const limits = useMemo(() => {
-    const [px, py, pz] = framing.position;
-    const [tx, ty, tz] = framing.target;
+    const [px, py, pz] = overview.position;
+    const [tx, ty, tz] = overview.target;
     return cameraLimits({ ...base.rect, top, overviewDistance: Math.hypot(px - tx, py - ty, pz - tz) });
-  }, [base, framing, top]);
+  }, [base, overview, top]);
 
   useEffect(() => {
     const current = controls.current;
     if (current === null) return;
     current.setBoundary(new Box3(new Vector3(...limits.boundary.min), new Vector3(...limits.boundary.max)));
-    void current.setLookAt(...framing.position, ...framing.target, false);
     exposeTestHook("lookAt", async (position, target) => {
       await current.setLookAt(...position, ...target, false);
     });
-  }, [framing, limits]);
+    exposeTestHook("camera", () => ({
+      position: triple(current.getPosition(new Vector3())),
+      target: triple(current.getTarget(new Vector3())),
+      focal: triple(current.getFocalOffset(new Vector3()).multiply(SCREEN_UP)),
+    }));
+  }, [limits]);
+
+  useEffect(() => {
+    const current = controls.current;
+    if (current === null) return;
+    if (released.current) {
+      released.current = false;
+      return;
+    }
+    const box = open === null ? undefined : places.get(open);
+    const view: PlaceFraming =
+      box === undefined
+        ? { ...overview, focal: [0, 0] }
+        : placeFraming({
+            box,
+            fovDeg: camera.fovDeg,
+            aspect,
+            elevationDeg: placeElevationDeg(box, camera.place.elevationDeg, camera.place.flatElevationDeg),
+            azimuthDeg: (aspect < 1 ? camera.portrait : camera).azimuthDeg,
+            margin: exploring ? camera.place.closeMargin : camera.place.margin,
+            minDistance: exploring ? limits.minDistance : camera.place.minDistanceM,
+            covered: useAppStore.getState().coveredView,
+          });
+    const animate = placed.current && !instant;
+    placed.current = true;
+    void current.setFocalOffset(view.focal[0], -view.focal[1], 0, animate);
+    void current.setLookAt(...view.position, ...view.target, animate);
+  }, [overview, limits, aspect, open, exploring, places, instant]);
+
+  useFrame((_, delta) => {
+    if (!exploring || instant) return;
+    void controls.current?.rotate(delta * camera.place.orbitDegPerSecond * DEG_TO_RAD, 0, true);
+  });
 
   return (
     <CameraControls
       ref={controls}
       makeDefault
+      smoothTime={camera.place.smoothTime}
       minDistance={limits.minDistance}
       maxDistance={limits.maxDistance}
       minPolarAngle={limits.minPolarAngle}
       maxPolarAngle={limits.maxPolarAngle}
+      onStart={() => {
+        if (!useAppStore.getState().exploring) return;
+        released.current = true;
+        setExploring(false);
+      }}
     />
   );
 }

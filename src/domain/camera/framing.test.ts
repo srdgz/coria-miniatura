@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { boxCorners, overviewFraming, screenSpread, type OverviewInput } from "./framing.ts";
+import {
+  boxCorners,
+  overviewFraming,
+  placeElevationDeg,
+  placeFraming,
+  screenSpread,
+  type OverviewInput,
+  type PlaceInput,
+} from "./framing.ts";
 
 const input: OverviewInput = {
   width: 770,
@@ -82,5 +90,71 @@ describe("overviewFraming", () => {
     expect(distance(portrait.position, portrait.target)).toBeGreaterThan(
       distance(landscape.position, landscape.target),
     );
+  });
+});
+
+describe("placeFraming", () => {
+  const place: PlaceInput = {
+    box: { minX: -30, maxX: 30, minZ: -10, maxZ: 10, bottom: 0, top: 40 },
+    fovDeg: 30,
+    aspect: 16 / 9,
+    elevationDeg: 32,
+    azimuthDeg: 35,
+    margin: 1.6,
+    minDistance: 60,
+    covered: { top: 0, right: 0, bottom: 0 },
+  };
+  const span = (framing: { position: readonly number[]; target: readonly number[] }) =>
+    distance(framing.position, framing.target);
+
+  it("frames the place in the middle of a free screen, near the place", () => {
+    const framing = placeFraming(place);
+    expect(framing.focal).toEqual([0, 0]);
+    expect(distance(framing.target, [0, 20, 0])).toBeLessThan(15);
+    expect(span(framing)).toBeGreaterThan(100);
+    expect(span(framing)).toBeLessThan(400);
+  });
+
+  it("never comes closer than the camera may", () => {
+    const framing = placeFraming({
+      ...place,
+      box: { ...place.box, minX: -1, maxX: 1, minZ: -1, maxZ: 1, top: 2 },
+    });
+    expect(span(framing)).toBeCloseTo(60, 6);
+  });
+
+  it("comes closer with a tighter margin", () => {
+    expect(span(placeFraming({ ...place, margin: 1.1 }))).toBeLessThan(span(placeFraming(place)));
+  });
+
+  it("slides the view so the place sits beside a panel on the right or above one at the bottom", () => {
+    const beside = placeFraming({ ...place, covered: { top: 0, right: 0.5, bottom: 0 } });
+    expect(beside.focal[0]).toBeGreaterThan(0);
+    expect(beside.focal[1]).toBe(0);
+    expect(span(beside)).toBeGreaterThan(span(placeFraming(place)));
+    const above = placeFraming({ ...place, covered: { top: 0, right: 0, bottom: 0.4 } });
+    expect(above.focal[0]).toBe(0);
+    expect(above.focal[1]).toBeLessThan(0);
+    const between = placeFraming({ ...place, covered: { top: 0.2, right: 0, bottom: 0.2 } });
+    expect(between.focal[1]).toBe(0);
+    expect(span(between)).toBeGreaterThan(span(placeFraming(place)));
+    const below = placeFraming({ ...place, covered: { top: 0.3, right: 0, bottom: 0 } });
+    expect(below.focal[1]).toBeGreaterThan(0);
+  });
+
+  it("keeps most of the screen for the place however big the panel is", () => {
+    const huge = placeFraming({ ...place, covered: { top: 0.5, right: 2, bottom: 0.9 } });
+    const capped = placeFraming({ ...place, covered: { top: 0.1, right: 0.6, bottom: 0.6 } });
+    expect(huge).toEqual(capped);
+    const negative = placeFraming({ ...place, covered: { top: -1, right: -1, bottom: -1 } });
+    expect(negative).toEqual(placeFraming(place));
+  });
+});
+
+describe("placeElevationDeg", () => {
+  it("looks down more steeply on a flat place, so the houses round it do not hide it", () => {
+    const box = { minX: 0, maxX: 10, minZ: 0, maxZ: 10, bottom: 250, top: 250.3 };
+    expect(placeElevationDeg(box, 34, 58)).toBe(58);
+    expect(placeElevationDeg({ ...box, top: 270 }, 34, 58)).toBe(34);
   });
 });

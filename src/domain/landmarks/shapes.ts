@@ -231,3 +231,44 @@ export function modelTop(model: LandmarkModel): number {
     ...model.profiles.flatMap((profile) => profile.outline.map(([, y]) => y)),
   );
 }
+
+export type Box = {
+  readonly minX: number;
+  readonly maxX: number;
+  readonly minZ: number;
+  readonly maxZ: number;
+  readonly bottom: number;
+  readonly top: number;
+};
+
+function profileFootprint({ outline, origin, direction: [dx, dz], depth }: Profile): Vec2[] {
+  return outline.flatMap(([along]) =>
+    [-depth, depth].map((across): Vec2 => [
+      origin[0] + dx * along - dz * across,
+      origin[1] + dz * along + dx * across,
+    ]),
+  );
+}
+
+export function modelBox(model: LandmarkModel, ground: Ground): Box {
+  const points = [
+    ...model.solids.flatMap((solid) => solid.outer),
+    ...model.pavings.flatMap((paving) => paving.outer),
+    ...model.profiles.flatMap(profileFootprint),
+  ];
+  const paved = model.pavings.flatMap((paving) => paving.outer.map(([x, z]) => ground(x, z) + paving.lift));
+  const xs = points.map(([x]) => x);
+  const zs = points.map(([, z]) => z);
+  return {
+    minX: Math.min(...xs),
+    maxX: Math.max(...xs),
+    minZ: Math.min(...zs),
+    maxZ: Math.max(...zs),
+    bottom: Math.min(
+      ...model.solids.map((solid) => solid.bottom),
+      ...model.profiles.flatMap((profile) => profile.outline.map(([, y]) => y)),
+      ...paved,
+    ),
+    top: Math.max(modelTop(model), ...paved),
+  };
+}

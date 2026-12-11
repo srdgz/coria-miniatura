@@ -1,7 +1,7 @@
 import ReactThreeTestRenderer from "@react-three/test-renderer";
 import { act } from "react";
 import { LineBasicMaterial, LineSegments, Mesh } from "three";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import city from "../../data/city/coria.city.json";
 import { cityDataSchema } from "../../domain/city/schema.ts";
 import { LANDMARKS, createSite } from "../../domain/landmarks/catalogue.ts";
@@ -14,7 +14,13 @@ const site = createSite(cityDataSchema.parse(city), heightAt);
 const entries = LANDMARKS.map((landmark) => ({ landmark, model: landmark.model(site) }));
 
 afterEach(() => {
-  useAppStore.setState({ categoryFilter: null, pointedLandmark: null });
+  vi.unstubAllGlobals();
+  useAppStore.setState({
+    categoryFilter: null,
+    pointedLandmark: null,
+    openLandmark: null,
+    requestedLandmark: null,
+  });
 });
 
 describe("Landmarks", () => {
@@ -49,5 +55,34 @@ describe("Landmarks", () => {
     if (!(ink instanceof LineSegments) || !(ink.material instanceof LineBasicMaterial))
       throw new Error("ink");
     expect(`#${ink.material.color.getHexString().toUpperCase()}`).toBe(palette.rubric);
+  });
+
+  it("keeps the open place washed and inked in rubric, whatever the legend says", async () => {
+    const renderer = await ReactThreeTestRenderer.create(<Landmarks entries={entries} heightAt={heightAt} />);
+    const group = (id: string) => renderer.scene.findByProps({ name: `landmark-${id}` }).instance.userData;
+    await act(async () => {
+      useAppStore.getState().setCategoryFilter("religious");
+      useAppStore.getState().setOpenLandmark("castle");
+      await Promise.resolve();
+    });
+    expect(group("castle")).toEqual({ dimmed: false, pointed: true });
+    expect(group("cathedral")).toEqual({ dimmed: true, pointed: false });
+  });
+
+  it("asks to open a place when it is clicked, but not when the camera was dragged over it", async () => {
+    const page = { body: { style: { cursor: "" } } };
+    vi.stubGlobal("document", page);
+    const renderer = await ReactThreeTestRenderer.create(<Landmarks entries={entries} heightAt={heightAt} />);
+    const body = renderer.scene.findByProps({ name: "landmark-walls-body" });
+    await renderer.fireEvent(body, "onPointerOver", { stopPropagation: () => undefined });
+    expect(useAppStore.getState().pointedLandmark).toBe("walls");
+    expect(page.body.style.cursor).toBe("pointer");
+    await renderer.fireEvent(body, "onPointerOut");
+    expect(page.body.style.cursor).toBe("");
+    expect(useAppStore.getState().pointedLandmark).toBeNull();
+    await renderer.fireEvent(body, "onClick", { delta: 40, stopPropagation: () => undefined });
+    expect(useAppStore.getState().requestedLandmark).toBeNull();
+    await renderer.fireEvent(body, "onClick", { delta: 1, stopPropagation: () => undefined });
+    expect(useAppStore.getState().requestedLandmark).toBe("walls");
   });
 });

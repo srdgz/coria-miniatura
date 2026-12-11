@@ -1,5 +1,6 @@
 import { use, useCallback, useEffect, useMemo } from "react";
 import { LANDMARKS, createSite, replacedBuildings, replacedStreets } from "../domain/landmarks/catalogue.ts";
+import { modelBox } from "../domain/landmarks/shapes.ts";
 import { groundDatum, modelBase } from "../domain/model/area.ts";
 import { heightRange, sampleHeight } from "../domain/terrain/heightmap.ts";
 import type { ModelData } from "../data/model-data.ts";
@@ -51,6 +52,16 @@ export function World({ data, texts }: WorldProps) {
     const site = createSite(city, heightAt);
     return LANDMARKS.map((landmark) => ({ landmark, model: landmark.model(site) }));
   }, [city, heightAt]);
+  const places = useMemo(
+    () =>
+      new Map(
+        entries.map(({ landmark, model }) => {
+          const box = modelBox(model, heightAt);
+          return [landmark.id, { ...box, bottom: box.bottom - datum, top: box.top - datum }] as const;
+        }),
+      ),
+    [entries, heightAt, datum],
+  );
   const placements = useMemo(
     () => markerPlacements(entries, heightAt, markerStyle.liftM),
     [entries, heightAt],
@@ -74,7 +85,11 @@ export function World({ data, texts }: WorldProps) {
         <Landmarks entries={entries} heightAt={heightAt} />
         <Markers placements={placements} />
       </group>
-      <CameraRig centerY={heightAt(base.centerX, base.centerZ) - datum} top={range.max - datum} />
+      <CameraRig
+        centerY={heightAt(base.centerX, base.centerZ) - datum}
+        top={range.max - datum}
+        places={places}
+      />
     </>
   );
 }

@@ -1,6 +1,8 @@
 import ReactThreeTestRenderer from "@react-three/test-renderer";
 import { BufferAttribute, BufferGeometry, LineSegments, Mesh } from "three";
-import { describe, expect, it } from "vitest";
+import { act } from "react";
+import { afterEach, describe, expect, it } from "vitest";
+import { useAppStore } from "../../state/store.ts";
 import type { Building } from "../../domain/city/schema.ts";
 import { FACADE_ATTRIBUTE } from "../geometry/builders.ts";
 import { Buildings } from "./Buildings.tsx";
@@ -16,7 +18,34 @@ const buildings: Building[] = [
   { id: 2, footprint, holes: [], base: 225, height: 4.2, roof: "hipped", zone: "extramuros" },
 ];
 
+afterEach(() => {
+  useAppStore.setState({ openLandmark: null });
+});
+
 describe("Buildings", () => {
+  it("loses its wash while a place is open, so the place stands out", async () => {
+    const renderer = await ReactThreeTestRenderer.create(
+      <Buildings buildings={buildings} heightAt={() => 260} />,
+    );
+    const material = () => {
+      const mesh: unknown = renderer.scene.findByProps({ name: "buildings-intramuros" }).instance;
+      if (!(mesh instanceof Mesh)) throw new Error("no mesh");
+      return mesh.material as unknown;
+    };
+    const washed = material();
+    await act(async () => {
+      useAppStore.getState().setOpenLandmark("castle");
+      await Promise.resolve();
+    });
+    expect(material()).not.toBe(washed);
+    expect(renderer.scene.findByProps({ name: "buildings" }).instance.userData).toEqual({ sketched: true });
+    await act(async () => {
+      useAppStore.getState().setOpenLandmark(null);
+      await Promise.resolve();
+    });
+    expect(material()).toBe(washed);
+  });
+
   it("merges the buildings inside and outside the walls into one mesh and one ink outline each", async () => {
     const renderer = await ReactThreeTestRenderer.create(
       <Buildings buildings={buildings} heightAt={() => 260} />,

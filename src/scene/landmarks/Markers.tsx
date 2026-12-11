@@ -1,27 +1,29 @@
 import { useThree } from "@react-three/fiber";
 import { use, useEffect, useMemo } from "react";
-import { BufferAttribute, BufferGeometry } from "three";
+import { BufferAttribute, BufferGeometry, Vector3 } from "three";
 import { isDimmed } from "../../domain/landmarks/catalogue.ts";
+import { exposeTestHook } from "../../platform/test-hooks.ts";
 import { useAppStore } from "../../state/store.ts";
 import { camera, inkStyle, markerStyle, palette } from "../../theme/tokens.ts";
 import { canvas2d, textureOf } from "../cartography/canvasTexture.ts";
 import { DISPLAY_FAMILY, displayFontsReady } from "../cartography/fonts.ts";
+import { CLICK_TOLERANCE_PX } from "./Landmarks.tsx";
 import { markerScale, paintMarker, type MarkerPlacement } from "./markers.ts";
 
 type MarkersProps = { readonly placements: readonly MarkerPlacement[] };
 
-function useMarkerTexture(number: number) {
+function useMarkerTexture(number: number, open: boolean) {
   const texture = useMemo(() => {
     const size = markerStyle.texturePx;
     const { element, context } = canvas2d(size, size);
     paintMarker(context, size, String(number), {
       ink: inkStyle.color,
-      paper: palette.paper,
-      rubric: palette.rubric,
+      paper: open ? palette.rubric : palette.paper,
+      rubric: open ? palette.paper : palette.rubric,
       family: DISPLAY_FAMILY,
     });
     return textureOf(element);
-  }, [number]);
+  }, [number, open]);
   useEffect(
     () => () => {
       texture.dispose();
@@ -32,12 +34,13 @@ function useMarkerTexture(number: number) {
 }
 
 function Marker({ placement, scale }: { readonly placement: MarkerPlacement; readonly scale: number }) {
-  const texture = useMarkerTexture(placement.number);
-  const filter = useAppStore((state) => state.categoryFilter);
+  const open = useAppStore((state) => state.openLandmark === placement.id);
+  const texture = useMarkerTexture(placement.number, open);
+  const dimmed = useAppStore((state) => isDimmed(placement, state.categoryFilter, state.openLandmark));
   const pointed = useAppStore((state) => state.pointedLandmark === placement.id);
   const setPointed = useAppStore((state) => state.setPointedLandmark);
-  const dimmed = isDimmed(placement, filter);
-  const size = scale * (pointed ? markerStyle.pointedScale : 1);
+  const requestLandmark = useAppStore((state) => state.requestLandmark);
+  const size = scale * (pointed || open ? markerStyle.pointedScale : 1);
 
   return (
     <sprite
@@ -53,6 +56,11 @@ function Marker({ placement, scale }: { readonly placement: MarkerPlacement; rea
       onPointerOut={() => {
         setPointed(null);
         document.body.style.cursor = "";
+      }}
+      onClick={(event) => {
+        if (event.delta > CLICK_TOLERANCE_PX) return;
+        event.stopPropagation();
+        requestLandmark(placement.id);
       }}
     >
       <spriteMaterial
@@ -70,6 +78,21 @@ export function Markers({ placements }: MarkersProps) {
   use(displayFontsReady());
   const height = useThree((state) => state.size.height);
   const scale = markerScale(markerStyle.sizePx, height, camera.fovDeg);
+  const scene = useThree((state) => state.scene);
+  const view = useThree((state) => state.camera);
+  const domElement = useThree((state) => state.gl.domElement);
+  useEffect(() => {
+    exposeTestHook("markerAt", (id) => {
+      const marker = scene.getObjectByName(`marker-${id}`);
+      if (marker === undefined) return null;
+      const point = marker.getWorldPosition(new Vector3()).project(view);
+      const rect = domElement.getBoundingClientRect();
+      return {
+        x: rect.left + ((point.x + 1) / 2) * rect.width,
+        y: rect.top + ((1 - point.y) / 2) * rect.height,
+      };
+    });
+  }, [scene, view, domElement]);
   const leaders = useMemo(() => {
     const geometry = new BufferGeometry();
     const points = placements.flatMap(({ foot, position }) => [...foot, ...position]);

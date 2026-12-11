@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from "react";
 import type { Wall } from "../../domain/city/schema.ts";
-import { palette } from "../../theme/tokens.ts";
+import { useAppStore } from "../../state/store.ts";
+import { palette, sketchStyle } from "../../theme/tokens.ts";
 import { prismGeometry, type HeightAt } from "../geometry/builders.ts";
 import { merlonPrisms, wallPrism } from "../geometry/city.ts";
 import { InkEdges } from "../materials/InkEdges.tsx";
@@ -14,7 +15,10 @@ export function CityWalls({ walls, heightAt }: CityWallsProps) {
       prismGeometry(walls.flatMap((wall) => [wallPrism(wall, heightAt), ...merlonPrisms(wall, heightAt)])),
     [walls, heightAt],
   );
-  const material = useInkedMaterial({ color: palette.stone });
+  const stone = useInkedMaterial({ color: palette.stone });
+  const sketchedMaterial = useInkedMaterial({ color: sketchStyle.color });
+  const sketched = useAppStore((state) => state.openLandmark !== null && state.openLandmark !== "walls");
+  const material = sketched ? sketchedMaterial : stone;
   useEffect(
     () => () => {
       geometry.dispose();

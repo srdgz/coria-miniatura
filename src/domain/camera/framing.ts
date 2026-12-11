@@ -111,3 +111,65 @@ export function overviewFraming(input: OverviewInput): Framing {
   const distance = fitDistance(corners, target, view) * input.margin;
   return { target, position: along(target, view.back, distance) };
 }
+
+export type PlaceInput = {
+  readonly box: {
+    readonly minX: number;
+    readonly maxX: number;
+    readonly minZ: number;
+    readonly maxZ: number;
+    readonly bottom: number;
+    readonly top: number;
+  };
+  readonly fovDeg: number;
+  readonly aspect: number;
+  readonly elevationDeg: number;
+  readonly azimuthDeg: number;
+  readonly margin: number;
+  readonly minDistance: number;
+  readonly covered: { readonly top: number; readonly right: number; readonly bottom: number };
+};
+
+export type PlaceFraming = Framing & { readonly focal: readonly [x: number, y: number] };
+
+const MAX_COVERED = 0.6;
+const MAX_COVERED_HEIGHT = 0.7;
+
+const clamp = (value: number, max: number) => Math.min(Math.max(value, 0), max);
+
+export function placeFraming(input: PlaceInput): PlaceFraming {
+  const right = clamp(input.covered.right, MAX_COVERED);
+  const bottom = clamp(input.covered.bottom, MAX_COVERED);
+  const top = clamp(input.covered.top, MAX_COVERED_HEIGHT - bottom);
+  const tanV = Math.tan((input.fovDeg / 2) * DEG_TO_RAD);
+  const visibleTanV = tanV * (1 - top - bottom);
+  const { box } = input;
+  const fitted = overviewFraming({
+    width: box.maxX - box.minX,
+    depth: box.maxZ - box.minZ,
+    centerX: (box.minX + box.maxX) / 2,
+    centerZ: (box.minZ + box.maxZ) / 2,
+    bottom: box.bottom,
+    top: box.top,
+    fovDeg: (2 * Math.atan(visibleTanV)) / DEG_TO_RAD,
+    aspect: (input.aspect * (1 - right)) / (1 - top - bottom),
+    elevationDeg: input.elevationDeg,
+    azimuthDeg: input.azimuthDeg,
+    margin: input.margin,
+  });
+  const offset = minus(fitted.position, fitted.target);
+  const fittedDistance = Math.hypot(...offset);
+  const distance = Math.max(fittedDistance, input.minDistance);
+  const position = along(fitted.target, offset, distance / fittedDistance);
+  return {
+    target: fitted.target,
+    position,
+    focal: [right * tanV * input.aspect * distance, (top - bottom) * tanV * distance],
+  };
+}
+
+export const FLAT_PLACE_M = 3;
+
+export function placeElevationDeg(box: PlaceInput["box"], standing: number, flat: number): number {
+  return box.top - box.bottom < FLAT_PLACE_M ? flat : standing;
+}

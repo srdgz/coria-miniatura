@@ -53,6 +53,17 @@ export const ui = {
       "santiago-church": "Iglesia de Santiago",
     },
   },
+  landmark: {
+    close: "Cerrar la ficha",
+    explore: "Explorar de cerca",
+    directions: "Cómo llegar",
+    newTab: "(se abre en una pestaña nueva)",
+    tour: "Recorrido por los lugares",
+    previous: "Anterior",
+    next: "Siguiente",
+    counter: "{current} / {total}",
+    position: "Lugar {current} de {total}",
+  },
   credits: "Datos del mapa © colaboradores de OpenStreetMap · MDT05 © Instituto Geográfico Nacional",
 };
 

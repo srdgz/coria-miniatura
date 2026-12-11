@@ -55,5 +55,16 @@ export const ui: UiMessages = {
       "santiago-church": "Igreja de Santiago",
     },
   },
+  landmark: {
+    close: "Fechar a ficha",
+    explore: "Explorar de perto",
+    directions: "Como chegar",
+    newTab: "(abre num novo separador)",
+    tour: "Percurso pelos locais",
+    previous: "Anterior",
+    next: "Seguinte",
+    counter: "{current} / {total}",
+    position: "Local {current} de {total}",
+  },
   credits: "Dados do mapa © colaboradores do OpenStreetMap · MDT05 © Instituto Geográfico Nacional",
 };

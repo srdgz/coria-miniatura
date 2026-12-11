@@ -9,7 +9,12 @@ export type TestHooks = {
   setQuality?: (quality: "full" | "flat") => void;
   materials?: () => string[];
   landmarks?: () => LandmarkState[];
+  camera?: () => CameraState;
+  markerAt?: (id: string) => { x: number; y: number } | null;
+  sketchedCity?: () => boolean;
 };
+
+export type CameraState = { position: Triple; target: Triple; focal: Triple };
 
 export type LandmarkState = { id: string; dimmed: boolean; pointed: boolean; markerOpacity: number };
 

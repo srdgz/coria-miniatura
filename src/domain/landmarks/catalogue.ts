@@ -1,5 +1,6 @@
 import type { CityData } from "../city/schema.ts";
 import type { Line, Ring, Vec2 } from "../geo/polygon.ts";
+import { projection } from "../model/area.ts";
 import { BRIDGE_STREET, bridgeModel } from "./bridge.ts";
 import { CASTLE_BUILDING, castleModel } from "./castle.ts";
 import { CATHEDRAL_BUILDING, cathedralModel } from "./cathedral.ts";
@@ -137,6 +138,21 @@ export function inCategory(category: Category): Landmark[] {
   return LANDMARKS.filter((landmark) => landmark.category === category);
 }
 
-export function isDimmed(landmark: Pick<Landmark, "category">, filter: Category | null): boolean {
+export function isDimmed(
+  landmark: Pick<Landmark, "id" | "category">,
+  filter: Category | null,
+  open: LandmarkId | null = null,
+): boolean {
+  if (open !== null) return landmark.id !== open;
   return filter !== null && landmark.category !== filter;
+}
+
+const COORDINATE_DECIMALS = 6;
+
+export function directionsUrl(landmark: Pick<Landmark, "anchor">): string {
+  const [x, z] = landmark.anchor;
+  const { lat, lon } = projection.toGeo({ x, z });
+  const latitude = lat.toFixed(COORDINATE_DECIMALS);
+  const longitude = lon.toFixed(COORDINATE_DECIMALS);
+  return `https://www.openstreetmap.org/?mlat=${latitude}&mlon=${longitude}#map=18/${latitude}/${longitude}`;
 }

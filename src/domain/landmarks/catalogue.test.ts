@@ -10,6 +10,7 @@ import {
   CATEGORIES,
   LANDMARKS,
   createSite,
+  directionsUrl,
   inCategory,
   isDimmed,
   landmarkById,
@@ -18,7 +19,7 @@ import {
   replacedBuildings,
   replacedStreets,
 } from "./catalogue.ts";
-import { modelTop } from "./shapes.ts";
+import { modelBox, modelTop } from "./shapes.ts";
 
 const data = cityDataSchema.parse(city);
 const site = createSite(data, () => 250);
@@ -88,6 +89,37 @@ describe("tour", () => {
     expect(isDimmed(cathedral, null)).toBe(false);
     expect(isDimmed(cathedral, "religious")).toBe(false);
     expect(isDimmed(cathedral, "civil")).toBe(true);
+  });
+
+  it("dims every place but the open one, whatever the legend says", () => {
+    const cathedral = landmarkById("cathedral");
+    expect(isDimmed(cathedral, "civil", "cathedral")).toBe(false);
+    expect(isDimmed(cathedral, "religious", "castle")).toBe(true);
+  });
+
+  it("points the way to each place on OpenStreetMap", () => {
+    expect(directionsUrl(landmarkById("cathedral"))).toMatch(
+      /^https:\/\/www\.openstreetmap\.org\/\?mlat=39\.98\d{4}&mlon=-6\.53\d{4}#map=18\/39\.98\d{4}\/-6\.53\d{4}$/,
+    );
+  });
+
+  it("boxes each place round its anchor, from its footing to its top", () => {
+    const ground = () => 250;
+    for (const landmark of LANDMARKS) {
+      const box = modelBox(landmark.model(site), ground);
+      const [x, z] = landmark.anchor;
+      expect(box.minX).toBeLessThan(x);
+      expect(box.maxX).toBeGreaterThan(x);
+      expect(box.minZ).toBeLessThan(z);
+      expect(box.maxZ).toBeGreaterThan(z);
+      expect(box.top).toBeGreaterThanOrEqual(box.bottom);
+    }
+    const cathedral = modelBox(landmarkById("cathedral").model(site), ground);
+    expect(cathedral.top).toBeCloseTo(290, 0);
+    expect(Math.hypot(cathedral.maxX - cathedral.minX, cathedral.maxZ - cathedral.minZ)).toBeGreaterThan(58);
+    const square = modelBox(landmarkById("san-pedro-square").model(site), ground);
+    expect(square.bottom).toBeCloseTo(250.3, 5);
+    expect(square.top).toBeCloseTo(250.3, 5);
   });
 
   it("reaches the top of each place, its bell tower or its paving", () => {
