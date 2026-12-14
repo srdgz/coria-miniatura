@@ -67,6 +67,28 @@ export const treeStyle = {
   outlineM: 0.12,
 } as const;
 
+export const lifeStyle = {
+  clothes: ["#A23E2B", "#3E4F6B", "#6B4E71", "#A8772B", "#5F7A4E", "#8A5A3C", "#4F6F78", "#C48A5A"],
+  cars: ["#B98B6A", "#8FB3B0", "#9DAF86", "#D8C6A0", "#A23E2B", "#6E7C8C", "#E6DCC6"],
+  skin: "#E8C9A6",
+  storkBody: "#FBF8F1",
+  storkWing: "#2A2520",
+  storkBeak: "#C0442F",
+  nest: "#7A5C40",
+  flag: "#A23E2B",
+  pole: "#5A4632",
+  cloud: "#FFFDF9",
+  cloudInk: "#5A4632",
+  outline: "#3A2E22",
+  outlineScale: 1.14,
+  selection: "#A23E2B",
+  laneOffsetM: 1.7,
+  scaleDistanceM: 200,
+  maxScale: 3.2,
+  cloudNearM: 90,
+  cloudClearM: 240,
+} as const;
+
 export const baseShadowStyle = {
   color: "rgba(60, 48, 36, 0.55)",
   opacity: 0.45,

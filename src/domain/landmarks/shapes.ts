@@ -27,11 +27,19 @@ export type Profile = {
 
 export type Paving = { readonly outer: Ring; readonly lift: number; readonly tone: Tone };
 
+export type Spot = readonly [x: number, y: number, z: number];
+
 export type LandmarkModel = {
   readonly solids: readonly Solid[];
   readonly profiles: readonly Profile[];
   readonly pavings: readonly Paving[];
+  readonly nests: readonly Spot[];
+  readonly flags: readonly Spot[];
 };
+
+export function spot([x, z]: Vec2, y: number): Spot {
+  return [x, y, z];
+}
 
 export type Ground = (x: number, z: number) => number;
 
@@ -215,6 +223,8 @@ export function combine(...models: readonly Partial<LandmarkModel>[]): LandmarkM
     solids: models.flatMap((model) => model.solids ?? []),
     profiles: models.flatMap((model) => model.profiles ?? []),
     pavings: models.flatMap((model) => model.pavings ?? []),
+    nests: models.flatMap((model) => model.nests ?? []),
+    flags: models.flatMap((model) => model.flags ?? []),
   };
 }
 

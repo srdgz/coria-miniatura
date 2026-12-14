@@ -13,6 +13,7 @@ export type TestHooks = {
   markerAt?: (id: string) => { x: number; y: number } | null;
   sketchedCity?: () => boolean;
   night?: () => number;
+  lifeTime?: (seconds: number) => void;
 };
 
 export type CameraState = { position: Triple; target: Triple; focal: Triple };

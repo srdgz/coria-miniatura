@@ -99,6 +99,31 @@
   display: contents;
 }
 
+.lightingOptions {
+  display: flex;
+  gap: 0.125rem;
+}
+
+.clock {
+  padding: 0 0.6rem 0 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+  color: var(--color-ink);
+  white-space: nowrap;
+}
+
+.clockPlace {
+  color: var(--color-muted);
+  text-transform: uppercase;
+}
+
+.narrowClock {
+  display: none;
+}
+
 .lighting .icon {
   width: 1rem;
   height: 1rem;
@@ -222,6 +247,10 @@
   .lighting .icon {
     margin-right: 0;
   }
+
+  .clockPlace {
+    display: none;
+  }
 }
 
 @media (max-width: 52rem) {
@@ -244,6 +273,21 @@
 
   .back {
     padding: 0 0.85rem;
+  }
+
+  .wideClock {
+    display: none;
+  }
+
+  .narrowClock {
+    display: block;
+    margin-top: 0.3rem;
+    padding: 0;
+    font-size: 0.6875rem;
+  }
+
+  .brand[data-compact="true"] .narrowClock {
+    display: none;
   }
 
   .backLabel {

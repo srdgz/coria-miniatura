@@ -9,13 +9,13 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { RouterProvider } from "react-router/dom";
 import { router } from "./router.tsx";
-import { initialLighting } from "../domain/view/lighting.ts";
-import { storedLighting } from "../platform/language.ts";
-import { prefersDarkScheme } from "../platform/media.ts";
+import { prefersReducedMotion } from "../platform/media.ts";
 import { useAppStore } from "../state/store.ts";
+import { followTheSun } from "./lighting.ts";
 import { applyThemeVariables } from "./theme.ts";
 
-useAppStore.getState().setLighting(initialLighting(storedLighting(), prefersDarkScheme()));
+followTheSun();
+useAppStore.getState().setLifePaused(prefersReducedMotion());
 applyThemeVariables(document.documentElement, useAppStore.getState().lighting);
 useAppStore.subscribe((state, previous) => {
   if (state.lighting !== previous.lighting) applyThemeVariables(document.documentElement, state.lighting);

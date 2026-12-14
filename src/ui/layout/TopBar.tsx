@@ -7,6 +7,7 @@ import { useMessages } from "../i18n/messages.ts";
 import { AboutDialog } from "./AboutDialog.tsx";
 import { LandmarksMenu } from "./LandmarksMenu.tsx";
 import { LanguageMenu } from "./LanguageMenu.tsx";
+import { CoriaClock } from "./CoriaClock.tsx";
 import { LightingSwitch } from "./LightingSwitch.tsx";
 import styles from "./TopBar.module.css";
 
@@ -38,6 +39,7 @@ export function TopBar() {
             <span className={`${controls.mono} ${styles.subtitle}`}>{ui.brand.subtitle}</span>
           </h1>
           <p className={styles.tagline}>{ui.tagline}</p>
+          <CoriaClock className={styles.narrowClock} />
         </div>
       </div>
       <div className={styles.controls}>

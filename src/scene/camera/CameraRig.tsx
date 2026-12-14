@@ -16,6 +16,7 @@ import { prefersReducedMotion } from "../../platform/media.ts";
 import { exposeTestHook, isTestMode, type Triple } from "../../platform/test-hooks.ts";
 import { useAppStore } from "../../state/store.ts";
 import { camera } from "../../theme/tokens.ts";
+import { positionOf } from "../life/positions.ts";
 
 type CameraRigProps = {
   readonly centerY: number;
@@ -25,6 +26,8 @@ type CameraRigProps = {
 
 const DEG_TO_RAD = Math.PI / 180;
 const ZOOM_STEP = 0.25;
+const FOLLOW_DISTANCE_M = 150;
+const FOLLOW_POLAR_RAD = 0.62;
 const SCREEN_UP = new Vector3(1, -1, 1);
 
 const triple = (vector: Vector3): Triple => [vector.x, vector.y, vector.z];
@@ -39,6 +42,8 @@ export function CameraRig({ centerY, top, places }: CameraRigProps) {
   const exploring = useAppStore((state) => state.exploring);
   const setExploring = useAppStore((state) => state.setExploring);
   const viewRequest = useAppStore((state) => state.viewRequest);
+  const following = useAppStore((state) => state.following);
+  const selectedLife = useAppStore((state) => state.selectedLife);
   const instant = useMemo(() => isTestMode() || prefersReducedMotion(), []);
   const rect = useMemo(() => discBounds(MODEL_DISC), []);
   const sheet = useMemo(
@@ -126,9 +131,27 @@ export function CameraRig({ centerY, top, places }: CameraRigProps) {
     void current.dolly(viewRequest.kind === "zoom-in" ? step : -step, animate);
   }, [viewRequest, overview, instant]);
 
+  useEffect(() => {
+    const current = controls.current;
+    if (current === null || !following || selectedLife === null) return;
+    const position = positionOf(selectedLife);
+    if (position === undefined) return;
+    const animate = !instant;
+    void current.setFocalOffset(0, 0, 0, animate);
+    void current.moveTo(position.x, position.y, position.z, animate);
+    void current.dollyTo(Math.min(current.distance, FOLLOW_DISTANCE_M), animate);
+    void current.rotatePolarTo(Math.min(current.polarAngle, FOLLOW_POLAR_RAD), animate);
+  }, [following, selectedLife, instant]);
+
   useFrame((_, delta) => {
+    const current = controls.current;
+    if (current === null) return;
+    if (following && selectedLife !== null) {
+      const position = positionOf(selectedLife);
+      if (position !== undefined) void current.moveTo(position.x, position.y, position.z, !instant);
+    }
     if (!exploring || instant) return;
-    void controls.current?.rotate(delta * camera.place.orbitDegPerSecond * DEG_TO_RAD, 0, true);
+    void current.rotate(delta * camera.place.orbitDegPerSecond * DEG_TO_RAD, 0, true);
   });
 
   return (

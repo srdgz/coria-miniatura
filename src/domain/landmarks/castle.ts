@@ -1,5 +1,5 @@
 import { centroid, type Ring, type Vec2 } from "../geo/polygon.ts";
-import { battlements, block, combine, regular, type LandmarkModel, type Site } from "./shapes.ts";
+import { battlements, block, combine, regular, spot, type LandmarkModel, type Site } from "./shapes.ts";
 
 export const CASTLE_BUILDING = 1025176079;
 
@@ -35,6 +35,11 @@ export function castleModel(site: Site): LandmarkModel {
   const gate = block(ground, reference, gateRing, { to: GATE_TOWER.height, wall: "ashlar", top: "stone" });
 
   return combine({
+    nests: [
+      spot(KEEP[2] as Vec2, reference + TURRET.to),
+      spot(GATE_TOWER.center, reference + GATE_TOWER.height),
+    ],
+    flags: [spot(centroid(KEEP), reference + KEEP_HEIGHT_M)],
     solids: [
       keep,
       ...battlements(ground, reference, KEEP, KEEP_HEIGHT_M, "ashlar"),

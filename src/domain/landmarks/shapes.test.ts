@@ -18,6 +18,7 @@ import {
   pointAlong,
   regular,
   spirePlanes,
+  spot,
 } from "./shapes.ts";
 
 const flat = () => 100;
@@ -161,7 +162,17 @@ describe("combine", () => {
   it("joins the parts of several models", () => {
     const solid = block(flat, 100, square, { to: 5, wall: "stone" });
     const paving = { outer: square, lift: 0.2, tone: "paving" as const };
-    const model = combine({ solids: [solid] }, { pavings: [paving] }, {});
-    expect(model).toEqual({ solids: [solid], profiles: [], pavings: [paving] });
+    const model = combine(
+      { solids: [solid] },
+      { pavings: [paving], nests: [spot([1, 2], 7)] },
+      { flags: [[0, 9, 0]] },
+    );
+    expect(model).toEqual({
+      solids: [solid],
+      profiles: [],
+      pavings: [paving],
+      nests: [[1, 7, 2]],
+      flags: [[0, 9, 0]],
+    });
   });
 });
