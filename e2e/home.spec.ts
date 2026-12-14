@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { cameraState, groundAt, nightLevel, openModel } from "./helpers.ts";
+import { cameraState, groundAt, nightLevel, openModel, transitionsSettled } from "./helpers.ts";
 
 test.describe("model page", () => {
   test("draws the model and hides the loading message", async ({ page }) => {
@@ -40,6 +40,7 @@ test.describe("model page", () => {
     await page.getByRole("button", { name: "Noche" }).click();
     await expect(page.locator("html")).toHaveAttribute("data-lighting", "night");
     await expect.poll(() => nightLevel(page)).toBe(1);
+    await transitionsSettled(page);
     const results = await new AxeBuilder({ page }).analyze();
     expect(results.violations).toEqual([]);
     await openModel(page);
