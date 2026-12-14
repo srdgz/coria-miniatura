@@ -198,8 +198,10 @@ Sigue la referencia:
 
 - **Barra superior**: a la izquierda, «Coria» en Newsreader y debajo «La ciudad amurallada, en miniatura» en cursiva; a la derecha, una pastilla con «Explorar la ciudad», «Lugares ▾» y «Acerca de», el idioma en un desplegable («ES ▾»), el interruptor «Día / Noche» y un botón redondo para volver a la vista inicial. En pantallas estrechas la navegación se pliega en un botón de menú.
 - **Lugares ▾** lista los 8 lugares numerados («01 Catedral…») con el punto de su categoría a la derecha.
-- **Leyenda** en una tarjeta abajo a la izquierda, con el punto de color, el nombre y el número de lugares de cada categoría. En el móvil es una fila de pastillas.
-- **«Explora la ciudad ↑»** en una pastilla oscura abajo en el centro, que abre el primer lugar, con la ayuda de gestos debajo y los créditos centrados al pie.
+- **Leyenda** en una tarjeta abajo a la izquierda, con el punto de color, el nombre y el número de lugares de cada categoría. En el móvil es una fila de pastillas que se desliza, con un degradado en el borde mientras hay más.
+- **Marcadores agrupados**: cuando dos o más quedan a menos de 24 px, se dibuja uno solo con el número de lugares en mono. Al tocarlo, la cámara se acerca hasta separarlos.
+- **«Explora la ciudad ↑»** en una pastilla oscura abajo en el centro, que abre el primer lugar, con la ayuda de gestos debajo y los créditos centrados al pie. En el móvil los créditos se abrevian en una línea («© OpenStreetMap · IGN») y enlazan a «Acerca de».
+- **Móvil en horizontal**: la página del lugar va a la derecha, como en el ordenador.
 - **Zoom** + y − abajo a la derecha, y debajo el botón redondo de pausa de la vida.
 - **Hora de Coria** junto al interruptor de luz, en mono.
 - **Acerca de** en un diálogo modal.
@@ -228,7 +230,7 @@ El lugar abierto conserva su aguada de color y su tinta en rojo de rúbrica. El 
 | Riesgo                                                    | Cómo se controla                                                               |
 | --------------------------------------------------------- | ------------------------------------------------------------------------------ |
 | El rayado «parpadea» al alejar la cámara                  | Grosor con `fwidth` y densidad que baja con la distancia                       |
-| Coste del shader en móviles                               | `PerformanceMonitor` cambia a sombreado plano a dos tonos si no llega a 30 fps |
+| Coste del shader en móviles                               | Si no llega a 30 fps, baja la resolución y, como último paso, quita el rayado  |
 | Las capturas de referencia cambian por el ruido del papel | Semilla fija en el modo de prueba                                              |
 | El resultado no convence                                  | Prueba de estilo al inicio de la Fase 2, aprobada con capturas antes de seguir |
 
