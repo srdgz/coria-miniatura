@@ -1,8 +1,11 @@
 import { Canvas } from "@react-three/fiber";
-import { Suspense } from "react";
+import { Suspense, useState } from "react";
 import { loadModelData } from "../data/model-data.ts";
+import { wantsFrameRate } from "../platform/frameRate.ts";
 import { useAppStore } from "../state/store.ts";
 import { camera, lighting, nightStyle } from "../theme/tokens.ts";
+import { ContextGuard } from "./ContextGuard.tsx";
+import { FrameMeter } from "./FrameMeter.tsx";
 import { NightFade } from "./night/NightFade.tsx";
 import { QualityMonitor } from "./QualityMonitor.tsx";
 import { ReadySignal } from "./ReadySignal.tsx";
@@ -13,6 +16,7 @@ const SHADOW_EXTENT_M = 650;
 export default function Experience() {
   const dim = useAppStore((state) => state.lighting === "night" && state.quality === "flat");
   const scale = dim ? nightStyle.flatLight : 1;
+  const [metered] = useState(wantsFrameRate);
   return (
     <Canvas
       shadows
@@ -39,6 +43,8 @@ export default function Experience() {
       <Suspense fallback={null}>
         <World data={loadModelData()} />
         <ReadySignal />
+        <ContextGuard />
+        {metered && <FrameMeter />}
         <NightFade />
         <QualityMonitor />
       </Suspense>

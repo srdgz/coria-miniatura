@@ -1,9 +1,12 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useId, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { photosOf } from "../data/photos.ts";
 import { DEFAULT_LOCALE, landmarkScreen, parsePath, pathFor } from "../domain/i18n/locales.ts";
+import { cameraCommand } from "../domain/view/keys.ts";
 import { hasWebGL } from "../platform/webgl.ts";
 import { useAppStore } from "../state/store.ts";
+import { wantsFrameRate } from "../platform/frameRate.ts";
+import { FrameRate } from "../ui/feedback/FrameRate.tsx";
 import { Loading } from "../ui/feedback/Loading.tsx";
 import { NoWebGL } from "../ui/feedback/NoWebGL.tsx";
 import { SceneBoundary } from "../ui/feedback/SceneBoundary.tsx";
@@ -28,6 +31,13 @@ export function Home() {
   const requestLandmark = useAppStore((state) => state.requestLandmark);
   const navigate = useNavigate();
   const [webgl] = useState(hasWebGL);
+  const keysId = useId();
+  const failed = useAppStore((state) => state.sceneStatus === "failed");
+  const setSceneStatus = useAppStore((state) => state.setSceneStatus);
+  const [attempt, setAttempt] = useState(0);
+  const [metered] = useState(wantsFrameRate);
+  const requestView = useAppStore((state) => state.requestView);
+  const requestMove = useAppStore((state) => state.requestMove);
 
   useEffect(() => {
     setOpenLandmark(open);
@@ -46,10 +56,34 @@ export function Home() {
       <title>{open === null ? ui.appName : `${ui.places.names[open]} · ${ui.shortName}`}</title>
       <TopBar />
       <main className={styles.stage}>
-        {webgl ? (
+        {webgl && failed ? (
+          <NoWebGL
+            onRetry={() => {
+              setSceneStatus("loading");
+              setAttempt((current) => current + 1);
+            }}
+          />
+        ) : webgl ? (
           <>
-            <div role="img" aria-label={ui.sceneLabel} className={styles.canvas}>
-              <SceneBoundary>
+            <div
+              role="application"
+              tabIndex={0}
+              aria-label={ui.sceneLabel}
+              aria-describedby={keysId}
+              className={styles.canvas}
+              onKeyDown={(event) => {
+                if (event.altKey || event.ctrlKey || event.metaKey) return;
+                const command = cameraCommand(event.key);
+                if (command === null) return;
+                event.preventDefault();
+                if (command.kind === "move") requestMove(command.right, command.forward);
+                else requestView(command.kind);
+              }}
+            >
+              <p id={keysId} className="visually-hidden">
+                {ui.sceneKeys}
+              </p>
+              <SceneBoundary key={attempt}>
                 <Suspense fallback={null}>
                   <Experience />
                 </Suspense>
@@ -64,6 +98,7 @@ export function Home() {
       </main>
       {locale === DEFAULT_LOCALE && <LanguageNotice />}
       {open === null && <Footer />}
+      {metered && <FrameRate />}
     </>
   );
 }

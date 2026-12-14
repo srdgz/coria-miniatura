@@ -66,10 +66,43 @@ Entre la Fase 3 y la 4, a partir de la revisión de lo hecho:
 
 ## Fase 5 · Móvil, accesibilidad y rendimiento (`feat/polish`)
 
-- Controles táctiles y diseño para móvil.
-- Modo sin WebGL, movimiento reducido y recuperación de contexto perdido.
-- Capturas de referencia, presupuesto de peso y Lighthouse CI.
-- **Criterio de hecho:** todos los niveles de tests en verde y probada en un móvil real.
+Ya están de fases anteriores: el modo sin WebGL, el movimiento reducido (la cámara salta, la noche cambia de golpe y la vida empieza en pausa), Lighthouse en el CI, el límite de llamadas de dibujo y triángulos, y dos capturas de referencia. Esta fase cierra lo que falta.
+
+**Móvil**
+
+- Con un lugar abierto, el botón de volver ya no tapa «Coria».
+- La fila de pastillas de la leyenda se desliza, y un degradado en el borde avisa de que hay más; la pastilla activa siempre se ve entera.
+- Los marcadores que se solapan en la pantalla se agrupan en uno con el número de lugares. Al tocarlo, la cámara se acerca hasta separarlos.
+- Los créditos caben en una línea («© OpenStreetMap · IGN») y enlazan a «Acerca de», donde van completos.
+- Con el móvil en horizontal, la página del lugar va a un lado, como en el ordenador.
+
+**Gestos y teclado**
+
+- Con el dedo: uno gira, dos acercan y desplazan, y el doble toque centra donde se toca. La página no hace zoom ni se desplaza al tocar la maqueta.
+- Con el teclado, sobre la maqueta: flechas o WASD mueven, + y − acercan, y el doble clic centra, como ya promete [01 · Alcance](01-alcance.md).
+
+**Resistencia**
+
+- Si el móvil pierde el contexto WebGL (al cambiar de app, por ejemplo), aparece «Recuperando la maqueta…» y la escena vuelve sola al recuperarlo, con la misma cámara y el mismo lugar. Si en 5 s no vuelve, se pasa al modo sin WebGL con un botón para reintentar.
+
+**Rendimiento**
+
+- Antes de quitar el rayado, `QualityMonitor` baja la resolución por pasos (2 → 1,5 → 1). El sombreado plano queda como último paso.
+- Con `?fps` se ve un contador de fotogramas, para medir en un móvil real sin herramientas.
+- Se mide el coste del toque en el móvil, y `Bvh` solo se añade si hace falta.
+
+**Accesibilidad**
+
+- Revisión a 320 px de ancho, con el zoom del navegador al 200 % y en horizontal (1.4.10, 1.4.4 y 1.3.4).
+- Ningún control queda tapado ni por debajo de 24 × 24 px en el móvil, marcadores incluidos (2.4.11 y 2.5.8).
+
+**Tests y CI**
+
+- El presupuesto de peso cuenta también los datos de la ciudad y el relieve.
+- Capturas nuevas: la vista general de noche, la Catedral abierta y la vista general en el Pixel 7.
+- Un test mide el coste de cada fotograma con WebGL por software y lo deja en el resumen del CI, para ver venir una subida antes de que falle otro test.
+
+**Criterio de hecho:** todos los niveles de tests en verde, y probada por ti en un móvil real: gira, acerca, abre lugares, cambia a noche, vuelve tras cambiar de app y da 30 fps o más con `?fps`.
 
 ## Fase 6 · Publicación (`feat/launch`)
 

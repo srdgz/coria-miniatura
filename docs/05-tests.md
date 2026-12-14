@@ -30,6 +30,8 @@ Cobertura mínima del **100 %** en `domain`, exigida por Vitest. Ejemplos:
 - `sky`: el sol de Coria sale y se pone a horas razonables en los solsticios y equinoccios (comparado con tablas publicadas, con margen de 2 minutos).
 - `view`: la luz sigue al sol, y una elección de la persona dura justo hasta el siguiente amanecer o anochecer.
 - `camera`: el encuadre de cada lugar deja el lugar dentro de la vista y la cámara por encima del terreno.
+- `landmarks` y `camera`: dos marcadores a menos de un marcador de distancia se agrupan, también en cadena, y la cámara se acerca lo justo para separar el par más cercano.
+- `view`: las teclas de la cámara, y la resolución baja de 2 a 1,5 y a 1 antes de quitar el rayado.
 - `theme`: los pares de colores de texto de la interfaz cumplen el contraste AA (4,5 : 1) y los de elementos gráficos, 3 : 1.
 
 ## 2 · Plano
@@ -67,6 +69,7 @@ En Chromium real con el modo navegador de Vitest:
 - La leyenda filtra y lo anuncia al lector de pantalla.
 - Toda la interfaz se maneja con teclado, con el foco visible y en orden.
 - El aviso sin WebGL aparece cuando `platform/webgl` dice que no hay.
+- En pantalla estrecha, la leyenda se desliza, muestra el degradado mientras hay más pastillas y desplaza la activa hasta verla entera.
 
 ## 5 · Recorridos
 
@@ -84,16 +87,23 @@ Contra el build de producción con `?prueba`:
 - La consola no muestra errores de compilación de shaders en ningún navegador.
 - Con el rendimiento forzado a bajo, los materiales pasan al sombreado plano sin rayado.
 - En la primera visita con el navegador en portugués o inglés se propone ese idioma, y la respuesta se recuerda.
+- En el móvil emulado: tocar un marcador abre su lugar, arrastrar con un dedo gira la cámara y el doble toque la centra. En el Pixel 7, pellizcar con dos dedos acerca (los toques múltiples se envían por CDP, que solo tiene Chromium).
+- Con el foco en la maqueta, las flechas y WASD mueven la cámara, y + y − acercan.
+- En la vista general a 375 px, los marcadores que se solapan se agrupan, y tocar el grupo acerca la cámara hasta separarlos.
+- Perder el contexto con `WEBGL_lose_context` y recuperarlo: la escena vuelve a estar lista con la misma cámara y sin errores en la consola. Si no se recupera, aparece el modo sin WebGL con el botón de reintentar.
+- A 320 px de ancho y con el zoom al 200 % (una ventana de 1280 × 800 vista a 640 × 400), la página no se desplaza en horizontal y la barra superior no tapa «Coria» ni con un lugar abierto.
 - Proyectos: escritorio Chromium, Firefox y WebKit; Pixel 7 y iPhone 15 emulados.
+- Los móviles emulados se dibujan con densidad de píxeles 1. Con WebGL por software, la densidad real duplica el coste de cada fotograma y los tests del Pixel rozaban el tiempo límite en el CI. Las capturas del Pixel 7 sí usan su densidad real.
 
 ## 6 · Capturas
 
-Con el tiempo congelado y la semilla fija (también la del ruido del papel), se guardan capturas de referencia de la vista general de día y de noche, y de tres lugares. En el estilo «Plano antiguo» son la principal defensa: un cambio pequeño en un shader puede estropear el rayado sin que falle ningún otro test. Se generan y comparan **solo en el CI** (Linux), porque el dibujo de WebGL cambia un poco entre sistemas. Para actualizarlas, el CI tiene una ejecución manual que sube las capturas nuevas como artefacto.
+Con el tiempo congelado y la semilla fija (también la del ruido del papel), se guardan capturas de referencia de la vista general de día y de noche, del recinto amurallado de cerca, de la Catedral abierta y de la vista general en el Pixel 7. En el estilo «Plano antiguo» son la principal defensa: un cambio pequeño en un shader puede estropear el rayado sin que falle ningún otro test. Se generan y comparan **solo en el CI** (Linux), porque el dibujo de WebGL cambia un poco entre sistemas. Para actualizarlas, el CI tiene una ejecución manual que sube las capturas nuevas como artefacto.
 
 ## 7 · Rendimiento
 
 - Un test E2E lee `window.__coria.renderer` en la vista general y falla si hay más de 150 llamadas de dibujo o más de 500.000 triángulos.
-- Un script compara el peso del build con el presupuesto (1,5 MB con gzip).
+- Un script compara el peso del build con el presupuesto (1,5 MB con gzip): JavaScript, CSS y los datos de la ciudad y el relieve. Las fuentes y las fotos se cargan aparte y no cuentan.
+- Un test mide cuánto tarda cada fotograma en el Pixel 7, con la Catedral abierta y WebGL por software, y lo escribe en el resumen del CI. Solo falla por encima de 1,5 s, el coste con el que los demás tests empiezan a agotar el tiempo; su función es avisar de una subida antes de llegar ahí. En el CI cada fotograma cuesta unas seis veces más que en un ordenador normal con el mismo WebGL por software.
 - Lighthouse CI sobre el build: 90 o más en rendimiento, accesibilidad, buenas prácticas y SEO.
 
 ## Comandos

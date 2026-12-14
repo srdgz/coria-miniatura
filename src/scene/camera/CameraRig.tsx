@@ -1,7 +1,7 @@
 import { CameraControls } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
-import { Box3, Vector3 } from "three";
+import { Box3, Vector2, Vector3, type Object3D } from "three";
 import {
   overviewFraming,
   placeElevationDeg,
@@ -25,15 +25,29 @@ type CameraRigProps = {
 
 const DEG_TO_RAD = Math.PI / 180;
 const ZOOM_STEP = 0.25;
+const MOVE_STEP = 0.12;
+const DOUBLE_TAP_MS = 300;
+const DOUBLE_TAP_PX = 24;
+const TAP_SLOP_PX = 10;
 const SCREEN_UP = new Vector3(1, -1, 1);
 
 const triple = (vector: Vector3): Triple => [vector.x, vector.y, vector.z];
+
+function insideLife(object: Object3D): boolean {
+  for (let current: Object3D | null = object; current !== null; current = current.parent)
+    if (current.name === "life") return true;
+  return false;
+}
 
 export function CameraRig({ centerY, top, places }: CameraRigProps) {
   const controls = useRef<CameraControls>(null);
   const placed = useRef(false);
   const released = useRef(false);
   const width = useThree((state) => state.size.width);
+  const element = useThree((state) => state.gl.domElement);
+  const scene = useThree((state) => state.scene);
+  const viewer = useThree((state) => state.camera);
+  const raycaster = useThree((state) => state.raycaster);
   const height = useThree((state) => state.size.height);
   const open = useAppStore((state) => state.openLandmark);
   const exploring = useAppStore((state) => state.exploring);
@@ -122,9 +136,66 @@ export function CameraRig({ centerY, top, places }: CameraRigProps) {
       void current.setLookAt(...overview.position, ...overview.target, animate);
       return;
     }
+    if (viewRequest.kind === "focus") {
+      void current.moveTo(...viewRequest.target, animate);
+      void current.dollyTo(Math.min(current.distance, viewRequest.distance), animate);
+      return;
+    }
+    if (viewRequest.kind === "move") {
+      const step = current.distance * MOVE_STEP;
+      void current.truck(viewRequest.right * step, 0, animate);
+      void current.forward(viewRequest.forward * step, animate);
+      return;
+    }
     const step = current.distance * ZOOM_STEP;
     void current.dolly(viewRequest.kind === "zoom-in" ? step : -step, animate);
   }, [viewRequest, overview, instant]);
+
+  useEffect(() => {
+    const pointer = new Vector2();
+    const centerAt = (clientX: number, clientY: number) => {
+      const current = controls.current;
+      if (current === null) return;
+      const rect = element.getBoundingClientRect();
+      pointer.set(
+        ((clientX - rect.left) / rect.width) * 2 - 1,
+        -((clientY - rect.top) / rect.height) * 2 + 1,
+      );
+      raycaster.setFromCamera(pointer, viewer);
+      const hit = raycaster
+        .intersectObjects(scene.children, true)
+        .find(({ object }) => object.visible && !insideLife(object));
+      if (hit === undefined) return;
+      void current.moveTo(hit.point.x, hit.point.y, hit.point.z, !instant);
+    };
+    let down = { x: 0, y: 0 };
+    let lastTap = { time: -Infinity, x: 0, y: 0 };
+    const onDoubleClick = (event: MouseEvent) => {
+      centerAt(event.clientX, event.clientY);
+    };
+    const onPointerDown = (event: PointerEvent) => {
+      down = { x: event.clientX, y: event.clientY };
+    };
+    const onPointerUp = (event: PointerEvent) => {
+      if (event.pointerType !== "touch") return;
+      if (Math.hypot(event.clientX - down.x, event.clientY - down.y) > TAP_SLOP_PX) return;
+      const close = Math.hypot(event.clientX - lastTap.x, event.clientY - lastTap.y) < DOUBLE_TAP_PX;
+      if (event.timeStamp - lastTap.time < DOUBLE_TAP_MS && close) {
+        lastTap = { time: -Infinity, x: 0, y: 0 };
+        centerAt(event.clientX, event.clientY);
+        return;
+      }
+      lastTap = { time: event.timeStamp, x: event.clientX, y: event.clientY };
+    };
+    element.addEventListener("dblclick", onDoubleClick);
+    element.addEventListener("pointerdown", onPointerDown);
+    element.addEventListener("pointerup", onPointerUp);
+    return () => {
+      element.removeEventListener("dblclick", onDoubleClick);
+      element.removeEventListener("pointerdown", onPointerDown);
+      element.removeEventListener("pointerup", onPointerUp);
+    };
+  }, [element, scene, viewer, raycaster, instant]);
 
   useFrame((_, delta) => {
     if (!exploring || instant) return;

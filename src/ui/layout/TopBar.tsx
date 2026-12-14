@@ -19,7 +19,8 @@ export function TopBar() {
   const requestView = useAppStore((state) => state.requestView);
   const [menuAt, setMenuAt] = useState<string | null>(null);
   const menuOpen = menuAt === pathname;
-  const [aboutOpen, setAboutOpen] = useState(false);
+  const aboutOpen = useAppStore((state) => state.aboutOpen);
+  const setAboutOpen = useAppStore((state) => state.setAboutOpen);
   const navId = useId();
   const home = homePath(locale);
 
@@ -90,7 +91,8 @@ export function TopBar() {
         <LightingSwitch />
         <button
           type="button"
-          className={controls.round}
+          className={`${controls.round} ${styles.reset}`}
+          data-place={open !== null}
           aria-label={ui.view.reset}
           title={ui.view.reset}
           onClick={() => {

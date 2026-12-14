@@ -7,10 +7,14 @@ export const ui: UiMessages = {
   description:
     "Interactive 3D model of the walled town of Coria (Cáceres, Spain), built from the real OpenStreetMap plan and the IGN terrain.",
   sceneLabel: "3D model of the walled town of Coria",
+  sceneKeys:
+    "With the keyboard: arrows or WASD to move, + and − to zoom. Double click or double tap to centre.",
   loading: "Drawing Coria…",
+  recovering: "Bringing the model back…",
   noWebgl: {
     title: "Your browser cannot show the model",
     body: "The model needs WebGL. Try an up-to-date browser or turn on hardware acceleration.",
+    retry: "Try again",
   },
   notFound: {
     title: "This street is not on the map",
@@ -107,4 +111,7 @@ export const ui: UiMessages = {
   },
   sheets,
   credits: "Map data © OpenStreetMap contributors · MDT05 © Instituto Geográfico Nacional",
+  creditsShort: "© OpenStreetMap · IGN",
+  creditsMore: "see the full credits",
+  frameRate: { label: "Frames per second", flat: "no hatching" },
 };

@@ -29,8 +29,8 @@ export default defineConfig({
       },
     },
     { name: "webkit", testIgnore: "visual/**", use: { ...devices["Desktop Safari"] } },
-    { name: "pixel", testIgnore: "visual/**", use: { ...devices["Pixel 7"] } },
-    { name: "iphone", testIgnore: "visual/**", use: { ...devices["iPhone 15"] } },
+    { name: "pixel", testIgnore: "visual/**", use: { ...devices["Pixel 7"], deviceScaleFactor: 1 } },
+    { name: "iphone", testIgnore: "visual/**", use: { ...devices["iPhone 15"], deviceScaleFactor: 1 } },
     {
       name: "visual",
       testMatch: "visual/**/*.spec.ts",

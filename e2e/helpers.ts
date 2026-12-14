@@ -132,3 +132,32 @@ export async function nightLevel(page: Page): Promise<number> {
     return read();
   });
 }
+
+export async function markerGroups(page: Page) {
+  return page.evaluate(() => {
+    const read = window.__coria?.markerGroups;
+    if (!read) throw new Error("Test hooks are not exposed");
+    return read();
+  });
+}
+
+export function cameraDistance({ position, target }: { position: number[]; target: number[] }): number {
+  return Math.hypot(...position.map((value, index) => value - (target[index] ?? 0)));
+}
+
+export function azimuth({ position, target }: { position: number[]; target: number[] }): number {
+  return Math.atan2((position[0] ?? 0) - (target[0] ?? 0), (position[2] ?? 0) - (target[2] ?? 0));
+}
+
+export async function loseContext(page: Page, restoreAfterMs: number | null): Promise<void> {
+  await page.evaluate(async (delay) => {
+    const canvas = document.querySelector("canvas");
+    const context = canvas?.getContext("webgl2") ?? null;
+    const extension = context?.getExtension("WEBGL_lose_context") ?? null;
+    if (extension === null) throw new Error("WEBGL_lose_context is not available");
+    extension.loseContext();
+    if (delay === null) return;
+    await new Promise((resolve) => setTimeout(resolve, delay));
+    extension.restoreContext();
+  }, restoreAfterMs);
+}

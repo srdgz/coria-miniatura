@@ -1,3 +1,4 @@
+import { page } from "vitest/browser";
 import { afterEach, describe, expect, it } from "vitest";
 import { useAppStore } from "../../state/store.ts";
 import { inLocale } from "../i18n/inLocale.tsx";
@@ -33,6 +34,21 @@ describe("Legend", () => {
     await expect
       .element(screen.getByRole("button", { name: "Todos" }))
       .toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("slides on a narrow screen, fading the edge that hides more, and reveals the chosen pill", async () => {
+    await page.viewport(320, 700);
+    const screen = await inLocale("es", "/", <Legend />);
+    const list = screen.getByRole("list");
+    await expect.element(list).toHaveAttribute("data-after", "true");
+    await expect.element(list).toHaveAttribute("data-before", "false");
+    const squares = screen.getByRole("button", { name: "Plazas" });
+    await squares.click();
+    await expect.poll(() => list.element().scrollLeft).toBeGreaterThan(0);
+    await expect.element(list).toHaveAttribute("data-before", "true");
+    const frame = list.element().getBoundingClientRect();
+    await expect.poll(() => squares.element().getBoundingClientRect().right <= frame.right + 0.5).toBe(true);
+    await page.viewport(1280, 900);
   });
 
   it("speaks the language of the page", async () => {

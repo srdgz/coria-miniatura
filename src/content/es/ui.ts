@@ -5,10 +5,14 @@ export const ui = {
   description:
     "Maqueta 3D interactiva del recinto amurallado de Coria (Cáceres), hecha con el plano real de OpenStreetMap y el relieve del IGN.",
   sceneLabel: "Maqueta 3D del recinto amurallado de Coria",
+  sceneKeys:
+    "Con el teclado: flechas o WASD para moverse, + y − para acercar. Doble clic o doble toque para centrar.",
   loading: "Dibujando Coria…",
+  recovering: "Recuperando la maqueta…",
   noWebgl: {
     title: "Tu navegador no puede mostrar la maqueta",
     body: "La maqueta necesita WebGL. Prueba con un navegador actualizado o activa la aceleración por hardware.",
+    retry: "Reintentar",
   },
   notFound: {
     title: "Esta calle no aparece en el plano",
@@ -105,6 +109,9 @@ export const ui = {
   },
   sheets,
   credits: "Datos del mapa © colaboradores de OpenStreetMap · MDT05 © Instituto Geográfico Nacional",
+  creditsShort: "© OpenStreetMap · IGN",
+  creditsMore: "ver los créditos completos",
+  frameRate: { label: "Fotogramas por segundo", flat: "sin rayado" },
 };
 
 export type UiMessages = typeof ui;

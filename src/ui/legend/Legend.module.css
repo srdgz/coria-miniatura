@@ -88,10 +88,28 @@
   }
 
   .categories {
+    --fade-before: 0;
+    --fade-after: 0;
+    position: relative;
     display: flex;
     gap: 0.25rem;
     overflow-x: auto;
     scrollbar-width: none;
+    mask-image: linear-gradient(
+      to right,
+      rgb(0 0 0 / calc(1 - var(--fade-before))),
+      #000 2.5rem,
+      #000 calc(100% - 2.5rem),
+      rgb(0 0 0 / calc(1 - var(--fade-after)))
+    );
+  }
+
+  .categories[data-before="true"] {
+    --fade-before: 1;
+  }
+
+  .categories[data-after="true"] {
+    --fade-after: 1;
   }
 
   .category {

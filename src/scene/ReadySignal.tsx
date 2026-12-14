@@ -25,7 +25,7 @@ export function ReadySignal() {
     });
     return () => {
       markSceneReady(false);
-      setSceneStatus("loading");
+      if (useAppStore.getState().sceneStatus !== "failed") setSceneStatus("loading");
     };
   }, [gl, scene, setSceneStatus]);
 

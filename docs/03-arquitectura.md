@@ -120,10 +120,9 @@ Se comprueban con `eslint-plugin-boundaries`, así que el CI falla si alguien la
 - **Colores de vértice** en lugar de muchos materiales distintos, con 4 o 5 materiales en toda la escena.
 - **Contornos de tinta fusionados**: las aristas de cada zona van en un solo `LineSegments`.
 - **Sombra de las nubes por vértice**: se calcula en el vertex shader y se interpola, porque es tan suave que no necesita hacerse píxel a píxel. Cada ventana saca su encendido, su tono y su intensidad de un mismo número aleatorio. Con WebGL por software, como en la CI, cada operación por píxel cuenta.
-- **Rayado con plan B**: si `PerformanceMonitor` detecta que no se llega a 30 fps, los materiales cambian a sombreado plano a dos tonos sin rayado (`MeshToonMaterial`). El cambio es de una sola vez y no se vuelve atrás. Con `?prueba` el monitor no se monta, para que las capturas no dependan de la máquina.
+- **Resolución y rayado adaptativos**: si `PerformanceMonitor` (en `QualityMonitor`) detecta que no se llega a 30 fps, primero baja la resolución por pasos (2 → 1,5 → 1). Si aun así no llega, los materiales cambian a sombreado plano a dos tonos sin rayado (`MeshToonMaterial`). Cada paso es de una sola vez y no se vuelve atrás. Con `?prueba` el monitor no se monta, para que las capturas no dependan de la máquina. Con `?fps` se ve un contador de fotogramas.
 - **Sombras** de una sola luz direccional, con un mapa de sombras ajustado al encuadre y actualizado solo cuando cambia el sol.
-- **Raycasting** acelerado con `Bvh` y limitado a los lugares y a los elementos animados.
-- **`PerformanceMonitor` y `AdaptiveDpr`** bajan la resolución si el dispositivo no llega a los fotogramas objetivo.
+- **Raycasting** limitado a los lugares. `Bvh` solo se añade si medir el toque en el móvil demuestra que hace falta.
 - **Carga en dos pasos**: primero la interfaz y la base de la maqueta, y después el JSON de la ciudad con `import()` dinámico y una animación de construcción.
 - La animación de la vida se calcula en `domain/life` con funciones puras de tiempo y se aplica en un único `useFrame` por sistema.
 
@@ -131,7 +130,7 @@ Se comprueban con `eslint-plugin-boundaries`, así que el CI falla si alguien la
 
 - **Sin WebGL**: `platform/webgl` lo detecta antes de montar el canvas y `ui/feedback` muestra la imagen fija con la lista de lugares.
 - **Fallo en la escena**: un ErrorBoundary alrededor del canvas muestra el mismo modo sin WebGL, y la interfaz sigue funcionando.
-- **Pérdida de contexto WebGL** (habitual en móviles al cambiar de app): se escucha `webglcontextlost` y se vuelve a montar el canvas.
+- **Pérdida de contexto WebGL** (habitual en móviles al cambiar de app): al oír `webglcontextlost` se muestra «Recuperando la maqueta…». Con `webglcontextrestored` la escena vuelve a dibujarse con la cámara y el lugar que tenía, porque los dos viven en el store y en la URL. Si en 5 s no vuelve, se pasa al modo sin WebGL con un botón para reintentar, que monta el canvas de nuevo.
 
 ## Modo de prueba
 

@@ -2,7 +2,7 @@ import type { Category, LandmarkId } from "../domain/landmarks/catalogue.ts";
 import type { Lighting } from "../domain/view/lighting.ts";
 import { create } from "zustand";
 
-export type SceneStatus = "loading" | "ready" | "failed";
+export type SceneStatus = "loading" | "ready" | "lost" | "failed";
 
 export type Quality = "full" | "flat";
 
@@ -26,12 +26,26 @@ export type AppState = {
   lighting: Lighting;
   setLighting: (lighting: Lighting) => void;
   viewRequest: ViewRequest | null;
-  requestView: (kind: ViewRequest["kind"]) => void;
+  requestView: (kind: ZoomOrReset) => void;
+  requestMove: (right: number, forward: number) => void;
+  requestFocus: (target: readonly [number, number, number], distance: number) => void;
   lifePaused: boolean;
   setLifePaused: (paused: boolean) => void;
+  aboutOpen: boolean;
+  setAboutOpen: (open: boolean) => void;
+  frameRate: FrameRate | null;
+  setFrameRate: (frameRate: FrameRate) => void;
 };
 
-export type ViewRequest = { readonly kind: "zoom-in" | "zoom-out" | "reset"; readonly serial: number };
+export type FrameRate = { readonly fps: number; readonly dpr: number };
+
+export type ZoomOrReset = "zoom-in" | "zoom-out" | "reset";
+
+export type ViewRequest = (
+  | { readonly kind: ZoomOrReset }
+  | { readonly kind: "move"; readonly right: number; readonly forward: number }
+  | { readonly kind: "focus"; readonly target: readonly [number, number, number]; readonly distance: number }
+) & { readonly serial: number };
 
 export type CoveredView = {
   readonly top: number;
@@ -83,8 +97,26 @@ export const useAppStore = create<AppState>()((set) => ({
   requestView: (kind) => {
     set((state) => ({ viewRequest: { kind, serial: (state.viewRequest?.serial ?? 0) + 1 } }));
   },
+  requestFocus: (target, distance) => {
+    set((state) => ({
+      viewRequest: { kind: "focus", target, distance, serial: (state.viewRequest?.serial ?? 0) + 1 },
+    }));
+  },
+  requestMove: (right, forward) => {
+    set((state) => ({
+      viewRequest: { kind: "move", right, forward, serial: (state.viewRequest?.serial ?? 0) + 1 },
+    }));
+  },
   lifePaused: false,
   setLifePaused: (lifePaused) => {
     set({ lifePaused });
+  },
+  aboutOpen: false,
+  setAboutOpen: (aboutOpen) => {
+    set({ aboutOpen });
+  },
+  frameRate: null,
+  setFrameRate: (frameRate) => {
+    set({ frameRate });
   },
 }));

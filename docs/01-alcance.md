@@ -6,7 +6,7 @@ Documentos relacionados: [00 · Decisiones](00-decisiones.md) · [02 · Plano y 
 
 Mientras se carga, una pantalla dibuja a tinta el perfil de la catedral, trazo a trazo, con «CORIA» dentro. Después aparece la maqueta: un disco centrado en el recinto amurallado y el Puente Medieval, sobre un fondo casi blanco. A partir de ahí la persona puede:
 
-- **Mirar la maqueta**: arrastrar para girar, rueda o pellizco para acercar, WASD o flechas para moverse y doble clic para centrar.
+- **Mirar la maqueta**: arrastrar para girar, rueda o pellizco para acercar, WASD o flechas para moverse y doble clic para centrar. En el móvil, un dedo gira, dos acercan y desplazan, y el doble toque centra.
 - **Abrir un lugar** desde la maqueta, el menú «Lugares», el botón «Explora la ciudad» o la URL: la cámara vuela hasta él y se abre su página.
 - **Filtrar por categoría** con la leyenda: las demás categorías se apagan en la maqueta.
 - **Ver la hora de Coria** junto al interruptor de luz. La maqueta se hace de día o de noche sola con el amanecer y el anochecer reales de Coria, y el interruptor Día / Noche la cambia cuando se quiera, hasta el siguiente cambio del sol.
