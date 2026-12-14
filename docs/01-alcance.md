@@ -4,13 +4,12 @@ Documentos relacionados: [00 · Decisiones](00-decisiones.md) · [02 · Plano y 
 
 ## La experiencia
 
-Mientras se carga, una pantalla dibuja a tinta el perfil de la catedral, trazo a trazo, sobre una línea de suelo. Después aparece la maqueta: un disco centrado en el recinto amurallado y el Puente Medieval, sobre un fondo casi blanco. A partir de ahí la persona puede:
+Mientras se carga, una pantalla dibuja a tinta el perfil de la catedral, trazo a trazo, con «CORIA» dentro. Después aparece la maqueta: un disco centrado en el recinto amurallado y el Puente Medieval, sobre un fondo casi blanco. A partir de ahí la persona puede:
 
 - **Mirar la maqueta**: arrastrar para girar, rueda o pellizco para acercar, WASD o flechas para moverse y doble clic para centrar.
 - **Abrir un lugar** desde la maqueta, el menú «Lugares», el botón «Explora la ciudad» o la URL: la cámara vuela hasta él y se abre su página.
 - **Filtrar por categoría** con la leyenda: las demás categorías se apagan en la maqueta.
 - **Ver la hora de Coria** junto al interruptor de luz. La maqueta se hace de día o de noche sola con el amanecer y el anochecer reales de Coria, y el interruptor Día / Noche la cambia cuando se quiera, hasta el siguiente cambio del sol.
-- **Conocer a sus habitantes**: un clic en una persona, un coche o una cigüeña abre su tarjeta, y «Seguir» (o la tecla F) hace que la cámara lo acompañe.
 - **Pausar la vida** con el botón de pausa de la esquina inferior derecha. Con movimiento reducido empieza en pausa.
 - **Acercar y alejar** con los botones + y − de la esquina inferior derecha.
 - **Volver** a la vista general con el botón redondo de la barra superior o la tecla Esc.
@@ -76,11 +75,11 @@ La leyenda solo muestra las categorías que tienen algún lugar. Naturaleza no t
 Un pueblo tranquilo:
 
 - Unas 60 personas caminando, casi todas intramuros, por las calles peatonales y residenciales del grafo real de calles.
-- Unos 15 coches, solo por las calles de fuera de la muralla con tráfico.
+- Unos 6 coches, solo por las calles de fuera de la muralla con tráfico.
 - 8 cigüeñas con nido en las torres de la Catedral, Santiago, el Castillo y el Convento, que despegan, planean en círculos y vuelven.
-- Nubes que pasan con su sombra sobre la maqueta, y banderas en el Castillo y el Museo de la Cárcel Real.
+- Nubes en volumen que pasan con su sombra sobre la maqueta, y banderas en el Castillo y el Museo de la Cárcel Real.
 - Farolas de noche, y ventanas que se encienden poco a poco, no todas a la vez, al anochecer.
-- Tarjeta de cualquier persona, coche o cigüeña con datos inventados y simpáticos, como en la referencia: nombre, a dónde va y cuánto lleva recorrido, con «Seguir».
+- Los habitantes son ambiente: no se pueden seleccionar ni seguir.
 
 Con el disco del rediseño, el Alagón queda fuera de la maqueta (pasa a más de 100 m al sur del Puente Medieval, el puente que se quedó sin río), así que el agua en movimiento se deja fuera.
 

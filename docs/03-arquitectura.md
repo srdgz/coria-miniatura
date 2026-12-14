@@ -66,7 +66,6 @@ src/
 │   ├── layout/            Barra superior, menús de lugares e idioma, interruptor de luz, hora de Coria y «Acerca de»
 │   ├── controls/          Desplegable accesible y estilos comunes de los controles
 │   ├── city/              Leyenda, «Explora la ciudad», ayuda, zoom y pausa de la vista general
-│   ├── life-card/         Tarjeta flotante de una persona, un coche o una cigüeña, con «Seguir»
 │   ├── landmark-view/     Página de un lugar: portada, capítulos, fotos, ubicación, explora más y fuentes
 │   ├── legend/            Leyenda y filtros
 │   └── feedback/          Carga, sin WebGL y errores
@@ -106,13 +105,13 @@ Se comprueban con `eslint-plugin-boundaries`, así que el CI falla si alguien la
 
 7. Si se cambia a portugués, `domain/i18n` da la URL equivalente (`/pt/local/catedral`). Como el id del lugar no cambia, la cámara no se mueve.
 
-## Luz, vida y seguir
+## Luz y vida
 
 - La luz vive en el store (`lighting`). `domain/sky` calcula el amanecer y el anochecer de Coria y `domain/view` decide la luz de cada momento: la del sol, salvo que la persona haya elegido otra antes del siguiente cambio. Esa elección se guarda en `localStorage` con su fecha de caducidad. Un temporizador en `app` cambia la luz al llegar el amanecer o el anochecer.
-- La interfaz cambia sus variables CSS; la maqueta funde un uniforme compartido por todos los materiales (`nightUniform`), sin recompilar shaders. Las ventanas se encienden según ese mismo uniforme, cada una con su umbral, así que se van encendiendo poco a poco.
+- La interfaz cambia sus variables CSS; la maqueta funde un uniforme compartido por todos los materiales (`nightUniform`), sin recompilar shaders. Las ventanas se encienden según ese mismo uniforme, cada una con su umbral, así que se van encendiendo poco a poco; de lejos cada fachada aporta solo la luz que cubren sus ventanas.
 - El zoom y el reinicio de la vista llegan a `CameraRig` como peticiones en el store (`viewRequest`).
 - `domain/life` da la posición de cada persona, coche y cigüeña como función pura del tiempo: cada una recorre un circuito cerrado sacado con semilla del grafo de calles (o un vuelo circular desde su nido), así que la misma semilla da siempre el mismo recorrido. `scene/life` aplica esas posiciones en un `useFrame` por sistema, sobre `InstancedMesh`.
-- Un clic en un habitante deja en el store su referencia (`selectedLife`); la tarjeta de `ui/life-card` la lee y «Seguir» activa `following`, que `CameraRig` usa para acompañarlo. El reloj de la vida (`lifeClock`) se para con la pausa.
+- Los habitantes no reciben clics. El reloj de la vida (`lifeClock`) se para con la pausa.
 
 ## Rendimiento
 

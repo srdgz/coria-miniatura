@@ -56,10 +56,12 @@ Entre la Fase 3 y la 4, a partir de la revisión de lo hecho:
 
 ## Fase 4 · Vida y ambiente (`feat/life`)
 
-- Paseantes, coches, cigüeñas, nubes con sombra y banderas. El río queda fuera del disco.
-- Tarjeta flotante de los habitantes, modo «Seguir» y pausa de la vida (WCAG 2.2.2).
+- Paseantes, unos pocos coches, cigüeñas, nubes en volumen con sombra y banderas. El río queda fuera del disco.
+- Los habitantes son ambiente, sin selección, y la vida tiene pausa (WCAG 2.2.2).
+- Las puertas de Guía, San Pedro, Rollo y Carmen enseñan su arco por las dos caras, aunque la muralla de OpenStreetMap pase por delante.
+- Cabecera con «Coria» y el subtítulo debajo, y pantalla de carga con «CORIA» dentro del perfil.
 - Hora local de Coria junto al interruptor, y luz automática con el amanecer y el anochecer reales; el interruptor sigue mandando hasta el siguiente cambio. Sin Atardecer.
-- Ventanas que se encienden poco a poco al anochecer.
+- Ventanas que se encienden poco a poco al anochecer, con luces variadas y sin manchas de luz al alejarse.
 - **Criterio de hecho:** la maqueta se mantiene en 60 fps en el ordenador con toda la vida activa.
 
 ## Fase 5 · Móvil, accesibilidad y rendimiento (`feat/polish`)
