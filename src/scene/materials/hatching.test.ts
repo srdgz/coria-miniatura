@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   HATCHING_CACHE_KEY,
   applyHatching,
+  cloudUniform,
   nightUniform,
   patchHatchingShader,
   type HatchingOptions,
@@ -65,6 +66,15 @@ describe("patchHatchingShader", () => {
     const output = shader.fragmentShader.indexOf("#include <opaque_fragment>");
     expect(ink).toBeGreaterThan(0);
     expect(ink).toBeLessThan(output);
+  });
+
+  it("shades the paper under the clouds once per vertex, not once per pixel", () => {
+    const shader = standardShader();
+    patchHatchingShader(shader, options);
+    expect(shader.uniforms.uClouds).toBe(cloudUniform);
+    expect(shader.vertexShader).toContain("vHatchCloud = cloudShade(vHatchWorld.xz);");
+    expect(shader.fragmentShader).not.toContain("cloudShade(");
+    expect(shader.fragmentShader).toContain("* vHatchCloud;");
   });
 
   it("finds every hook it needs in the standard material of this version of three", () => {

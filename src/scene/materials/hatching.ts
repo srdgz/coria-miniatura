@@ -34,7 +34,7 @@ export type WindowOptions = {
   readonly ink: number;
 };
 
-export const HATCHING_CACHE_KEY = "coria-hatching-8";
+export const HATCHING_CACHE_KEY = "coria-hatching-9";
 export const CLOUD_SHADOWS = CLOUDS.count;
 export const CLOUD_SHADOW_STRENGTH = 0.16;
 
@@ -46,6 +46,18 @@ attribute vec4 facade;
 varying vec4 vHatchFacade;
 varying vec3 vHatchWorld;
 varying vec3 vHatchNormal;
+varying float vHatchCloud;
+uniform vec4 uClouds[${CLOUD_SHADOWS}];
+
+float cloudShade(vec2 point) {
+  float shade = 0.0;
+  for (int index = 0; index < ${CLOUD_SHADOWS}; index++) {
+    vec4 cloud = uClouds[index];
+    float away = length(point - cloud.xy) / cloud.z;
+    shade = max(shade, cloud.w * (1.0 - smoothstep(0.35, 1.0, away)));
+  }
+  return shade;
+}
 `;
 
 const VERTEX_BODY = /* glsl */ `
@@ -58,6 +70,7 @@ hatchNormal = mat3(instanceMatrix) * hatchNormal;
 #endif
 vHatchWorld = (modelMatrix * hatchLocal).xyz;
 vHatchNormal = normalize(mat3(modelMatrix) * hatchNormal);
+vHatchCloud = cloudShade(vHatchWorld.xz);
 `;
 
 const FRAGMENT_HEADER = /* glsl */ `
@@ -78,17 +91,7 @@ uniform vec3 uNightInk;
 uniform vec3 uNightGlow;
 uniform vec3 uNightGlowSoft;
 uniform float uNightLit;
-uniform vec4 uClouds[${CLOUD_SHADOWS}];
-
-float cloudShade(vec2 point) {
-  float shade = 0.0;
-  for (int index = 0; index < ${CLOUD_SHADOWS}; index++) {
-    vec4 cloud = uClouds[index];
-    float away = length(point - cloud.xy) / cloud.z;
-    shade = max(shade, cloud.w * (1.0 - smoothstep(0.35, 1.0, away)));
-  }
-  return shade;
-}
+varying float vHatchCloud;
 varying vec3 vHatchNormal;
 uniform vec3 uHatchInk;
 uniform float uHatchSpacing;
@@ -141,9 +144,10 @@ vec4 hatchWindow(vec4 facade, out vec3 glow) {
   glow = uNightGlow;
   if (allowed < 0.5) return vec4(0.0);
   float fade = 1.0 - smoothstep(0.12, 0.3, max(pixel.x, pixel.y));
-  float lit = allowed * step(hatchHash(cell + vec2(17.0, 5.0) + wall * vec2(0.0211, 0.0173)), uNightLit * uNight);
-  float warmth = hatchHash(cell + vec2(3.0, 11.0) + wall * vec2(0.0311, 0.0157));
-  float strength = mix(0.62, 1.0, hatchHash(cell + vec2(29.0, 2.0) + wall * vec2(0.0127, 0.0233)));
+  float pick = hatchHash(cell + vec2(17.0, 5.0) + wall * vec2(0.0211, 0.0173));
+  float lit = allowed * step(pick, uNightLit * uNight);
+  float warmth = fract(pick * 37.0);
+  float strength = mix(0.62, 1.0, fract(pick * 91.0));
   glow = mix(uNightGlow, uNightGlowSoft, warmth) * strength;
   vec2 local = vec2(offset / (uWindowWidth * 0.5), rise / (uWindowHeight * 0.5));
   float depth = 0.7 + 0.3 * (1.0 - clamp(0.5 * (local.y + 1.0) * 0.8 + abs(local.x) * 0.35, 0.0, 1.0));
@@ -177,7 +181,7 @@ const FRAGMENT_BODY = /* glsl */ `
   float grain = hatchNoise(vHatchWorld.xz * 0.35) * 0.6 + hatchNoise(vHatchWorld.xz * 1.7) * 0.4;
   vec3 paper = diffuseColor.rgb * (1.0 - uHatchGrain * (grain - 0.5));
   paper *= mix(0.9, 1.0, smoothstep(0.35, 0.9, hatchLight));
-  paper *= 1.0 - ${CLOUD_SHADOW_STRENGTH} * cloudShade(vHatchWorld.xz);
+  paper *= 1.0 - ${CLOUD_SHADOW_STRENGTH} * vHatchCloud;
   paper = mix(paper, paper * uNightTint, uNight);
   vec3 inkColor = mix(uHatchInk, uNightInk, uNight);
   outgoingLight = mix(paper, inkColor, ink);

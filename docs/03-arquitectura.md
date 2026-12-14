@@ -119,6 +119,7 @@ Se comprueban con `eslint-plugin-boundaries`, así que el CI falla si alguien la
 - **InstancedMesh** para árboles, farolas, personas, coches y cigüeñas. Las ventanas no son geometría: las dibuja el shader del rayado sobre las fachadas.
 - **Colores de vértice** en lugar de muchos materiales distintos, con 4 o 5 materiales en toda la escena.
 - **Contornos de tinta fusionados**: las aristas de cada zona van en un solo `LineSegments`.
+- **Sombra de las nubes por vértice**: se calcula en el vertex shader y se interpola, porque es tan suave que no necesita hacerse píxel a píxel. Cada ventana saca su encendido, su tono y su intensidad de un mismo número aleatorio. Con WebGL por software, como en la CI, cada operación por píxel cuenta.
 - **Rayado con plan B**: si `PerformanceMonitor` detecta que no se llega a 30 fps, los materiales cambian a sombreado plano a dos tonos sin rayado (`MeshToonMaterial`). El cambio es de una sola vez y no se vuelve atrás. Con `?prueba` el monitor no se monta, para que las capturas no dependan de la máquina.
 - **Sombras** de una sola luz direccional, con un mapa de sombras ajustado al encuadre y actualizado solo cuando cambia el sol.
 - **Raycasting** acelerado con `Bvh` y limitado a los lugares y a los elementos animados.
