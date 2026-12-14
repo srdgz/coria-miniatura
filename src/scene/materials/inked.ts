@@ -18,6 +18,7 @@ export const hatchingOptions: HatchingOptions = {
     tint: nightStyle.tint,
     ink: nightStyle.ink,
     glow: nightStyle.windowGlow,
+    glowSoft: nightStyle.windowGlowSoft,
     lit: nightStyle.windowLit,
   },
   spacing: inkStyle.hatchSpacingM,

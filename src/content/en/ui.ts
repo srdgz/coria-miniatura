@@ -4,7 +4,6 @@ import type { UiMessages } from "../es/ui.ts";
 export const ui: UiMessages = {
   appName: "Coria, the walled town, in miniature",
   shortName: "Coria in miniature",
-  tagline: "The walled town of Coria, drawn in ink and raised in relief.",
   description:
     "Interactive 3D model of the walled town of Coria (Cáceres, Spain), built from the real OpenStreetMap plan and the IGN terrain.",
   sceneLabel: "3D model of the walled town of Coria",
@@ -32,6 +31,12 @@ export const ui: UiMessages = {
   lighting: { label: "Model lighting", day: "Day", night: "Night" },
   view: { label: "View", zoomIn: "Zoom in", zoomOut: "Zoom out", reset: "Back to the starting view" },
   tour: { start: "Explore the town" },
+  clock: { label: "Time in Coria" },
+  life: {
+    pause: "Pause the town",
+    resume: "Resume the town",
+  },
+
   hint: ["Drag · turn", "Wheel or pinch · zoom", "Tap a place · open its card"],
   about: {
     title: "About the model",

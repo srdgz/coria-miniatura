@@ -39,7 +39,7 @@ src/
 │   ├── landmarks/         Catálogo de lugares con id estable, categorías, orden y navegación anterior/siguiente
 │   ├── i18n/              Idiomas admitidos, slugs y rutas traducidas, y paso de una URL a su equivalente en otro idioma
 │   ├── life/              Rutas sobre el grafo de calles, paseantes, coches y vuelo de cigüeñas
-│   ├── sky/               Posición del sol para Coria, ambientes de luz y transiciones
+│   ├── sky/               Posición del sol para Coria, amanecer y anochecer
 │   ├── camera/            Encuadres: vista general, vista de cada lugar y límites de la cámara
 │   └── random.ts          Generador aleatorio con semilla, para que todo sea reproducible
 ├── data/                  Datos generados (city, terrain, photos); nunca se editan a mano
@@ -63,14 +63,11 @@ src/
 │   ├── night/             Paso de día a noche y farolas
 │   └── materials/         Papel, tinta, rayado y aguada: los fragmentos GLSL y los materiales que los usan
 ├── ui/                    Componentes de interfaz normales (DOM)
-│   ├── layout/            Cabecera, menú, pie con créditos
-│   ├── layout/            Barra superior, menús de lugares e idioma, interruptor de luz y «Acerca de»
+│   ├── layout/            Barra superior, menús de lugares e idioma, interruptor de luz, hora de Coria y «Acerca de»
 │   ├── controls/          Desplegable accesible y estilos comunes de los controles
-│   ├── city/              Leyenda, «Explora la ciudad», ayuda y zoom de la vista general
+│   ├── city/              Leyenda, «Explora la ciudad», ayuda, zoom y pausa de la vista general
 │   ├── landmark-view/     Página de un lugar: portada, capítulos, fotos, ubicación, explora más y fuentes
 │   ├── legend/            Leyenda y filtros
-│   ├── places-list/       Lista accesible de los lugares
-│   ├── controls/          Luz, zoom, restablecer y seguir
 │   └── feedback/          Carga, sin WebGL y errores
 ├── routes/                Pantallas de React Router: Home, Landmark, About, NotFound, bajo un layout por idioma
 ├── platform/              Detección de WebGL, movimiento reducido, dispositivo táctil y ganchos de prueba
@@ -106,7 +103,15 @@ Se comprueban con `eslint-plugin-boundaries`, así que el CI falla si alguien la
 5. `scene/landmarks` resalta la Catedral y apaga un poco lo demás.
 6. Al volver a la ciudad, la ruta navega a `/en` y la cámara vuelve a la vista general.
 
-La luz vive en el store (`lighting`), se guarda en `localStorage` y, la primera vez, sigue a `prefers-color-scheme`. La interfaz cambia sus variables CSS; la maqueta funde un uniforme compartido por todos los materiales (`nightUniform`), sin recompilar shaders. El zoom y el reinicio de la vista llegan a `CameraRig` como peticiones en el store (`viewRequest`). 7. Si se cambia a portugués, `domain/i18n` da la URL equivalente (`/pt/local/catedral`). Como el id del lugar no cambia, la cámara no se mueve.
+7. Si se cambia a portugués, `domain/i18n` da la URL equivalente (`/pt/local/catedral`). Como el id del lugar no cambia, la cámara no se mueve.
+
+## Luz y vida
+
+- La luz vive en el store (`lighting`). `domain/sky` calcula el amanecer y el anochecer de Coria y `domain/view` decide la luz de cada momento: la del sol, salvo que la persona haya elegido otra antes del siguiente cambio. Esa elección se guarda en `localStorage` con su fecha de caducidad. Un temporizador en `app` cambia la luz al llegar el amanecer o el anochecer.
+- La interfaz cambia sus variables CSS; la maqueta funde un uniforme compartido por todos los materiales (`nightUniform`), sin recompilar shaders. Las ventanas se encienden según ese mismo uniforme, cada una con su umbral, así que se van encendiendo poco a poco; de lejos cada fachada aporta solo la luz que cubren sus ventanas.
+- El zoom y el reinicio de la vista llegan a `CameraRig` como peticiones en el store (`viewRequest`).
+- `domain/life` da la posición de cada persona, coche y cigüeña como función pura del tiempo: cada una recorre un circuito cerrado sacado con semilla del grafo de calles (o un vuelo circular desde su nido), así que la misma semilla da siempre el mismo recorrido. `scene/life` aplica esas posiciones en un `useFrame` por sistema, sobre `InstancedMesh`.
+- Los habitantes no reciben clics. El reloj de la vida (`lifeClock`) se para con la pausa.
 
 ## Rendimiento
 
@@ -114,6 +119,7 @@ La luz vive en el store (`lighting`), se guarda en `localStorage` y, la primera 
 - **InstancedMesh** para árboles, farolas, personas, coches y cigüeñas. Las ventanas no son geometría: las dibuja el shader del rayado sobre las fachadas.
 - **Colores de vértice** en lugar de muchos materiales distintos, con 4 o 5 materiales en toda la escena.
 - **Contornos de tinta fusionados**: las aristas de cada zona van en un solo `LineSegments`.
+- **Sombra de las nubes por vértice**: se calcula en el vertex shader y se interpola, porque es tan suave que no necesita hacerse píxel a píxel. Cada ventana saca su encendido, su tono y su intensidad de un mismo número aleatorio. Con WebGL por software, como en la CI, cada operación por píxel cuenta.
 - **Rayado con plan B**: si `PerformanceMonitor` detecta que no se llega a 30 fps, los materiales cambian a sombreado plano a dos tonos sin rayado (`MeshToonMaterial`). El cambio es de una sola vez y no se vuelve atrás. Con `?prueba` el monitor no se monta, para que las capturas no dependan de la máquina.
 - **Sombras** de una sola luz direccional, con un mapa de sombras ajustado al encuadre y actualizado solo cuando cambia el sol.
 - **Raycasting** acelerado con `Bvh` y limitado a los lugares y a los elementos animados.

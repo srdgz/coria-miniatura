@@ -2,7 +2,6 @@ import { sheets } from "./sheets.ts";
 export const ui = {
   appName: "Coria, la ciudad amurallada, en miniatura",
   shortName: "Coria en miniatura",
-  tagline: "El recinto amurallado de Coria, dibujado a tinta y levantado en volumen.",
   description:
     "Maqueta 3D interactiva del recinto amurallado de Coria (Cáceres), hecha con el plano real de OpenStreetMap y el relieve del IGN.",
   sceneLabel: "Maqueta 3D del recinto amurallado de Coria",
@@ -30,6 +29,12 @@ export const ui = {
   lighting: { label: "Luz de la maqueta", day: "Día", night: "Noche" },
   view: { label: "Vista", zoomIn: "Acercar", zoomOut: "Alejar", reset: "Volver a la vista inicial" },
   tour: { start: "Explora la ciudad" },
+  clock: { label: "Hora en Coria" },
+  life: {
+    pause: "Pausar la vida",
+    resume: "Reanudar la vida",
+  },
+
   hint: ["Arrastra · girar", "Rueda o pellizco · acercar", "Pulsa un lugar · abrir su ficha"],
   about: {
     title: "Acerca de la maqueta",

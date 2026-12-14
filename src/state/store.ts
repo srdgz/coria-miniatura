@@ -27,6 +27,8 @@ export type AppState = {
   setLighting: (lighting: Lighting) => void;
   viewRequest: ViewRequest | null;
   requestView: (kind: ViewRequest["kind"]) => void;
+  lifePaused: boolean;
+  setLifePaused: (paused: boolean) => void;
 };
 
 export type ViewRequest = { readonly kind: "zoom-in" | "zoom-out" | "reset"; readonly serial: number };
@@ -80,5 +82,9 @@ export const useAppStore = create<AppState>()((set) => ({
   viewRequest: null,
   requestView: (kind) => {
     set((state) => ({ viewRequest: { kind, serial: (state.viewRequest?.serial ?? 0) + 1 } }));
+  },
+  lifePaused: false,
+  setLifePaused: (lifePaused) => {
+    set({ lifePaused });
   },
 }));

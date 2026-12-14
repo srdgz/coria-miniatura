@@ -56,9 +56,11 @@ Catedral, Castillo, Muralla y puertas, Puente Medieval, Museo de la Cárcel Real
 
 El casco antiguo es casi todo peatonal, así que dentro de la muralla hay sobre todo **personas**: paseantes, alguien con perro, gente sentada en las plazas. Los **coches** circulan solo por las calles de fuera con tráfico real según OpenStreetMap. Hay además **cigüeñas** en las torres, el **río** en movimiento, nubes y banderas.
 
-### D-06 · Día, atardecer, noche y hora real — Aprobada (10/12/2026)
+### D-06 · Día y noche al ritmo del sol de Coria — Aprobada (10/12/2026), revisada (14/12/2026)
 
-Tres ambientes fijos y un cuarto modo, «Hora de Coria», que coloca el sol según la hora real en Coria. La posición del sol se calcula en el código propio con la latitud y longitud de la ciudad, sin librerías.
+Dos ambientes, Día y Noche, con el interruptor de la barra superior. Junto a él se ve la hora local de Coria. La maqueta pasa sola de día a noche y de noche a día con el amanecer y el anochecer reales de Coria, calculados en el código propio con la latitud y longitud de la ciudad, sin librerías. La persona puede cambiarla cuando quiera: su elección se mantiene hasta el siguiente amanecer o anochecer, y entonces vuelve a mandar el sol.
+
+La versión aprobada el 10/12 tenía además Atardecer y un modo «Hora de Coria» aparte; se quitan al empezar la Fase 4 para no cargar la barra.
 
 ### D-07 · Accesible aunque sea 3D — Aprobada (10/12/2026)
 

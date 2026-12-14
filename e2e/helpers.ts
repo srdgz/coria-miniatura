@@ -33,6 +33,14 @@ export async function openModel(page: Page, path = "/"): Promise<void> {
   });
 }
 
+export async function transitionsSettled(page: Page): Promise<void> {
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every((animation) => !(animation instanceof CSSTransition) || animation.playState === "finished"),
+  );
+}
+
 export async function renderStats(page: Page) {
   return page.evaluate(() => {
     const stats = window.__coria?.renderStats;

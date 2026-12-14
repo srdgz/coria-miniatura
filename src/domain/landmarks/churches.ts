@@ -8,6 +8,7 @@ import {
   combine,
   frameAlong,
   place,
+  spot,
   type LandmarkModel,
   type Site,
 } from "./shapes.ts";
@@ -54,7 +55,9 @@ export function santiagoModel(site: Site): LandmarkModel {
     thickness: 0.8,
     tone: "ashlar",
   });
-  return combine({ solids: [nave, shaft, cap], profiles: bells });
+  const corner = tower.half - 0.6;
+  const nests = [spot(place(towerFrame, [corner, -corner]), reference + tower.bells + 0.6)];
+  return combine({ solids: [nave, shaft, cap], profiles: bells, nests });
 }
 
 export const CONVENT = {
@@ -116,6 +119,7 @@ export function conventModel(site: Site): LandmarkModel {
   const peak = base + gable.rise;
   const spring = base + gable.rise * 0.45;
   return combine({
+    nests: [spot(place(frame, [length - gable.thickness / 2, church.width / 2]), peak)],
     solids: [cloister, ...wings, nave],
     profiles: [
       {

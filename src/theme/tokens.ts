@@ -49,8 +49,9 @@ export const windowStyle = {
 export const nightStyle = {
   tint: "#3B4668",
   ink: "#10141F",
-  windowGlow: "#FFC870",
-  windowLit: 0.55,
+  windowGlow: "#F5A64A",
+  windowGlowSoft: "#FFE3AA",
+  windowLit: 0.34,
   lamp: "#FFD796",
   lampSpacingM: 24,
   lampHeightM: 4.5,
@@ -65,6 +66,28 @@ export const treeStyle = {
   trunkM: 1.6,
   outlineScale: 1.08,
   outlineM: 0.12,
+} as const;
+
+export const lifeStyle = {
+  clothes: ["#A23E2B", "#3E4F6B", "#6B4E71", "#A8772B", "#5F7A4E", "#8A5A3C", "#4F6F78", "#C48A5A"],
+  cars: ["#B98B6A", "#8FB3B0", "#9DAF86", "#D8C6A0", "#A23E2B", "#6E7C8C", "#E6DCC6"],
+  skin: "#E8C9A6",
+  storkBody: "#FBF8F1",
+  storkWing: "#2A2520",
+  storkBeak: "#C0442F",
+  nest: "#7A5C40",
+  flag: "#A23E2B",
+  pole: "#5A4632",
+  cloud: "#FFFDF9",
+  cloudInk: "#5A4632",
+  cloudShade: "#D8CFC1",
+  outline: "#3A2E22",
+  outlineScale: 1.14,
+  laneOffsetM: 1.7,
+  scaleDistanceM: 200,
+  maxScale: 3.2,
+  cloudNearM: 90,
+  cloudClearM: 240,
 } as const;
 
 export const baseShadowStyle = {

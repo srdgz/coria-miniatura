@@ -42,9 +42,9 @@
 
 .title {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.15rem 0.75rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.3rem;
   margin: 0;
   font-weight: 400;
 }
@@ -57,19 +57,15 @@
 }
 
 .subtitle {
-  color: var(--color-muted);
-}
-
-.tagline {
-  margin: 0.35rem 0 0;
   font-family: var(--font-display);
-  font-size: 1rem;
+  font-size: 1.0625rem;
   font-style: italic;
+  line-height: 1.2;
   color: var(--color-muted);
 }
 
-.brand[data-compact="true"] .tagline {
-  display: none;
+.subtitle::first-letter {
+  text-transform: uppercase;
 }
 
 .controls {
@@ -97,6 +93,26 @@
 
 .languages {
   display: contents;
+}
+
+.lightingOptions {
+  display: flex;
+  gap: 0.125rem;
+}
+
+.clock {
+  padding: 0 0.6rem 0 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+  color: var(--color-ink);
+  white-space: nowrap;
+}
+
+.narrowClock {
+  display: none;
 }
 
 .lighting .icon {
@@ -171,10 +187,6 @@
 }
 
 @media (max-width: 64rem) {
-  .tagline {
-    display: none;
-  }
-
   .menuToggle {
     display: inline-grid;
     order: -1;
@@ -244,6 +256,21 @@
 
   .back {
     padding: 0 0.85rem;
+  }
+
+  .wideClock {
+    display: none;
+  }
+
+  .narrowClock {
+    display: block;
+    margin-top: 0.3rem;
+    padding: 0;
+    font-size: 0.6875rem;
+  }
+
+  .brand[data-compact="true"] .narrowClock {
+    display: none;
   }
 
   .backLabel {

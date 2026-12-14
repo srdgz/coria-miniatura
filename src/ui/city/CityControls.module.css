@@ -59,6 +59,11 @@
   list-style: none;
 }
 
+.pause[aria-pressed="true"] {
+  color: var(--color-on-inverse);
+  background: var(--color-inverse);
+}
+
 .zoom {
   position: absolute;
   right: 1.5rem;

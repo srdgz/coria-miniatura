@@ -21,6 +21,7 @@ import { BaseShadow } from "./nature/BaseShadow.tsx";
 import { StreetLamps } from "./night/StreetLamps.tsx";
 import { Terrain } from "./nature/Terrain.tsx";
 import { Trees } from "./nature/Trees.tsx";
+import { Life } from "./life/Life.tsx";
 
 type WorldProps = { readonly data: Promise<ModelData> };
 
@@ -68,6 +69,13 @@ export function World({ data }: WorldProps) {
       ),
     [entries, heightAt, datum],
   );
+  const living = useMemo(
+    () => ({
+      nests: entries.flatMap(({ model }) => model.nests),
+      flags: entries.flatMap(({ model }) => model.flags),
+    }),
+    [entries],
+  );
   const placements = useMemo(
     () => markerPlacements(entries, heightAt, markerStyle.liftM),
     [entries, heightAt],
@@ -98,6 +106,15 @@ export function World({ data }: WorldProps) {
         <Bridges streets={ordinary.streets} heightAt={heightAt} />
         <Landmarks entries={entries} heightAt={heightAt} />
         <Markers placements={placements} />
+        <Life
+          streets={cropped.streets}
+          walled={city.walledArea}
+          heightAt={heightAt}
+          nests={living.nests}
+          flags={living.flags}
+          datum={datum}
+          cloudLevel={range.max}
+        />
       </group>
       <CameraRig
         centerY={heightAt(base.centerX, base.centerZ) - datum}

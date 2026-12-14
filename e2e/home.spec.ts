@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { cameraState, groundAt, nightLevel, openModel } from "./helpers.ts";
+import { cameraState, groundAt, nightLevel, openModel, transitionsSettled } from "./helpers.ts";
 
 test.describe("model page", () => {
   test("draws the model and hides the loading message", async ({ page }) => {
@@ -40,12 +40,29 @@ test.describe("model page", () => {
     await page.getByRole("button", { name: "Noche" }).click();
     await expect(page.locator("html")).toHaveAttribute("data-lighting", "night");
     await expect.poll(() => nightLevel(page)).toBe(1);
+    await transitionsSettled(page);
     const results = await new AxeBuilder({ page }).analyze();
     expect(results.violations).toEqual([]);
     await openModel(page);
     await expect(page.getByRole("button", { name: "Noche" })).toHaveAttribute("aria-pressed", "true");
     await page.getByRole("button", { name: "Día" }).click();
     await expect.poll(() => nightLevel(page)).toBe(0);
+  });
+
+  test("tells the time in Coria and turns to night after sunset on its own", async ({ page }) => {
+    await openModel(page, "/?hora=2026-12-21T19:30:00Z");
+    await expect(page.getByText("20:30", { exact: true }).locator("visible=true")).toHaveCount(1);
+    await expect(page.locator("html")).toHaveAttribute("data-lighting", "night");
+    await expect(page.getByRole("button", { name: "Noche" })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  test("pauses and resumes the life of the town", async ({ page }) => {
+    await openModel(page);
+    const pause = page.getByRole("button", { name: "Pausar la vida" });
+    await expect(pause).toHaveAttribute("aria-pressed", "false");
+    await pause.click();
+    await expect(pause).toHaveAttribute("aria-pressed", "true");
+    await expect(pause).toHaveAttribute("title", "Reanudar la vida");
   });
 
   test("zooms in and out and goes back to the starting view", async ({ page }) => {

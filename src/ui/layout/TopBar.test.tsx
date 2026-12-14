@@ -58,8 +58,22 @@ describe("TopBar", () => {
     await night.click();
     await expect.element(night).toHaveAttribute("aria-pressed", "true");
     expect(useAppStore.getState().lighting).toBe("night");
+    const stored = JSON.parse(localStorage.getItem("coria.lighting") ?? "null") as {
+      lighting: string;
+      until: number;
+    };
+    expect(stored.lighting).toBe("night");
+    expect(stored.until).toBeGreaterThan(Date.now());
     await screen.getByRole("button", { name: "Día" }).click();
     expect(useAppStore.getState().lighting).toBe("day");
+  });
+
+  it("shows the time in Coria beside the light switch", async () => {
+    const screen = await inLocale("en", "/en", <TopBar />);
+    const clocks = screen.getByText(/^\d{2}:\d{2}$/);
+    expect(clocks.elements()).toHaveLength(2);
+    expect(clocks.elements().filter((clock) => clock.checkVisibility())).toHaveLength(1);
+    await expect.element(screen.getByText("Time in Coria:").first()).toBeInTheDocument();
   });
 
   it("asks the model to go back to the starting view", async () => {

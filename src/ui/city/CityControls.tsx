@@ -10,6 +10,8 @@ import styles from "./CityControls.module.css";
 export function CityControls() {
   const { locale, ui } = useMessages();
   const requestView = useAppStore((state) => state.requestView);
+  const paused = useAppStore((state) => state.lifePaused);
+  const setLifePaused = useAppStore((state) => state.setLifePaused);
   const first = LANDMARKS[0];
 
   return (
@@ -59,6 +61,20 @@ export function CityControls() {
         >
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M6 12h12" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          className={`${controls.round} ${styles.pause}`}
+          aria-label={ui.life.pause}
+          title={paused ? ui.life.resume : ui.life.pause}
+          aria-pressed={paused}
+          onClick={() => {
+            setLifePaused(!paused);
+          }}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d={paused ? "M8 5.5v13l10-6.5z" : "M9 6v12M15 6v12"} />
           </svg>
         </button>
       </div>

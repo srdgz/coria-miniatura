@@ -3,4 +3,4 @@ export const CATHEDRAL_PROFILE =
 
 export const CATHEDRAL_VIEW_BOX = "100 90 520 350";
 
-export const GROUND_LINE = { x1: 104, x2: 616, y: 420 } as const;
+export const PROFILE_TITLE = { x: 363, y: 392, size: 34 } as const;

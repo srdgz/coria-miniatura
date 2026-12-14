@@ -7,6 +7,7 @@ import {
   frameAlong,
   place,
   regular,
+  spot,
   type LandmarkModel,
   type Site,
   type Solid,
@@ -101,5 +102,10 @@ export function cathedralModel(site: Site): LandmarkModel {
     tone: "ashlar",
   });
 
-  return combine({ solids: [nave, annex, ...buttresses, ...tower], profiles: bells });
+  const corner = half - 0.9;
+  const nests = [
+    spot(place(towerFrame, [corner, corner]), reference + TOWER.cornice),
+    spot(place(towerFrame, [-corner, -corner]), reference + TOWER.cornice),
+  ];
+  return combine({ solids: [nave, annex, ...buttresses, ...tower], profiles: bells, nests });
 }

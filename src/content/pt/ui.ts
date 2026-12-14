@@ -4,7 +4,6 @@ import type { UiMessages } from "../es/ui.ts";
 export const ui: UiMessages = {
   appName: "Coria, a cidade amuralhada, em miniatura",
   shortName: "Coria em miniatura",
-  tagline: "A cidade amuralhada de Coria, desenhada a tinta e erguida em relevo.",
   description:
     "Maqueta 3D interativa da cidade amuralhada de Coria (Cáceres, Espanha), feita com a planta real do OpenStreetMap e o relevo do IGN.",
   sceneLabel: "Maqueta 3D da cidade amuralhada de Coria",
@@ -32,6 +31,12 @@ export const ui: UiMessages = {
   lighting: { label: "Luz da maqueta", day: "Dia", night: "Noite" },
   view: { label: "Vista", zoomIn: "Aproximar", zoomOut: "Afastar", reset: "Voltar à vista inicial" },
   tour: { start: "Explora a cidade" },
+  clock: { label: "Hora em Coria" },
+  life: {
+    pause: "Pausar a vida",
+    resume: "Retomar a vida",
+  },
+
   hint: ["Arrasta · rodar", "Roda ou pinça · aproximar", "Toca num local · abrir a ficha"],
   about: {
     title: "Sobre a maqueta",

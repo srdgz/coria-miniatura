@@ -1,9 +1,11 @@
-import { Color, type MeshStandardMaterial, type WebGLProgramParametersWithUniforms } from "three";
+import { Color, Vector4, type MeshStandardMaterial, type WebGLProgramParametersWithUniforms } from "three";
+import { CLOUDS } from "../../domain/sky/clouds.ts";
 
 export type NightOptions = {
   readonly tint: string;
   readonly ink: string;
   readonly glow: string;
+  readonly glowSoft: string;
   readonly lit: number;
 };
 
@@ -32,15 +34,30 @@ export type WindowOptions = {
   readonly ink: number;
 };
 
-export const HATCHING_CACHE_KEY = "coria-hatching-6";
+export const HATCHING_CACHE_KEY = "coria-hatching-9";
+export const CLOUD_SHADOWS = CLOUDS.count;
+export const CLOUD_SHADOW_STRENGTH = 0.16;
 
 export const nightUniform = { value: 0 };
+export const cloudUniform = { value: Array.from({ length: CLOUD_SHADOWS }, () => new Vector4(0, 0, 1, 0)) };
 
 const VERTEX_HEADER = /* glsl */ `
 attribute vec4 facade;
 varying vec4 vHatchFacade;
 varying vec3 vHatchWorld;
 varying vec3 vHatchNormal;
+varying float vHatchCloud;
+uniform vec4 uClouds[${CLOUD_SHADOWS}];
+
+float cloudShade(vec2 point) {
+  float shade = 0.0;
+  for (int index = 0; index < ${CLOUD_SHADOWS}; index++) {
+    vec4 cloud = uClouds[index];
+    float away = length(point - cloud.xy) / cloud.z;
+    shade = max(shade, cloud.w * (1.0 - smoothstep(0.35, 1.0, away)));
+  }
+  return shade;
+}
 `;
 
 const VERTEX_BODY = /* glsl */ `
@@ -53,6 +70,7 @@ hatchNormal = mat3(instanceMatrix) * hatchNormal;
 #endif
 vHatchWorld = (modelMatrix * hatchLocal).xyz;
 vHatchNormal = normalize(mat3(modelMatrix) * hatchNormal);
+vHatchCloud = cloudShade(vHatchWorld.xz);
 `;
 
 const FRAGMENT_HEADER = /* glsl */ `
@@ -71,7 +89,9 @@ uniform float uNight;
 uniform vec3 uNightTint;
 uniform vec3 uNightInk;
 uniform vec3 uNightGlow;
+uniform vec3 uNightGlowSoft;
 uniform float uNightLit;
+varying float vHatchCloud;
 varying vec3 vHatchNormal;
 uniform vec3 uHatchInk;
 uniform float uHatchSpacing;
@@ -104,26 +124,40 @@ float hatchStripes(float s) {
   return mix(line, uHatchLine, smoothstep(0.3, 0.7, width));
 }
 
-vec3 hatchWindow(vec4 facade) {
-  vec2 pixel = fwidth(facade.xy);
+vec4 hatchWindow(vec4 facade, out vec3 glow) {
+  vec2 pixel = max(fwidth(facade.xy), vec2(1e-4));
   facade.zw = floor(facade.zw * 20.0 + 0.5) / 20.0;
+  vec2 wall = floor(facade.zw * 20.0 + 0.5);
   float level = floor(facade.y / uWindowLevel);
   float inLevel = facade.y - level * uWindowLevel;
   float count = floor((facade.z - uWindowMargin) / uWindowSpacing);
   float spacing = facade.z / max(count, 1.0);
   float column = floor(facade.x / spacing);
   float offset = facade.x - (column + 0.5) * spacing;
-  vec2 outside = vec2(
-    abs(offset) - uWindowWidth * 0.5,
-    abs(inLevel - uWindowSill - uWindowHeight * 0.5) - uWindowHeight * 0.5
-  );
+  float rise = inLevel - uWindowSill - uWindowHeight * 0.5;
+  vec2 outside = vec2(abs(offset) - uWindowWidth * 0.5, abs(rise) - uWindowHeight * 0.5);
   float inside = (1.0 - smoothstep(-pixel.x, pixel.x, outside.x)) * (1.0 - smoothstep(-pixel.y, pixel.y, outside.y));
+  vec2 cell = vec2(column, level);
   float allowed = step(0.5, facade.z) * step(1.0, count) * step(0.0, level)
     * step(level * uWindowLevel + uWindowSill + uWindowHeight, facade.w - uWindowHeadroom)
-    * step(uWindowGap, hatchHash(vec2(column, level) + floor(facade.zw * 20.0 + 0.5) * vec2(0.0137, 0.0291)));
+    * step(uWindowGap, hatchHash(cell + wall * vec2(0.0137, 0.0291)));
+  glow = uNightGlow;
+  if (allowed < 0.5) return vec4(0.0);
   float fade = 1.0 - smoothstep(0.12, 0.3, max(pixel.x, pixel.y));
-  float lit = step(hatchHash(vec2(column + 17.0, level + 5.0) + floor(facade.zw * 20.0 + 0.5) * vec2(0.0211, 0.0173)), uNightLit);
-  return vec3(inside * allowed * fade, lit, allowed * lit * (1.0 - fade) * 0.45);
+  float pick = hatchHash(cell + vec2(17.0, 5.0) + wall * vec2(0.0211, 0.0173));
+  float lit = allowed * step(pick, uNightLit * uNight);
+  float warmth = fract(pick * 37.0);
+  float strength = mix(0.62, 1.0, fract(pick * 91.0));
+  glow = mix(uNightGlow, uNightGlowSoft, warmth) * strength;
+  vec2 local = vec2(offset / (uWindowWidth * 0.5), rise / (uWindowHeight * 0.5));
+  float depth = 0.7 + 0.3 * (1.0 - clamp(0.5 * (local.y + 1.0) * 0.8 + abs(local.x) * 0.35, 0.0, 1.0));
+  float mullion = 1.0 - smoothstep(0.0, pixel.x * 1.5, abs(offset) - 0.04);
+  float transom = 1.0 - smoothstep(0.0, pixel.y * 1.5, abs(rise - uWindowHeight * 0.18) - 0.04);
+  float bars = max(mullion, transom) * fade;
+  float edge = max(outside.x, outside.y);
+  float halo = lit * step(0.0, edge) * (1.0 - smoothstep(0.0, 0.5, edge)) * 0.18 * fade;
+  float coverage = (uWindowWidth * uWindowHeight) / max(spacing * uWindowLevel, 1e-3);
+  return vec4(inside * allowed * fade, lit * depth * (1.0 - bars * 0.85), halo, lit * (1.0 - fade) * coverage * 2.2);
 }
 
 vec2 hatchPlane(vec3 position, vec3 normal) {
@@ -141,16 +175,18 @@ const FRAGMENT_BODY = /* glsl */ `
   vec2 plane = hatchPlane(vHatchWorld, vHatchNormal) / uHatchSpacing;
   float single = hatchStripes(plane.x + plane.y) * (1.0 - smoothstep(uHatchThreshold - 0.04, uHatchThreshold + 0.04, hatchLight));
   float cross = hatchStripes(plane.x - plane.y) * (1.0 - smoothstep(uHatchCross - 0.04, uHatchCross + 0.04, hatchLight));
-  vec3 window = hatchWindow(vHatchFacade);
+  vec3 glow;
+  vec4 window = hatchWindow(vHatchFacade, glow);
   float ink = max(max(single, cross) * uHatchOpacity, window.x * uWindowInk * (1.0 - uNight));
   float grain = hatchNoise(vHatchWorld.xz * 0.35) * 0.6 + hatchNoise(vHatchWorld.xz * 1.7) * 0.4;
   vec3 paper = diffuseColor.rgb * (1.0 - uHatchGrain * (grain - 0.5));
   paper *= mix(0.9, 1.0, smoothstep(0.35, 0.9, hatchLight));
+  paper *= 1.0 - ${CLOUD_SHADOW_STRENGTH} * vHatchCloud;
   paper = mix(paper, paper * uNightTint, uNight);
   vec3 inkColor = mix(uHatchInk, uNightInk, uNight);
   outgoingLight = mix(paper, inkColor, ink);
-  outgoingLight = mix(outgoingLight, mix(inkColor, uNightGlow, window.y), window.x * uNight);
-  outgoingLight = mix(outgoingLight, uNightGlow, window.z * uNight);
+  outgoingLight = mix(outgoingLight, mix(inkColor, glow, window.y), window.x * uNight);
+  outgoingLight = mix(outgoingLight, glow, (window.z + window.w) * uNight);
 }
 `;
 
@@ -181,7 +217,9 @@ export function patchHatchingShader(
   shader.uniforms.uNightTint = { value: new Color(options.night.tint) };
   shader.uniforms.uNightInk = { value: new Color(options.night.ink) };
   shader.uniforms.uNightGlow = { value: new Color(options.night.glow) };
+  shader.uniforms.uNightGlowSoft = { value: new Color(options.night.glowSoft) };
   shader.uniforms.uNightLit = { value: options.night.lit };
+  shader.uniforms.uClouds = cloudUniform;
 
   shader.vertexShader = shader.vertexShader
     .replace("#include <common>", `#include <common>\n${VERTEX_HEADER}`)

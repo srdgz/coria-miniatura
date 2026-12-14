@@ -1,8 +1,9 @@
 import { centroid, type Ring } from "../geo/polygon.ts";
-import { block, combine, type LandmarkModel, type Site } from "./shapes.ts";
+import { block, combine, spot, type LandmarkModel, type Site } from "./shapes.ts";
 
 export const JAIL_BUILDING = 645338976;
 export const JAIL_HEIGHT_M = 12;
+export const JAIL_ROOF_RISE_M = 3.5;
 
 export function jailModel(site: Site): LandmarkModel {
   const footprint = site.footprint(JAIL_BUILDING);
@@ -11,12 +12,13 @@ export function jailModel(site: Site): LandmarkModel {
     solids: [
       block(site.ground, reference, footprint, {
         to: JAIL_HEIGHT_M,
-        roof: { kind: "hipped", pitch: 25, maxRise: 3.5 },
+        roof: { kind: "hipped", pitch: 25, maxRise: JAIL_ROOF_RISE_M },
         wall: "ashlar",
         top: "tile",
         windows: true,
       }),
     ],
+    flags: [spot(centroid(footprint), reference + JAIL_HEIGHT_M + JAIL_ROOF_RISE_M)],
   });
 }
 

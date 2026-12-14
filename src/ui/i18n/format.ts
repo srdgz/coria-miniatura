@@ -4,3 +4,14 @@ export function fill(template: string, values: Readonly<Record<string, string | 
     return value === undefined ? match : String(value);
   });
 }
+
+export const CORIA_TIME_ZONE = "Europe/Madrid";
+
+export function coriaTime(time: number, locale: string): string {
+  return new Intl.DateTimeFormat(locale, {
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+    timeZone: CORIA_TIME_ZONE,
+  }).format(time);
+}

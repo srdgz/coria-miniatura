@@ -3,8 +3,15 @@ import type { Ring, Vec2 } from "../geo/polygon.ts";
 import { GATE_TOWER, KEEP_HEIGHT_M, castleModel } from "./castle.ts";
 import { BAYS, DOME, NAVE, TOWER, cathedralModel } from "./cathedral.ts";
 import { CONVENT, SANTIAGO, cloisterHole, conventModel, santiagoModel } from "./churches.ts";
-import { JAIL_HEIGHT_M, PAVING_LIFT_M, SAN_PEDRO_SQUARE, jailModel, sanPedroSquareModel } from "./civic.ts";
-import { GATEHOUSE, GATES, gateModel, gatesModel } from "./gates.ts";
+import {
+  JAIL_HEIGHT_M,
+  JAIL_ROOF_RISE_M,
+  PAVING_LIFT_M,
+  SAN_PEDRO_SQUARE,
+  jailModel,
+  sanPedroSquareModel,
+} from "./civic.ts";
+import { GATES, gateModel, gatesModel } from "./gates.ts";
 import type { Site } from "./shapes.ts";
 
 const square = (center: Vec2, half: number): Ring => [
@@ -37,6 +44,11 @@ describe("cathedralModel", () => {
     expect(Math.max(...model.solids.map((solid) => solid.eave))).toBe(200 + DOME.lanternTop);
     expect(model.solids.some((solid) => solid.eave === 200 + TOWER.shaft)).toBe(true);
   });
+
+  it("keeps two stork nests on the tower cornice", () => {
+    expect(model.nests).toHaveLength(2);
+    for (const nest of model.nests) expect(nest[1]).toBe(200 + TOWER.cornice);
+  });
 });
 
 describe("castleModel", () => {
@@ -51,6 +63,12 @@ describe("castleModel", () => {
       model.solids.some((solid) => solid.outer.length === 16 && solid.eave === 200 + GATE_TOWER.height),
     ).toBe(true);
     expect(model.profiles).toEqual([]);
+  });
+
+  it("flies a flag over the keep and keeps nests on a turret and the gate tower", () => {
+    expect(model.flags).toEqual([[expect.any(Number), 200 + KEEP_HEIGHT_M, expect.any(Number)]]);
+    expect(model.nests.map((nest) => nest[1])).toContain(200 + GATE_TOWER.height);
+    expect(model.nests).toHaveLength(2);
   });
 });
 
@@ -79,7 +97,7 @@ describe("gates", () => {
       (front?.origin[0] ?? 0) - (back?.origin[0] ?? 0),
       (front?.origin[1] ?? 0) - (back?.origin[1] ?? 0),
     );
-    expect(gap).toBeGreaterThan(GATEHOUSE.depth * 2);
+    expect(gap).toBeCloseTo(gate.reach[0] + gate.reach[1] + 0.12, 6);
   });
 });
 
@@ -91,6 +109,7 @@ describe("churches", () => {
     const cap = model.solids[2];
     expect(cap?.roof).toHaveLength(4);
     expect(cap?.bottom).toBe(200 + SANTIAGO.tower.bells);
+    expect(model.nests).toEqual([[expect.any(Number), 200 + SANTIAGO.tower.bells + 0.6, expect.any(Number)]]);
   });
 
   it("opens the cloister of the convent and ranges wings around it", () => {
@@ -101,6 +120,7 @@ describe("churches", () => {
     expect(model.solids).toHaveLength(6);
     expect(model.profiles[0]?.holes).toHaveLength(2);
     for (const wing of model.solids.slice(1, 5)) expect(wing.roof).toHaveLength(2);
+    expect(model.nests).toHaveLength(1);
   });
 
   it("leaves the cloister out when the footprint cannot hold it", () => {
@@ -111,8 +131,10 @@ describe("churches", () => {
 });
 
 describe("civic places", () => {
-  it("raises the royal jail as a windowed ashlar block", () => {
-    const [jail] = jailModel(site(square([25, -19], 10))).solids;
+  it("raises the royal jail as a windowed ashlar block with a flag on its roof", () => {
+    const model = jailModel(site(square([25, -19], 10)));
+    const [jail] = model.solids;
+    expect(model.flags).toEqual([[25, 200 + JAIL_HEIGHT_M + JAIL_ROOF_RISE_M, -19]]);
     expect(jail?.eave).toBe(200 + JAIL_HEIGHT_M);
     expect(jail?.wall).toBe("ashlar");
     expect(jail?.windows).toBe(true);
