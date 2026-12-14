@@ -7,10 +7,14 @@ export const ui: UiMessages = {
   description:
     "Maqueta 3D interativa da cidade amuralhada de Coria (Cáceres, Espanha), feita com a planta real do OpenStreetMap e o relevo do IGN.",
   sceneLabel: "Maqueta 3D da cidade amuralhada de Coria",
+  sceneKeys:
+    "Com o teclado: setas ou WASD para mover, + e − para aproximar. Duplo clique ou duplo toque para centrar.",
   loading: "A desenhar Coria…",
+  recovering: "A recuperar a maqueta…",
   noWebgl: {
     title: "O seu navegador não consegue mostrar a maqueta",
     body: "A maqueta precisa de WebGL. Experimente um navegador atualizado ou ative a aceleração por hardware.",
+    retry: "Tentar de novo",
   },
   notFound: {
     title: "Esta rua não aparece na planta",
@@ -107,4 +111,7 @@ export const ui: UiMessages = {
   },
   sheets,
   credits: "Dados do mapa © colaboradores do OpenStreetMap · MDT05 © Instituto Geográfico Nacional",
+  creditsShort: "© OpenStreetMap · IGN",
+  creditsMore: "ver os créditos completos",
+  frameRate: { label: "Fotogramas por segundo", flat: "sem tracejado" },
 };

@@ -9,7 +9,9 @@ test.describe("model page", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
       "Coria, la ciudad amurallada, en miniatura",
     );
-    await expect(page.getByRole("img", { name: "Maqueta 3D del recinto amurallado de Coria" })).toBeVisible();
+    await expect(
+      page.getByRole("application", { name: "Maqueta 3D del recinto amurallado de Coria" }),
+    ).toBeVisible();
     await expect(page.locator("canvas")).toBeVisible();
     await expect(page.getByText("Dibujando Coria…")).toHaveCount(0);
   });

@@ -72,9 +72,9 @@ Ya están de fases anteriores: el modo sin WebGL, el movimiento reducido (la cá
 
 - Con un lugar abierto, el botón de volver ya no tapa «Coria».
 - La fila de pastillas de la leyenda se desliza, y un degradado en el borde avisa de que hay más; la pastilla activa siempre se ve entera.
-- En la vista general, los marcadores que quedan a menos de 24 px se agrupan en uno con el número de lugares. Al tocarlo, la cámara se acerca hasta separarlos.
+- Los marcadores que se solapan en la pantalla se agrupan en uno con el número de lugares. Al tocarlo, la cámara se acerca hasta separarlos.
 - Los créditos caben en una línea («© OpenStreetMap · IGN») y enlazan a «Acerca de», donde van completos.
-- Con el móvil en horizontal, la página del lugar va a la derecha, como en el ordenador.
+- Con el móvil en horizontal, la página del lugar va a un lado, como en el ordenador.
 
 **Gestos y teclado**
 
@@ -93,7 +93,7 @@ Ya están de fases anteriores: el modo sin WebGL, el movimiento reducido (la cá
 
 **Accesibilidad**
 
-- Revisión a 320 px de ancho, con el texto al 200 % y en horizontal (1.4.10, 1.4.4 y 1.3.4).
+- Revisión a 320 px de ancho, con el zoom del navegador al 200 % y en horizontal (1.4.10, 1.4.4 y 1.3.4).
 - Ningún control queda tapado ni por debajo de 24 × 24 px en el móvil, marcadores incluidos (2.4.11 y 2.5.8).
 
 **Tests y CI**

@@ -11,10 +11,13 @@ export type TestHooks = {
   landmarks?: () => LandmarkState[];
   camera?: () => CameraState;
   markerAt?: (id: string) => { x: number; y: number } | null;
+  markerGroups?: () => MarkerGroup[];
   sketchedCity?: () => boolean;
   night?: () => number;
   lifeTime?: (seconds: number) => void;
 };
+
+export type MarkerGroup = { ids: string[]; x: number; y: number };
 
 export type CameraState = { position: Triple; target: Triple; focal: Triple };
 

@@ -30,6 +30,8 @@ Cobertura mínima del **100 %** en `domain`, exigida por Vitest. Ejemplos:
 - `sky`: el sol de Coria sale y se pone a horas razonables en los solsticios y equinoccios (comparado con tablas publicadas, con margen de 2 minutos).
 - `view`: la luz sigue al sol, y una elección de la persona dura justo hasta el siguiente amanecer o anochecer.
 - `camera`: el encuadre de cada lugar deja el lugar dentro de la vista y la cámara por encima del terreno.
+- `landmarks` y `camera`: dos marcadores a menos de un marcador de distancia se agrupan, también en cadena, y la cámara se acerca lo justo para separar el par más cercano.
+- `view`: las teclas de la cámara, y la resolución baja de 2 a 1,5 y a 1 antes de quitar el rayado.
 - `theme`: los pares de colores de texto de la interfaz cumplen el contraste AA (4,5 : 1) y los de elementos gráficos, 3 : 1.
 
 ## 2 · Plano
@@ -89,7 +91,7 @@ Contra el build de producción con `?prueba`:
 - Con el foco en la maqueta, las flechas y WASD mueven la cámara, y + y − acercan.
 - En la vista general a 375 px, los marcadores que se solapan se agrupan, y tocar el grupo acerca la cámara hasta separarlos.
 - Perder el contexto con `WEBGL_lose_context` y recuperarlo: la escena vuelve a estar lista con la misma cámara y sin errores en la consola. Si no se recupera, aparece el modo sin WebGL con el botón de reintentar.
-- A 320 px de ancho y con el texto al 200 %, la página no se desplaza en horizontal y la barra superior no tapa «Coria» ni con un lugar abierto.
+- A 320 px de ancho y con el zoom al 200 % (una ventana de 1280 × 800 vista a 640 × 400), la página no se desplaza en horizontal y la barra superior no tapa «Coria» ni con un lugar abierto.
 - Proyectos: escritorio Chromium, Firefox y WebKit; Pixel 7 y iPhone 15 emulados.
 
 ## 6 · Capturas

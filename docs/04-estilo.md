@@ -199,9 +199,9 @@ Sigue la referencia:
 - **Barra superior**: a la izquierda, «Coria» en Newsreader y debajo «La ciudad amurallada, en miniatura» en cursiva; a la derecha, una pastilla con «Explorar la ciudad», «Lugares ▾» y «Acerca de», el idioma en un desplegable («ES ▾»), el interruptor «Día / Noche» y un botón redondo para volver a la vista inicial. En pantallas estrechas la navegación se pliega en un botón de menú.
 - **Lugares ▾** lista los 8 lugares numerados («01 Catedral…») con el punto de su categoría a la derecha.
 - **Leyenda** en una tarjeta abajo a la izquierda, con el punto de color, el nombre y el número de lugares de cada categoría. En el móvil es una fila de pastillas que se desliza, con un degradado en el borde mientras hay más.
-- **Marcadores agrupados**: cuando dos o más quedan a menos de 24 px, se dibuja uno solo con el número de lugares en mono. Al tocarlo, la cámara se acerca hasta separarlos.
+- **Marcadores agrupados**: cuando dos o más se solapan en la pantalla (sus centros quedan a menos de un marcador, 40 px), se dibuja una pila de discos, la de delante en tinta, con el número de lugares en mono y en papel, para que no se confunda con el número de un lugar. Al tocarla, la cámara se acerca hasta separarlos.
 - **«Explora la ciudad ↑»** en una pastilla oscura abajo en el centro, que abre el primer lugar, con la ayuda de gestos debajo y los créditos centrados al pie. En el móvil los créditos se abrevian en una línea («© OpenStreetMap · IGN») y enlazan a «Acerca de».
-- **Móvil en horizontal**: la página del lugar va a la derecha, como en el ordenador.
+- **Móvil en horizontal**: la página del lugar va a un lado, como en el ordenador.
 - **Zoom** + y − abajo a la derecha, y debajo el botón redondo de pausa de la vida.
 - **Hora de Coria** junto al interruptor de luz, en mono.
 - **Acerca de** en un diálogo modal.

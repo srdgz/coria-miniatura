@@ -9,7 +9,7 @@ const FADE_MS = 700;
 export function Loading() {
   const { ui } = useMessages();
   const status = useAppStore((state) => state.sceneStatus);
-  const loading = status === "loading";
+  const loading = status === "loading" || status === "lost";
   const [faded, setFaded] = useState(false);
 
   useEffect(() => {
@@ -41,7 +41,7 @@ export function Loading() {
       </svg>
       {loading && (
         <p role="status" className="visually-hidden">
-          {ui.loading}
+          {status === "lost" ? ui.recovering : ui.loading}
         </p>
       )}
     </div>

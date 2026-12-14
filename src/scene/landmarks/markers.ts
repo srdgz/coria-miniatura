@@ -42,6 +42,27 @@ export type MarkerStyle = {
   readonly family: string;
 };
 
+export function paintGroup(canvas: PaintCanvas, size: number, label: string, style: MarkerStyle) {
+  const middle = size / 2;
+  const radius = size * 0.33;
+  const shift = size * 0.1;
+  canvas.clearRect(0, 0, size, size);
+  canvas.strokeStyle = style.ink;
+  canvas.lineWidth = size * 0.035;
+  for (const offset of [shift, 0, -shift]) {
+    canvas.fillStyle = offset === -shift ? style.ink : style.paper;
+    canvas.beginPath();
+    canvas.arc(middle - offset, middle + offset, radius, 0, Math.PI * 2);
+    canvas.fill();
+    canvas.stroke();
+  }
+  canvas.fillStyle = style.paper;
+  canvas.font = `500 ${String(Math.round(size * 0.3))}px ${style.family}`;
+  canvas.textAlign = "center";
+  canvas.textBaseline = "middle";
+  canvas.fillText(label, middle + shift, middle - shift + size * 0.02);
+}
+
 export function paintMarker(canvas: PaintCanvas, size: number, label: string, style: MarkerStyle) {
   const middle = size / 2;
   canvas.clearRect(0, 0, size, size);

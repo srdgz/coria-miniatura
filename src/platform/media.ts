@@ -1,7 +1,7 @@
-export const NARROW_SCREEN = "(max-width: 40rem)";
+export const STACKED_PAGE = "(max-width: 52rem) and (orientation: portrait)";
 
-export function isNarrowScreen(): boolean {
-  return typeof window.matchMedia === "function" && window.matchMedia(NARROW_SCREEN).matches;
+export function isPageStacked(): boolean {
+  return typeof window.matchMedia === "function" && window.matchMedia(STACKED_PAGE).matches;
 }
 
 export const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";

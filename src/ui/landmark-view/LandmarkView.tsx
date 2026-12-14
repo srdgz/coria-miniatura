@@ -13,7 +13,7 @@ import {
   type LandmarkId,
 } from "../../domain/landmarks/catalogue.ts";
 import type { Photo } from "../../domain/landmarks/photos.ts";
-import { isNarrowScreen } from "../../platform/media.ts";
+import { isPageStacked } from "../../platform/media.ts";
 import { UNCOVERED, useAppStore } from "../../state/store.ts";
 import controls from "../controls/controls.module.css";
 import { fill } from "../i18n/format.ts";
@@ -39,7 +39,7 @@ function useCoveredView(intro: RefObject<HTMLElement | null>) {
       const header = document.querySelector("header")?.getBoundingClientRect();
       const top = header === undefined ? 0 : header.bottom / window.innerHeight;
       setCoveredView(
-        isNarrowScreen()
+        isPageStacked()
           ? { ...UNCOVERED, top, bottom: (window.innerHeight - rect.top) / window.innerHeight }
           : { ...UNCOVERED, top, left: rect.right / window.innerWidth },
       );
