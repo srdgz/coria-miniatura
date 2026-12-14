@@ -4,7 +4,7 @@ import { openModel, renderStats } from "./helpers.ts";
 
 const MAX_DRAW_CALLS = 150;
 const MAX_TRIANGLES = 500_000;
-const MAX_FRAME_MS = 600;
+const MAX_FRAME_MS = 1500;
 const SAMPLED_FRAMES = 30;
 
 test("keeps the overview under the draw call and triangle budgets", async ({ page }) => {

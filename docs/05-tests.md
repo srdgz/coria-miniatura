@@ -93,6 +93,7 @@ Contra el build de producción con `?prueba`:
 - Perder el contexto con `WEBGL_lose_context` y recuperarlo: la escena vuelve a estar lista con la misma cámara y sin errores en la consola. Si no se recupera, aparece el modo sin WebGL con el botón de reintentar.
 - A 320 px de ancho y con el zoom al 200 % (una ventana de 1280 × 800 vista a 640 × 400), la página no se desplaza en horizontal y la barra superior no tapa «Coria» ni con un lugar abierto.
 - Proyectos: escritorio Chromium, Firefox y WebKit; Pixel 7 y iPhone 15 emulados.
+- Los móviles emulados se dibujan con densidad de píxeles 1. Con WebGL por software, la densidad real duplica el coste de cada fotograma y los tests del Pixel rozaban el tiempo límite en el CI. Las capturas del Pixel 7 sí usan su densidad real.
 
 ## 6 · Capturas
 
@@ -102,7 +103,7 @@ Con el tiempo congelado y la semilla fija (también la del ruido del papel), se 
 
 - Un test E2E lee `window.__coria.renderer` en la vista general y falla si hay más de 150 llamadas de dibujo o más de 500.000 triángulos.
 - Un script compara el peso del build con el presupuesto (1,5 MB con gzip): JavaScript, CSS y los datos de la ciudad y el relieve. Las fuentes y las fotos se cargan aparte y no cuentan.
-- Un test mide cuánto tarda cada fotograma en el Pixel 7, con la Catedral abierta y WebGL por software, y lo escribe en el resumen del CI. Solo falla por encima de un límite holgado; su función es avisar de una subida antes de que los demás tests empiecen a agotar el tiempo.
+- Un test mide cuánto tarda cada fotograma en el Pixel 7, con la Catedral abierta y WebGL por software, y lo escribe en el resumen del CI. Solo falla por encima de 1,5 s, el coste con el que los demás tests empiezan a agotar el tiempo; su función es avisar de una subida antes de llegar ahí. En el CI cada fotograma cuesta unas seis veces más que en un ordenador normal con el mismo WebGL por software.
 - Lighthouse CI sobre el build: 90 o más en rendimiento, accesibilidad, buenas prácticas y SEO.
 
 ## Comandos
