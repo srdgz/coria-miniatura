@@ -168,7 +168,8 @@ Las del plano antiguo (IM Fell English y EB Garamond) se leían mal en pantalla,
 | **Ventanas**                    | Las dibuja el mismo shader del rayado, sin geometría: rectángulos verticales a tinta por plantas de 3,2 m, repartidos a lo largo de cada pared y con huecos al azar (siempre los mismos). No salen en los hastiales ni en los templos, y se desvanecen al alejar la cámara. En la Fase 4 se encienden de noche.                                                                                                                                                                     |
 | **Puentes**                     | Tablero de piedra con pretil, en rampa entre los dos extremos, y pilas cada 14 m donde hay altura debajo. Los arcos del Puente Medieval llegan con su modelo en la Fase 3.                                                                                                                                                                                                                                                                                                          |
 | **Muralla**                     | Piedra con rayado y almenas de 1,2 × 0,7 × 1,1 m cada 2,4 m por las dos caras del adarve.                                                                                                                                                                                                                                                                                                                                                                                           |
-| **Personas, coches y cigüeñas** | Siluetas sencillas a tinta, con una aguada plana.                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| **Personas, coches y cigüeñas** | Siluetas sencillas a tinta con una aguada plana, sin rayado. Personas de 1,7 m con ropa en los pigmentos de la paleta; coches de 4,2 m en aguadas apagadas; cigüeñas blancas con las puntas de las alas a tinta y el pico rojo de rúbrica, sobre nidos de ramas en las torres. De noche toman el tinte de la noche.                                                                                                                                                                 |
+| **Nubes y banderas**            | Nubes de papel blanco a 140 m, planas y con borde de tinta, que cruzan despacio y dejan una sombra suave en el suelo. Banderas de tela en un mástil a tinta, que ondean en el shader.                                                                                                                                                                                                                                                                                               |
 
 No se usa postprocesado. El viñeteado y el tono de la mesa se hacen con CSS detrás del canvas transparente.
 
@@ -182,14 +183,14 @@ La cartela, la rosa de los vientos y la escala gráfica se retiran: el nombre ya
 
 ### Ambientes de luz
 
-| Ambiente      | Cómo se ve                                                                                                                                                                                    |
-| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Día           | Papel limpio, sol alto y rayado ligero, sobre fondo casi blanco                                                                                                                               |
-| Noche         | El papel se tiñe de azul pizarra, la tinta se oscurece, más de la mitad de las ventanas se encienden en ámbar y las calles se llenan de farolas. De lejos, las ventanas son un moteado cálido |
-| Atardecer     | Fase 4: el papel amarillea, las sombras se alargan y el rayado se densifica                                                                                                                   |
-| Hora de Coria | Fase 4: pasa entre los tres según la posición real del sol                                                                                                                                    |
+| Ambiente | Cómo se ve                                                                                                                                                                                    |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Día      | Papel limpio, sol alto y rayado ligero, sobre fondo casi blanco                                                                                                                               |
+| Noche    | El papel se tiñe de azul pizarra, la tinta se oscurece, más de la mitad de las ventanas se encienden en ámbar y las calles se llenan de farolas. De lejos, las ventanas son un moteado cálido |
 
-El paso entre día y noche dura 0,9 s (inmediato con movimiento reducido). Lo hace un solo uniforme compartido por todos los materiales, así que no se recompila ningún shader. La primera visita sigue la preferencia de color del sistema y después se recuerda la elección.
+El paso entre día y noche dura 0,9 s (inmediato con movimiento reducido), y las ventanas no se encienden a la vez: cada una tiene su momento dentro del paso. Lo hace un solo uniforme compartido por todos los materiales, así que no se recompila ningún shader.
+
+La maqueta sigue al sol de Coria: se hace de noche al anochecer y de día al amanecer. Si se cambia con el interruptor, la elección dura hasta el siguiente cambio del sol. Junto al interruptor se lee la hora local de Coria en mono («18:42 · Coria»).
 
 ### Interfaz
 
@@ -199,7 +200,9 @@ Sigue la referencia:
 - **Lugares ▾** lista los 8 lugares numerados («01 Catedral…») con el punto de su categoría a la derecha.
 - **Leyenda** en una tarjeta abajo a la izquierda, con el punto de color, el nombre y el número de lugares de cada categoría. En el móvil es una fila de pastillas.
 - **«Explora la ciudad ↑»** en una pastilla oscura abajo en el centro, que abre el primer lugar, con la ayuda de gestos debajo y los créditos centrados al pie.
-- **Zoom** + y − abajo a la derecha.
+- **Zoom** + y − abajo a la derecha, y debajo el botón redondo de pausa de la vida.
+- **Tarjeta de un habitante** flotante abajo en el centro, en el lugar de «Explora la ciudad»: tipo en mono («Paseante», «Coche», «Cigüeña»), el nombre en Newsreader, a dónde va y cuánto lleva recorrido, y los botones «Seguir» y cerrar.
+- **Hora de Coria** junto al interruptor de luz, en mono.
 - **Acerca de** en un diálogo modal.
 
 ### Pantalla de carga
@@ -215,6 +218,8 @@ El perfil de la catedral (un solo trazo SVG) se dibuja a tinta sobre una línea 
 - El nombre accesible de cada control contiene su texto visible (2.5.3).
 - El día y la noche, los filtros y «Explorar de cerca» son botones con `aria-pressed`; el filtro anuncia cuántos lugares se ven.
 - Todo se maneja con teclado, y el movimiento se reduce si el sistema lo pide.
+- La vida se mueve sola, así que tiene un botón de pausa siempre a mano (2.2.2), y con movimiento reducido empieza en pausa.
+- La tarjeta de un habitante es una región con nombre, «Seguir» es un botón con `aria-pressed`, y Esc la cierra y devuelve el foco.
 
 ### Resaltado de un lugar
 

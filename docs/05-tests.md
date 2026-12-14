@@ -25,8 +25,9 @@ Cobertura mínima del **100 %** en `domain`, exigida por Vitest. Ejemplos:
 - `landmarks`: anterior y siguiente dan la vuelta en los extremos; todos los ids son únicos.
 - `i18n`: cada lugar tiene slug en los tres idiomas, sin repetidos dentro de un idioma; cualquier URL de un idioma se traduce a su equivalente en los otros dos y vuelve a la original.
 - `terrain`: la interpolación devuelve la cota exacta en los nodos de la malla y valores intermedios entre ellos; fuera de la maqueta da la cota del borde.
-- `life`: un paseante nunca sale del grafo de calles; un coche nunca entra en una calle peatonal; misma semilla, mismo recorrido.
+- `life`: un paseante nunca sale del grafo de calles; un coche nunca entra en una calle peatonal ni intramuros; misma semilla, mismo recorrido; cada circuito vuelve a su inicio.
 - `sky`: el sol de Coria sale y se pone a horas razonables en los solsticios y equinoccios (comparado con tablas publicadas, con margen de 2 minutos).
+- `view`: la luz sigue al sol, y una elección de la persona dura justo hasta el siguiente amanecer o anochecer.
 - `camera`: el encuadre de cada lugar deja el lugar dentro de la vista y la cámara por encima del terreno.
 - `theme`: los pares de colores de texto de la interfaz cumplen el contraste AA (4,5 : 1) y los de elementos gráficos, 3 : 1.
 
