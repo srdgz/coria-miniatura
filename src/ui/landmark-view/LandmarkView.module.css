@@ -4,9 +4,14 @@
   z-index: 3;
   overflow-y: auto;
   overscroll-behavior: contain;
-  scroll-behavior: smooth;
   scroll-padding-block: 6.5rem 2rem;
   mask-image: linear-gradient(to bottom, transparent 0, transparent 3.5rem, #000 6.5rem);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .view {
+    scroll-behavior: smooth;
+  }
 }
 
 .hidden {

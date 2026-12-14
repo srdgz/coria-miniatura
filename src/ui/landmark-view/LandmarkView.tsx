@@ -13,7 +13,7 @@ import {
   type LandmarkId,
 } from "../../domain/landmarks/catalogue.ts";
 import type { Photo } from "../../domain/landmarks/photos.ts";
-import { isPageStacked } from "../../platform/media.ts";
+import { isPageStacked, prefersReducedMotion } from "../../platform/media.ts";
 import { UNCOVERED, useAppStore } from "../../state/store.ts";
 import controls from "../controls/controls.module.css";
 import { fill } from "../i18n/format.ts";
@@ -102,7 +102,9 @@ function ChapterNav({
               className={styles.chapterDot}
               aria-current={active === chapter.id ? "step" : undefined}
               onClick={() => {
-                document.getElementById(chapter.id)?.scrollIntoView({ behavior: "smooth" });
+                document
+                  .getElementById(chapter.id)
+                  ?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth" });
               }}
             >
               <span className={styles.chapterLabel}>{chapter.label}</span>

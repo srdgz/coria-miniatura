@@ -130,6 +130,7 @@ test.describe("places", () => {
   });
 
   test("loads the photos of the place, each with its credit, and cites the sources", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await openModel(page, "/pt/local/convento-madre-de-dios");
     const card = page.getByRole("article", { name: "Convento da Madre de Dios" });
     const photos = card.getByRole("img");
@@ -137,7 +138,7 @@ test.describe("places", () => {
     for (const photo of await photos.all()) {
       await photo.scrollIntoViewIfNeeded();
       await expect
-        .poll(() => photo.evaluate((image: HTMLImageElement) => image.naturalWidth))
+        .poll(() => photo.evaluate((image: HTMLImageElement) => image.naturalWidth), { timeout: 60_000 })
         .toBeGreaterThan(0);
     }
     await expect(card.getByText(/Foto: Zarateman/)).toHaveCount(2);

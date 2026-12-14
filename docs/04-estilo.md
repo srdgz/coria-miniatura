@@ -220,6 +220,7 @@ El perfil de la catedral (un solo trazo SVG) se dibuja a tinta, sin línea de su
 - El día y la noche, los filtros y «Explorar de cerca» son botones con `aria-pressed`; el filtro anuncia cuántos lugares se ven.
 - Todo se maneja con teclado, y el movimiento se reduce si el sistema lo pide.
 - La vida se mueve sola, así que tiene un botón de pausa siempre a mano (2.2.2), y con movimiento reducido empieza en pausa.
+- Con movimiento reducido, la ficha y la leyenda se desplazan de golpe, sin animar el scroll.
 
 ### Resaltado de un lugar
 
