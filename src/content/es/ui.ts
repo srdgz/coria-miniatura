@@ -2,7 +2,6 @@ import { sheets } from "./sheets.ts";
 export const ui = {
   appName: "Coria, la ciudad amurallada, en miniatura",
   shortName: "Coria en miniatura",
-  tagline: "El recinto amurallado de Coria, dibujado a tinta y levantado en volumen.",
   description:
     "Maqueta 3D interactiva del recinto amurallado de Coria (Cáceres), hecha con el plano real de OpenStreetMap y el relieve del IGN.",
   sceneLabel: "Maqueta 3D del recinto amurallado de Coria",
@@ -32,50 +31,10 @@ export const ui = {
   tour: { start: "Explora la ciudad" },
   clock: { label: "Hora en Coria" },
   life: {
-    label: "Habitante de Coria",
-    kinds: { walker: "Paseante", driver: "Coche", stork: "Cigüeña" },
-    driver: "Conduce {name}",
-    facts: {
-      destination: "Destino",
-      nest: "Nido",
-      walked: "Ha caminado",
-      driven: "Ha recorrido",
-      flown: "Ha volado",
-      speed: "Velocidad",
-    },
-    follow: "Seguir",
-    another: "Otro vecino",
-    close: "Cerrar",
-    meet: "Conoce a un vecino",
     pause: "Pausar la vida",
     resume: "Reanudar la vida",
-    moods: {
-      walker: [
-        "Ha salido a por el pan.",
-        "Da su paseo de cada tarde.",
-        "Va a ver a su nieta.",
-        "Busca una sombra para charlar.",
-        "Lleva las llaves de la iglesia.",
-        "Cuenta las cigüeñas de la torre.",
-        "Vuelve del mercado con fruta.",
-        "Enseña la muralla a unos primos.",
-      ],
-      driver: [
-        "Lleva la compra en el maletero.",
-        "Vuelve del trabajo por el puente.",
-        "Busca aparcamiento cerca de la muralla.",
-        "Va a recoger a los niños.",
-        "Reparte pedidos por el barrio.",
-      ],
-      stork: [
-        "Volvió de África en febrero.",
-        "Vigila el nido desde lo alto.",
-        "Busca ramas para el nido.",
-        "Planea con el aire caliente del río.",
-        "Crotora para saludar a su pareja.",
-      ],
-    },
   },
+
   hint: ["Arrastra · girar", "Rueda o pellizco · acercar", "Pulsa un lugar · abrir su ficha"],
   about: {
     title: "Acerca de la maqueta",

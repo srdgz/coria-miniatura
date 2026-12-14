@@ -34,11 +34,6 @@ describe("CityControls", () => {
     expect(useAppStore.getState().lifePaused).toBe(true);
   });
 
-  it("offers to meet a neighbour only once the town has people", async () => {
-    const screen = await inLocale("es", "/", <CityControls />);
-    await expect.element(screen.getByRole("button", { name: "Conoce a un vecino" })).not.toBeInTheDocument();
-  });
-
   it("explains how to move around the model", async () => {
     const screen = await inLocale("pt", "/pt", <CityControls />);
     await expect.element(screen.getByText("Arrasta · rodar")).toBeInTheDocument();

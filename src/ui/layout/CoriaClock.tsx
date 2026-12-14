@@ -25,10 +25,6 @@ export function CoriaClock({ className }: CoriaClockProps) {
     <span className={`${styles.clock} ${className ?? ""}`}>
       <span className="visually-hidden">{ui.clock.label}: </span>
       <time dateTime={new Date(time).toISOString()}>{coriaTime(time, locale)}</time>
-      <span className={styles.clockPlace} aria-hidden="true">
-        {" "}
-        · Coria
-      </span>
     </span>
   );
 }

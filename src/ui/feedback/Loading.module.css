@@ -22,19 +22,12 @@
   overflow: visible;
 }
 
-.ground,
 .profile {
   fill: none;
   stroke: var(--color-ink);
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-dasharray: 1;
-}
-
-.ground {
-  stroke-width: 1.5;
-  stroke-dashoffset: 1;
-  animation: ground 3.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
 }
 
 .profile {
@@ -50,26 +43,25 @@
   animation: wash 3.2s ease-in-out infinite;
 }
 
-.label {
-  margin: 0;
+.title {
   font-family: var(--font-mono);
-  font-size: 0.8125rem;
   font-weight: 500;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--color-muted);
+  letter-spacing: 0.32em;
+  fill: var(--color-ink);
+  opacity: 0;
+  animation: title 3.2s ease-in-out infinite;
 }
 
-@keyframes ground {
-  0% {
-    stroke-dashoffset: 1;
+@keyframes title {
+  0%,
+  30% {
+    opacity: 0;
   }
-  25%,
+  52%,
   88% {
-    stroke-dashoffset: 0;
+    opacity: 1;
   }
   100% {
-    stroke-dashoffset: 0;
     opacity: 0;
   }
 }
@@ -105,10 +97,14 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ground,
   .profile {
     animation: none;
     stroke-dashoffset: 0;
+  }
+
+  .title {
+    animation: none;
+    opacity: 1;
   }
 
   .wash {

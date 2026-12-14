@@ -1,34 +1,28 @@
-import { useFrame, type ThreeEvent } from "@react-three/fiber";
+import { useFrame } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { BackSide, Color, MeshBasicMaterial, Object3D, type BufferGeometry, type InstancedMesh } from "three";
 import { travellerAt, type Traveller } from "../../domain/life/inhabitants.ts";
-import type { LifeKind } from "../../domain/life/residents.ts";
 import { lifeClock } from "../../state/lifeClock.ts";
-import { useAppStore } from "../../state/store.ts";
 import { lifeStyle } from "../../theme/tokens.ts";
-import { CLICK_TOLERANCE_PX } from "../landmarks/Landmarks.tsx";
-import { lifeScale, pickBySpheres } from "./picking.ts";
-import { lifePositions, sizePositions } from "./positions.ts";
+import { lifeScale } from "./scale.ts";
 import { nightTint } from "./tint.ts";
 
 type CrowdProps = {
-  readonly kind: Exclude<LifeKind, "stork">;
+  readonly name: string;
   readonly travellers: readonly Traveller[];
   readonly geometry: BufferGeometry;
   readonly colors: readonly string[];
   readonly lane: number;
-  readonly reach: number;
   readonly datum: number;
   readonly accent?: { readonly geometry: BufferGeometry; readonly color: string } | undefined;
 };
 
 const dummy = new Object3D();
 
-export function Crowd({ kind, travellers, geometry, colors, lane, reach, datum, accent }: CrowdProps) {
+export function Crowd({ name, travellers, geometry, colors, lane, datum, accent }: CrowdProps) {
   const bodies = useRef<InstancedMesh>(null);
   const accents = useRef<InstancedMesh>(null);
   const outlines = useRef<InstancedMesh>(null);
-  const selectLife = useAppStore((state) => state.selectLife);
   const material = useMemo(() => new MeshBasicMaterial({ vertexColors: true }), []);
   const outline = useMemo(() => new MeshBasicMaterial({ color: lifeStyle.outline, side: BackSide }), []);
   const accentMaterial = useMemo(
@@ -36,11 +30,6 @@ export function Crowd({ kind, travellers, geometry, colors, lane, reach, datum, 
     [accent],
   );
   const accentBase = useMemo(() => new Color(accent?.color ?? "#FFFFFF"), [accent]);
-  const raycast = useMemo(() => pickBySpheres(reach), [reach]);
-
-  useEffect(() => {
-    sizePositions(kind, travellers.length);
-  }, [kind, travellers.length]);
   useEffect(
     () => () => {
       geometry.dispose();
@@ -79,7 +68,6 @@ export function Crowd({ kind, travellers, geometry, colors, lane, reach, datum, 
         lifeStyle.scaleDistanceM,
         lifeStyle.maxScale,
       );
-      lifePositions[kind][index]?.set(x, y - datum, z);
       dummy.position.set(x, y, z);
       dummy.rotation.set(0, heading, 0);
       dummy.scale.setScalar(scale);
@@ -96,15 +84,8 @@ export function Crowd({ kind, travellers, geometry, colors, lane, reach, datum, 
     mesh.computeBoundingSphere();
   });
 
-  const pick = (event: ThreeEvent<MouseEvent>) => {
-    if (event.delta > CLICK_TOLERANCE_PX || event.instanceId === undefined) return;
-    if (useAppStore.getState().openLandmark !== null) return;
-    event.stopPropagation();
-    selectLife({ kind, index: event.instanceId });
-  };
-
   return (
-    <group name={`life-${kind}`}>
+    <group name={name}>
       {accent !== undefined && (
         <instancedMesh
           ref={accents}
@@ -123,16 +104,7 @@ export function Crowd({ kind, travellers, geometry, colors, lane, reach, datum, 
         ref={bodies}
         args={[geometry, material, travellers.length]}
         frustumCulled={false}
-        raycast={raycast}
-        onClick={pick}
-        onPointerOver={(event) => {
-          if (useAppStore.getState().openLandmark !== null) return;
-          event.stopPropagation();
-          document.body.style.cursor = "pointer";
-        }}
-        onPointerOut={() => {
-          document.body.style.cursor = "";
-        }}
+        raycast={() => null}
       />
     </group>
   );

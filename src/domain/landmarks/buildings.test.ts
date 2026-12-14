@@ -11,7 +11,7 @@ import {
   jailModel,
   sanPedroSquareModel,
 } from "./civic.ts";
-import { GATEHOUSE, GATES, gateModel, gatesModel } from "./gates.ts";
+import { GATES, gateModel, gatesModel } from "./gates.ts";
 import type { Site } from "./shapes.ts";
 
 const square = (center: Vec2, half: number): Ring => [
@@ -97,7 +97,7 @@ describe("gates", () => {
       (front?.origin[0] ?? 0) - (back?.origin[0] ?? 0),
       (front?.origin[1] ?? 0) - (back?.origin[1] ?? 0),
     );
-    expect(gap).toBeGreaterThan(GATEHOUSE.depth * 2);
+    expect(gap).toBeCloseTo(gate.reach[0] + gate.reach[1] + 0.12, 6);
   });
 });
 

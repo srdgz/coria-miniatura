@@ -1,6 +1,5 @@
 import type { Category, LandmarkId } from "../domain/landmarks/catalogue.ts";
 import type { Lighting } from "../domain/view/lighting.ts";
-import type { LifeRef, Resident } from "../domain/life/residents.ts";
 import { create } from "zustand";
 
 export type SceneStatus = "loading" | "ready" | "failed";
@@ -28,12 +27,6 @@ export type AppState = {
   setLighting: (lighting: Lighting) => void;
   viewRequest: ViewRequest | null;
   requestView: (kind: ViewRequest["kind"]) => void;
-  residents: readonly Resident[];
-  setResidents: (residents: readonly Resident[]) => void;
-  selectedLife: LifeRef | null;
-  selectLife: (ref: LifeRef | null) => void;
-  following: boolean;
-  setFollowing: (following: boolean) => void;
   lifePaused: boolean;
   setLifePaused: (paused: boolean) => void;
 };
@@ -68,15 +61,7 @@ export const useAppStore = create<AppState>()((set) => ({
   },
   openLandmark: null,
   setOpenLandmark: (openLandmark) => {
-    set((state) =>
-      state.openLandmark === openLandmark
-        ? state
-        : {
-            openLandmark,
-            exploring: false,
-            ...(openLandmark === null ? {} : { selectedLife: null, following: false }),
-          },
-    );
+    set((state) => (state.openLandmark === openLandmark ? state : { openLandmark, exploring: false }));
   },
   exploring: false,
   setExploring: (exploring) => {
@@ -97,22 +82,6 @@ export const useAppStore = create<AppState>()((set) => ({
   viewRequest: null,
   requestView: (kind) => {
     set((state) => ({ viewRequest: { kind, serial: (state.viewRequest?.serial ?? 0) + 1 } }));
-  },
-  residents: [],
-  setResidents: (residents) => {
-    set({ residents });
-  },
-  selectedLife: null,
-  selectLife: (selectedLife) => {
-    set((state) =>
-      state.selectedLife?.kind === selectedLife?.kind && state.selectedLife?.index === selectedLife?.index
-        ? state
-        : { selectedLife, following: false },
-    );
-  },
-  following: false,
-  setFollowing: (following) => {
-    set({ following });
   },
   lifePaused: false,
   setLifePaused: (lifePaused) => {

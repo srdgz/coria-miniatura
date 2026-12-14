@@ -55,31 +55,13 @@ test.describe("model page", () => {
     await expect(page.getByRole("button", { name: "Noche" })).toHaveAttribute("aria-pressed", "true");
   });
 
-  test("meets a neighbour from the keyboard, follows them and pauses the town", async ({ page }) => {
+  test("pauses and resumes the life of the town", async ({ page }) => {
     await openModel(page);
-    const start = await cameraState(page);
-    const meet = page.getByRole("button", { name: "Conoce a un vecino" });
-    await meet.focus();
-    await page.keyboard.press("Enter");
-    const card = page.getByRole("region", { name: "Habitante de Coria" });
-    await expect(card).toBeVisible();
-    await expect(card.getByRole("heading", { level: 2 })).toBeFocused();
-    const results = await new AxeBuilder({ page }).analyze();
-    expect(results.violations).toEqual([]);
-    await card.getByRole("button", { name: "Seguir" }).click();
-    await expect(card.getByRole("button", { name: "Seguir" })).toHaveAttribute("aria-pressed", "true");
-    await expect
-      .poll(async () => {
-        const camera = await cameraState(page);
-        return Math.hypot(...camera.target.map((value, index) => value - (start.target[index] ?? 0)));
-      })
-      .toBeGreaterThan(5);
-    await page.keyboard.press("Escape");
-    await expect(card).toHaveCount(0);
-    await expect(meet).toBeFocused();
     const pause = page.getByRole("button", { name: "Pausar la vida" });
+    await expect(pause).toHaveAttribute("aria-pressed", "false");
     await pause.click();
     await expect(pause).toHaveAttribute("aria-pressed", "true");
+    await expect(pause).toHaveAttribute("title", "Reanudar la vida");
   });
 
   test("zooms in and out and goes back to the starting view", async ({ page }) => {

@@ -71,9 +71,7 @@ export function World({ data }: WorldProps) {
   );
   const living = useMemo(
     () => ({
-      nests: entries.flatMap(({ landmark, model }) =>
-        model.nests.map((spot) => ({ spot, home: landmark.id })),
-      ),
+      nests: entries.flatMap(({ model }) => model.nests),
       flags: entries.flatMap(({ model }) => model.flags),
     }),
     [entries],

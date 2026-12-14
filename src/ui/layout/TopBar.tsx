@@ -36,9 +36,8 @@ export function TopBar() {
           <h1 className={styles.title}>
             <span className={styles.town}>{ui.brand.place}</span>
             <span className={styles.visuallyHidden}>, </span>
-            <span className={`${controls.mono} ${styles.subtitle}`}>{ui.brand.subtitle}</span>
+            <span className={styles.subtitle}>{ui.brand.subtitle}</span>
           </h1>
-          <p className={styles.tagline}>{ui.tagline}</p>
           <CoriaClock className={styles.narrowClock} />
         </div>
       </div>

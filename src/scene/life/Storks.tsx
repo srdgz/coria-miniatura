@@ -1,4 +1,4 @@
-import { useFrame, type ThreeEvent } from "@react-three/fiber";
+import { useFrame } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import {
   Color,
@@ -13,12 +13,9 @@ import {
 import type { Vec3 } from "../../domain/life/network.ts";
 import { storkAt, type Stork } from "../../domain/life/storks.ts";
 import { lifeClock } from "../../state/lifeClock.ts";
-import { useAppStore } from "../../state/store.ts";
 import { lifeStyle } from "../../theme/tokens.ts";
-import { CLICK_TOLERANCE_PX } from "../landmarks/Landmarks.tsx";
 import { nestGeometry, storkGeometry, wingGeometry } from "./figures.ts";
-import { lifeScale, pickBySpheres } from "./picking.ts";
-import { lifePositions, sizePositions } from "./positions.ts";
+import { lifeScale } from "./scale.ts";
 import { nightTint } from "./tint.ts";
 
 type StorksProps = {
@@ -31,7 +28,7 @@ const STANDING_M = 0.75;
 const SHOULDER = new Vector3(0.22, 0.12, 0.05);
 const WING_SWING = 0.75;
 const WING_REST = 0.08;
-const REACH_M = 2.2;
+const PARTNER_GAP_M = 0.55;
 const dummy = new Object3D();
 const body = new Matrix4();
 const wing = new Matrix4();
@@ -48,7 +45,6 @@ export function Storks({ storks, nests, datum }: StorksProps) {
   const rights = useRef<InstancedMesh>(null);
   const lefts = useRef<InstancedMesh>(null);
   const nestMeshes = useRef<InstancedMesh>(null);
-  const selectLife = useAppStore((state) => state.selectLife);
   const geometries = useMemo(
     () => ({
       body: storkGeometry(lifeStyle.storkBody, lifeStyle.storkBeak),
@@ -66,11 +62,6 @@ export function Storks({ storks, nests, datum }: StorksProps) {
     [],
   );
   const nestColor = useMemo(() => new Color(lifeStyle.nest), []);
-  const raycast = useMemo(() => pickBySpheres(REACH_M), []);
-
-  useEffect(() => {
-    sizePositions("stork", storks.length);
-  }, [storks.length]);
   useEffect(
     () => () => {
       for (const geometry of Object.values(geometries)) geometry.dispose();
@@ -102,14 +93,15 @@ export function Storks({ storks, nests, datum }: StorksProps) {
     const time = lifeClock.seconds;
     storks.forEach((stork, index) => {
       const pose = storkAt(stork, time);
-      const [x, y, z] = pose.position;
+      const partner = pose.flying ? 0 : Math.floor(index / Math.max(1, nests.length)) * PARTNER_GAP_M;
+      const x = pose.position[0] + partner;
+      const [, y, z] = pose.position;
       const lift = y + STANDING_M;
       const scale = lifeScale(
         camera.position.distanceTo(dummy.position.set(x, lift - datum, z)),
         lifeStyle.scaleDistanceM,
         lifeStyle.maxScale,
       );
-      lifePositions.stork[index]?.set(x, lift - datum, z);
       dummy.position.set(x, lift, z);
       dummy.rotation.set(0, pose.heading, 0);
       dummy.scale.setScalar(scale);
@@ -133,13 +125,6 @@ export function Storks({ storks, nests, datum }: StorksProps) {
     for (const instanced of [mesh, right, left]) instanced.instanceMatrix.needsUpdate = true;
   });
 
-  const pick = (event: ThreeEvent<MouseEvent>) => {
-    if (event.delta > CLICK_TOLERANCE_PX || event.instanceId === undefined) return;
-    if (useAppStore.getState().openLandmark !== null) return;
-    event.stopPropagation();
-    selectLife({ kind: "stork", index: event.instanceId });
-  };
-
   return (
     <group name="life-stork">
       <instancedMesh
@@ -151,16 +136,7 @@ export function Storks({ storks, nests, datum }: StorksProps) {
         ref={bodies}
         args={[geometries.body, materials.body, storks.length]}
         frustumCulled={false}
-        raycast={raycast}
-        onClick={pick}
-        onPointerOver={(event) => {
-          if (useAppStore.getState().openLandmark !== null) return;
-          event.stopPropagation();
-          document.body.style.cursor = "pointer";
-        }}
-        onPointerOut={() => {
-          document.body.style.cursor = "";
-        }}
+        raycast={() => null}
       />
       <instancedMesh
         ref={rights}

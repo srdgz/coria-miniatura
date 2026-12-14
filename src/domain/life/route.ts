@@ -103,17 +103,3 @@ export function sampleAt(path: Path, travelled: number): Pose {
     heading: Math.atan2(x1 - x0, z1 - z0),
   };
 }
-
-export function farthestFromStart(path: Path): readonly [number, number] {
-  const [sx, , sz] = path.points[0] as Vec3;
-  let best = path.points[0] as Vec3;
-  let bestDistance = 0;
-  for (const point of path.points) {
-    const away = Math.hypot(point[0] - sx, point[2] - sz);
-    if (away > bestDistance) {
-      best = point;
-      bestDistance = away;
-    }
-  }
-  return [best[0], best[2]];
-}

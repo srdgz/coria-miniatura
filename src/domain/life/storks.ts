@@ -76,15 +76,3 @@ export function storkAt(stork: Stork, time: number): StorkPose {
     flying: true,
   };
 }
-
-function flownSince(stork: Stork, shifted: number): number {
-  const flightLength = Math.PI * 2 * stork.radius * stork.loops;
-  const done = Math.floor(shifted / stork.period);
-  const cycle = shifted - done * stork.period;
-  const rest = stork.period - stork.flight;
-  return done * flightLength + (cycle < rest ? 0 : ((cycle - rest) / stork.flight) * flightLength);
-}
-
-export function flownBy(stork: Stork, time: number): number {
-  return flownSince(stork, Math.max(0, time) + stork.offset) - flownSince(stork, stork.offset);
-}

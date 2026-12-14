@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Vec2 } from "../geo/polygon.ts";
 import { seeded } from "../random.ts";
 import { buildNetwork, type Network, type Walkway } from "./network.ts";
-import { farthestFromStart, pathOf, sampleAt, shortestPath, wander } from "./route.ts";
+import { pathOf, sampleAt, shortestPath, wander } from "./route.ts";
 
 const way = (id: number, line: Vec2[]): Walkway => ({ id, kind: "pedestrian", line });
 
@@ -119,9 +119,5 @@ describe("sampleAt", () => {
       streets: [],
     };
     expect(sampleAt(still, 0.5).position).toEqual([1, 2, 3]);
-  });
-
-  it("finds the point farthest from the start", () => {
-    expect(farthestFromStart(path)).toEqual([90, 0]);
   });
 });

@@ -3,9 +3,8 @@ import city from "../../data/city/coria.city.json";
 import { cropCity } from "../city/crop.ts";
 import { cityDataSchema } from "../city/schema.ts";
 import { pointInRing } from "../geo/polygon.ts";
-import { LANDMARKS } from "../landmarks/catalogue.ts";
 import { MODEL_DISC } from "../model/area.ts";
-import { DRIVERS, WALKERS, nearestLandmark, populate, travelled, travellerAt } from "./inhabitants.ts";
+import { DRIVERS, WALKERS, populate, travellerAt } from "./inhabitants.ts";
 import { buildNetwork } from "./network.ts";
 import { DRIVING_KINDS, WALKING_KINDS, driveways, walkways } from "./ways.ts";
 
@@ -58,16 +57,14 @@ describe("walkers", () => {
     for (const walker of walkers) {
       expect(walker.speed).toBeGreaterThanOrEqual(WALKERS.speed[0]);
       expect(walker.speed).toBeLessThanOrEqual(WALKERS.speed[1]);
-      expect(LANDMARKS.map((landmark) => landmark.id)).toContain(walker.destination);
     }
   });
 
-  it("move along their circuit and count what they have walked", () => {
+  it("move along their circuit", () => {
     const walker = walkers[0] as (typeof walkers)[number];
     const now = travellerAt(walker, 10).position;
     const later = travellerAt(walker, 20).position;
     expect(Math.hypot(later[0] - now[0], later[2] - now[2])).toBeGreaterThan(0);
-    expect(travelled(walker, 100)).toBeCloseTo(walker.speed * 100);
   });
 });
 
@@ -86,16 +83,12 @@ describe("drivers", () => {
   });
 });
 
-describe("populate and nearestLandmark", () => {
+describe("populate", () => {
   it("gives nobody to an empty network", () => {
     expect(populate({ nodes: [], links: [], around: [] }, WALKERS)).toEqual([]);
   });
 
   it("falls back to any start when none is favoured", () => {
     expect(populate(walkNetwork, { ...WALKERS, count: 3, favour: () => false })).toHaveLength(3);
-  });
-
-  it("names the landmark closest to a point", () => {
-    for (const landmark of LANDMARKS) expect(nearestLandmark(landmark.anchor)).toBe(landmark.id);
   });
 });

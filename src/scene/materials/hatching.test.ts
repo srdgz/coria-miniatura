@@ -10,7 +10,7 @@ import {
 
 const options: HatchingOptions = {
   ink: "#5A4632",
-  night: { tint: "#3B4668", ink: "#10141F", glow: "#FFC870", lit: 0.5 },
+  night: { tint: "#3B4668", ink: "#10141F", glow: "#FFC870", glowSoft: "#FFE3AA", lit: 0.5 },
   spacing: 0.9,
   lineRatio: 0.22,
   threshold: 0.72,
@@ -81,7 +81,7 @@ describe("windows", () => {
     patchHatchingShader(shader, options);
     expect(shader.vertexShader).toContain("attribute vec4 facade;");
     expect(shader.vertexShader).toContain("vHatchFacade = facade;");
-    expect(shader.fragmentShader).toContain("vec3 window = hatchWindow(vHatchFacade);");
+    expect(shader.fragmentShader).toContain("vec4 window = hatchWindow(vHatchFacade, glow);");
     expect(shader.fragmentShader).toContain("window.x * uWindowInk * (1.0 - uNight)");
     expect(
       [
@@ -113,7 +113,8 @@ describe("night", () => {
     patchHatchingShader(shader, options);
     expect(shader.fragmentShader).toContain("paper = mix(paper, paper * uNightTint, uNight);");
     expect(shader.fragmentShader).toContain("vec3 inkColor = mix(uHatchInk, uNightInk, uNight);");
-    expect(shader.fragmentShader).toContain("mix(inkColor, uNightGlow, window.y), window.x * uNight");
+    expect(shader.fragmentShader).toContain("mix(inkColor, glow, window.y), window.x * uNight");
+    expect(shader.fragmentShader).toContain("mix(uNightGlow, uNightGlowSoft, warmth)");
   });
 });
 

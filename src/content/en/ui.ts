@@ -4,7 +4,6 @@ import type { UiMessages } from "../es/ui.ts";
 export const ui: UiMessages = {
   appName: "Coria, the walled town, in miniature",
   shortName: "Coria in miniature",
-  tagline: "The walled town of Coria, drawn in ink and raised in relief.",
   description:
     "Interactive 3D model of the walled town of Coria (Cáceres, Spain), built from the real OpenStreetMap plan and the IGN terrain.",
   sceneLabel: "3D model of the walled town of Coria",
@@ -34,50 +33,10 @@ export const ui: UiMessages = {
   tour: { start: "Explore the town" },
   clock: { label: "Time in Coria" },
   life: {
-    label: "Coria resident",
-    kinds: { walker: "Walker", driver: "Car", stork: "Stork" },
-    driver: "Driven by {name}",
-    facts: {
-      destination: "Heading to",
-      nest: "Nest",
-      walked: "Walked",
-      driven: "Driven",
-      flown: "Flown",
-      speed: "Speed",
-    },
-    follow: "Follow",
-    another: "Someone else",
-    close: "Close",
-    meet: "Meet a neighbour",
     pause: "Pause the town",
     resume: "Resume the town",
-    moods: {
-      walker: [
-        "Popped out for bread.",
-        "Taking the usual evening stroll.",
-        "On the way to see a granddaughter.",
-        "Looking for some shade to chat in.",
-        "Carries the church keys.",
-        "Counting the storks on the tower.",
-        "Back from the market with fruit.",
-        "Showing the walls to visiting cousins.",
-      ],
-      driver: [
-        "Has the shopping in the boot.",
-        "Heading home from work over the bridge.",
-        "Looking for a parking spot near the walls.",
-        "Off to pick up the children.",
-        "Delivering parcels round the neighbourhood.",
-      ],
-      stork: [
-        "Came back from Africa in February.",
-        "Keeping an eye on the nest from up high.",
-        "Collecting twigs for the nest.",
-        "Gliding on the warm air from the river.",
-        "Clattering its bill to greet its mate.",
-      ],
-    },
   },
+
   hint: ["Drag · turn", "Wheel or pinch · zoom", "Tap a place · open its card"],
   about: {
     title: "About the model",

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Vec3 } from "./network.ts";
-import { GLIDE_FLAP, STORKS, flownBy, settleStorks, storkAt } from "./storks.ts";
+import { GLIDE_FLAP, STORKS, settleStorks, storkAt } from "./storks.ts";
 
 const nests: Vec3[] = [
   [0, 300, 0],
@@ -50,18 +50,5 @@ describe("storks", () => {
     expect(strongest(start + stork.flight * 0.4, start + stork.flight * 0.4 + 1)).toBeLessThanOrEqual(
       GLIDE_FLAP,
     );
-  });
-
-  it("count the distance flown since the page opened", () => {
-    const stork = storks[0] as (typeof storks)[number];
-    expect(flownBy(stork, 0)).toBe(0);
-    expect(flownBy(stork, -5)).toBe(0);
-    const loop = Math.PI * 2 * stork.radius * stork.loops;
-    expect(flownBy(stork, stork.period * 4)).toBeCloseTo(loop * 4, 0);
-    const rest = stork.period - stork.flight;
-    const start = stork.period * 2 - stork.offset;
-    const resting = flownBy(stork, start + rest / 2);
-    expect(flownBy(stork, start + rest / 3)).toBeCloseTo(resting, 9);
-    expect(flownBy(stork, start + rest + stork.flight / 2) - resting).toBeCloseTo(loop / 2, 6);
   });
 });
