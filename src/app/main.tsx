@@ -21,6 +21,8 @@ useAppStore.subscribe((state, previous) => {
   if (state.lighting !== previous.lighting) applyThemeVariables(document.documentElement, state.lighting);
 });
 
+document.querySelector("title[data-prerendered]")?.remove();
+
 const container = document.getElementById("root");
 if (!container) throw new Error("Missing #root element");
 

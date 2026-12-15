@@ -25,16 +25,17 @@ Rutas en español. Las de inglés y portugués llevan el prefijo `/en` o `/pt` y
 | -------------- | ------------------------------------------------------------------------ |
 | `/`            | La maqueta, la barra superior, la leyenda, «Explora la ciudad» y el zoom |
 | `/lugar/:slug` | La maqueta con la cámara en el lugar y su página por encima              |
-| «Acerca de»    | Diálogo desde la barra superior: qué es, cómo se hizo y créditos         |
+| `/acerca`      | Página encima de la maqueta: qué es, cómo se hizo, créditos y licencias  |
 | Cualquier otra | Página 404 que vuelve a la maqueta                                       |
 
 ### Página de un lugar
 
 Sigue la estructura de la referencia con nuestro contenido. La maqueta queda fija detrás, con el lugar encuadrado a un lado del texto, y la página se desplaza por encima:
 
-- **Portada**: contador y categoría («03 / 08 · Defensivo»), el nombre en grande, la época en cursiva, la primera frase del texto, las coordenadas, «Explorar de cerca» y «Cómo llegar».
+- **Portada**: contador y categoría («03 / 10 · Defensivo»), el nombre en grande, la época en cursiva, la primera frase del texto, las coordenadas, «Explorar de cerca» y «Cómo llegar».
 - **Capítulos** en tarjetas sobre la maqueta: «Historia» (el resto del texto, unas 120 palabras en total, con fuentes) y «Datos destacados» (tres datos).
-- Después, en una hoja opaca: **Fotografías** de Wikimedia Commons con autor y licencia; **Ubicación**, con un plano de las posiciones de los 8 lugares y las distancias en línea recta a los otros 7; **Explora más**, con una tarjeta por lugar ordenada por distancia y «Anterior» y «Siguiente»; **Fuentes**; y «Volver a la ciudad».
+- Después, también en tarjetas sobre la maqueta, sin hoja opaca que la tape: **Fotografías** de Wikimedia Commons con autor y licencia; **Ubicación**, con un plano de las posiciones de los 10 lugares y las distancias en línea recta a los otros 9; **Explora más**, con los lugares ordenados por distancia y «Anterior» y «Siguiente»; **Fuentes**; y «Volver a la ciudad».
+- Las tarjetas entran con movimiento al llegar a ellas, y la cámara gira un poco alrededor del lugar en cada capítulo.
 - Unos puntos a la derecha llevan a cada capítulo.
 - La línea de tiempo y las partes del edificio con puntos señalados se dejan para más adelante: necesitan contenido nuevo.
 
@@ -52,21 +53,25 @@ Los identificadores son los de OpenStreetMap consultados el 10/12/2026. Las épo
 | `plaza-san-pedro`        | Plaza de San Pedro                              | Plazas     | calle peatonal «Plaza de San Pedro»     |
 | `convento-madre-de-dios` | Convento de la Madre de Dios                    | Religioso  | edificio «Convento de la Madre de Dios» |
 | `iglesia-santiago`       | Iglesia de Santiago                             | Religioso  | way 645338990                           |
+| `seminario-conciliar`    | Seminario Conciliar                             | Religioso  | way 645335305                           |
+| `carcel-episcopal`       | Cárcel Episcopal                                | Civil      | node 9749956439 («Cárcel eclesiástica») |
 
-Otros candidatos por si quieres cambiar alguno: Palacio de los Duques de Alba, Plaza de la Cava, Cárcel eclesiástica, Mirador de la Catedral y la ribera del Alagón.
+Otros candidatos por si quieres cambiar alguno: Palacio de los Duques de Alba, Plaza de la Cava, Mirador de la Catedral y la ribera del Alagón.
+
+La Cárcel Episcopal es un punto en OpenStreetMap, sin edificio. El edificio que le corresponde se elige con fotos y la ortofoto del PNOA antes de modelarlo.
 
 Las **puertas** de la muralla no tienen nombre en OpenStreetMap. Se colocan a mano en los datos de contenido, con sus coordenadas, y se comprueban con ortofoto del PNOA.
 
 ### Categorías de la leyenda
 
-| Categoría  | Qué incluye                                |
-| ---------- | ------------------------------------------ |
-| Religioso  | Catedral, iglesias y conventos             |
-| Defensivo  | Castillo, muralla y puertas                |
-| Ingeniería | Puente Medieval                            |
-| Civil      | Cárcel Real, palacios y edificios públicos |
-| Plazas     | Plazas y miradores                         |
-| Naturaleza | Río, ribera, arbolado y cigüeñas           |
+| Categoría  | Qué incluye                               |
+| ---------- | ----------------------------------------- |
+| Religioso  | Catedral, iglesias, conventos y Seminario |
+| Defensivo  | Castillo, muralla y puertas               |
+| Ingeniería | Puente Medieval                           |
+| Civil      | Cárceles, palacios y edificios públicos   |
+| Plazas     | Plazas y miradores                        |
+| Naturaleza | Río, ribera, arbolado y cigüeñas          |
 
 La leyenda solo muestra las categorías que tienen algún lugar. Naturaleza no tiene lugares todavía, así que su pigmento queda reservado.
 
@@ -74,11 +79,14 @@ La leyenda solo muestra las categorías que tienen algún lugar. Naturaleza no t
 
 Un pueblo tranquilo:
 
-- Unas 60 personas caminando, casi todas intramuros, por las calles peatonales y residenciales del grafo real de calles.
-- Unos 6 coches, solo por las calles de fuera de la muralla con tráfico.
-- 8 cigüeñas con nido en las torres de la Catedral, Santiago, el Castillo y el Convento, que despegan, planean en círculos y vuelven.
+- Unas 60 personas caminando, casi todas intramuros, por las calles peatonales y residenciales del grafo real de calles. Algunas salen por el Puente Medieval.
+- Unos 16 coches y furgonetas por todas las calles con tráfico de fuera de la muralla: la avenida de Extremadura (EX-109), la carretera de Casillas de Coria, la calle del Hospital, la calle Lagares, la calle del Encierro y las demás. Cruzan los puentes de la carretera, nunca el Puente Medieval.
+- 6 semáforos donde los registra OpenStreetMap, con su ciclo de verde, ámbar y rojo. Los coches paran en rojo.
+- 8 cigüeñas con nido en las torres de la Catedral, Santiago, el Castillo y el Convento, que despegan, planean en círculos y vuelven. De noche se quedan en el nido: las que vuelan al anochecer terminan su vuelo y ninguna despega hasta el amanecer.
 - Nubes en volumen que pasan con su sombra sobre la maqueta, y banderas en el Castillo y el Museo de la Cárcel Real.
-- Farolas de noche, y ventanas que se encienden poco a poco, no todas a la vez, al anochecer.
+- Farolas de pie en las plazas y las calles anchas, y faroles en la fachada en las calles estrechas, que se ven de día y se encienden de noche. Ventanas que se encienden poco a poco, no todas a la vez, al anochecer.
+- La Catedral iluminada de noche, como en la realidad.
+- Los dos miradores de los cortes de la muralla junto a la Catedral, con su barandilla de hierro.
 - Los habitantes son ambiente: no se pueden seleccionar ni seguir.
 
 Con el disco del rediseño, el Alagón queda fuera de la maqueta (pasa a más de 100 m al sur del Puente Medieval, el puente que se quedó sin río), así que el agua en movimiento se deja fuera.

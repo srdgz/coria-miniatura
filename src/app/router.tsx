@@ -1,6 +1,6 @@
 import { createBrowserRouter, type RouteObject } from "react-router";
 import { loadMessages } from "../content/messages.ts";
-import { LOCALES, PLACE_SEGMENTS, homePath, type Locale } from "../domain/i18n/locales.ts";
+import { ABOUT_SEGMENTS, LOCALES, PLACE_SEGMENTS, homePath, type Locale } from "../domain/i18n/locales.ts";
 import { Blank } from "../routes/Blank.tsx";
 import { Home } from "../routes/Home.tsx";
 import { LocaleLayout } from "../routes/LocaleLayout.tsx";
@@ -15,6 +15,7 @@ const localeRoute = (locale: Locale): RouteObject => ({
   children: [
     { index: true, Component: Home },
     { path: `${PLACE_SEGMENTS[locale]}/:slug`, Component: Home },
+    { path: ABOUT_SEGMENTS[locale], Component: Home },
     { path: "*", Component: NotFound },
   ],
 });

@@ -1,25 +1,18 @@
-import { useAppStore } from "../../state/store.ts";
+import { Link } from "react-router";
+import { ABOUT, pathFor } from "../../domain/i18n/locales.ts";
 import { useMessages } from "../i18n/messages.ts";
 import styles from "./Footer.module.css";
 
 export function Footer() {
-  const { ui } = useMessages();
-  const setAboutOpen = useAppStore((state) => state.setAboutOpen);
+  const { locale, ui } = useMessages();
 
   return (
     <footer className={styles.footer}>
       <p className={styles.credits}>{ui.credits}</p>
-      <button
-        type="button"
-        className={styles.shortCredits}
-        aria-haspopup="dialog"
-        onClick={() => {
-          setAboutOpen(true);
-        }}
-      >
+      <Link to={pathFor(locale, ABOUT)} className={styles.shortCredits}>
         {ui.creditsShort}
         <span className={styles.visuallyHidden}>, {ui.creditsMore}</span>
-      </button>
+      </Link>
     </footer>
   );
 }

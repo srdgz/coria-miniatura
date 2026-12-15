@@ -48,10 +48,13 @@ export function Clouds({ disc, level, datum }: CloudsProps) {
       if (group === undefined || group === null) return;
       const pose = cloudAt(cloud, disc, time);
       const y = level + cloud.altitude;
-      const near = camera.position.distanceTo(seen.set(pose.x, y - datum, pose.z));
+      const sizes = camera.position.distanceTo(seen.set(pose.x, y - datum, pose.z)) / cloud.size;
       const clear = Math.min(
         1,
-        Math.max(0, (near - lifeStyle.cloudNearM) / (lifeStyle.cloudClearM - lifeStyle.cloudNearM)),
+        Math.max(
+          0,
+          (sizes - lifeStyle.cloudNearSizes) / (lifeStyle.cloudClearSizes - lifeStyle.cloudNearSizes),
+        ),
       );
       const presence = pose.opacity * clear;
       const size = cloud.size * presence;

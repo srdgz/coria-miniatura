@@ -174,5 +174,49 @@
       "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
       "page": "https://commons.wikimedia.org/wiki/File:Interior_de_la_iglesia_de_Santiago,_Coria.jpg"
     }
+  ],
+  "conciliar-seminary": [
+    {
+      "file": "Coria - Colegio Seminario Conciliar 2.jpg",
+      "image": "conciliar-seminary-1.webp",
+      "width": 600,
+      "height": 800,
+      "author": "Zarateman",
+      "licence": "CC0",
+      "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:Coria_-_Colegio_Seminario_Conciliar_2.jpg"
+    },
+    {
+      "file": "Coria - Colegio Seminario Conciliar 3.jpg",
+      "image": "conciliar-seminary-2.webp",
+      "width": 600,
+      "height": 800,
+      "author": "Zarateman",
+      "licence": "CC0",
+      "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:Coria_-_Colegio_Seminario_Conciliar_3.jpg"
+    }
+  ],
+  "episcopal-jail": [
+    {
+      "file": "Coria - Cárcel Eclesiástica 1.jpg",
+      "image": "episcopal-jail-1.webp",
+      "width": 600,
+      "height": 800,
+      "author": "Zarateman",
+      "licence": "CC0",
+      "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:Coria_-_C%C3%A1rcel_Eclesi%C3%A1stica_1.jpg"
+    },
+    {
+      "file": "Coria - Cárcel Eclesiástica 2.jpg",
+      "image": "episcopal-jail-2.webp",
+      "width": 800,
+      "height": 584,
+      "author": "Zarateman",
+      "licence": "CC0",
+      "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:Coria_-_C%C3%A1rcel_Eclesi%C3%A1stica_2.jpg"
+    }
   ]
 }

@@ -19,6 +19,8 @@ export type AppState = {
   setOpenLandmark: (id: LandmarkId | null) => void;
   exploring: boolean;
   setExploring: (exploring: boolean) => void;
+  placeChapter: number;
+  setPlaceChapter: (placeChapter: number) => void;
   coveredView: CoveredView;
   setCoveredView: (covered: CoveredView) => void;
   requestedLandmark: LandmarkId | null;
@@ -31,8 +33,6 @@ export type AppState = {
   requestFocus: (target: readonly [number, number, number], distance: number) => void;
   lifePaused: boolean;
   setLifePaused: (paused: boolean) => void;
-  aboutOpen: boolean;
-  setAboutOpen: (open: boolean) => void;
   frameRate: FrameRate | null;
   setFrameRate: (frameRate: FrameRate) => void;
 };
@@ -75,11 +75,17 @@ export const useAppStore = create<AppState>()((set) => ({
   },
   openLandmark: null,
   setOpenLandmark: (openLandmark) => {
-    set((state) => (state.openLandmark === openLandmark ? state : { openLandmark, exploring: false }));
+    set((state) =>
+      state.openLandmark === openLandmark ? state : { openLandmark, exploring: false, placeChapter: 0 },
+    );
   },
   exploring: false,
   setExploring: (exploring) => {
     set({ exploring });
+  },
+  placeChapter: 0,
+  setPlaceChapter: (placeChapter) => {
+    set({ placeChapter });
   },
   coveredView: UNCOVERED,
   setCoveredView: (coveredView) => {
@@ -110,10 +116,6 @@ export const useAppStore = create<AppState>()((set) => ({
   lifePaused: false,
   setLifePaused: (lifePaused) => {
     set({ lifePaused });
-  },
-  aboutOpen: false,
-  setAboutOpen: (aboutOpen) => {
-    set({ aboutOpen });
   },
   frameRate: null,
   setFrameRate: (frameRate) => {

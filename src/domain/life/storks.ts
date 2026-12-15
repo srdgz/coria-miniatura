@@ -47,11 +47,22 @@ export function settleStorks(nests: readonly Vec3[], count = STORKS.count, seed 
   });
 }
 
-export function storkAt(stork: Stork, time: number): StorkPose {
-  const cycle = (((time + stork.offset) % stork.period) + stork.period) % stork.period;
+function cycleAt(stork: Stork, time: number): number {
+  return (((time + stork.offset) % stork.period) + stork.period) % stork.period;
+}
+
+function roosting(stork: Stork, time: number, nightfall: number | null): boolean {
+  if (nightfall === null || time < nightfall) return false;
+  const rest = stork.period - stork.flight;
+  const atNightfall = cycleAt(stork, nightfall);
+  return atNightfall < rest || time >= nightfall + stork.period - atNightfall;
+}
+
+export function storkAt(stork: Stork, time: number, nightfall: number | null = null): StorkPose {
+  const cycle = cycleAt(stork, time);
   const rest = stork.period - stork.flight;
   const [nx, ny, nz] = stork.nest;
-  if (cycle < rest) {
+  if (cycle < rest || roosting(stork, time, nightfall)) {
     return {
       position: stork.nest,
       heading: stork.bearing + Math.sin(time * 0.3 + stork.seed) * 0.6,

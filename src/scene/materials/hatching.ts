@@ -9,8 +9,32 @@ export type NightOptions = {
   readonly lit: number;
 };
 
+export type Floodlight = {
+  readonly strength: { value: number };
+  readonly base: { value: number };
+  readonly top: { value: number };
+  readonly color: Color;
+};
+
+export const NO_FLOODLIGHT: Floodlight = {
+  strength: { value: 0 },
+  base: { value: 0 },
+  top: { value: 1 },
+  color: new Color("#FFFFFF"),
+};
+
+export function createFloodlight(color: string, strength: number): Floodlight {
+  return { strength: { value: strength }, base: { value: 0 }, top: { value: 1 }, color: new Color(color) };
+}
+
+export function aimFloodlight(light: Floodlight, base: number, top: number): void {
+  light.base.value = base;
+  light.top.value = top;
+}
+
 export type HatchingOptions = {
   readonly ink: string;
+  readonly flood?: Floodlight | undefined;
   readonly night: NightOptions;
   readonly spacing: number;
   readonly lineRatio: number;
@@ -34,7 +58,7 @@ export type WindowOptions = {
   readonly ink: number;
 };
 
-export const HATCHING_CACHE_KEY = "coria-hatching-9";
+export const HATCHING_CACHE_KEY = "coria-hatching-10";
 export const CLOUD_SHADOWS = CLOUDS.count;
 export const CLOUD_SHADOW_STRENGTH = 0.16;
 
@@ -86,6 +110,10 @@ uniform float uWindowGap;
 uniform float uWindowHeadroom;
 uniform float uWindowInk;
 uniform float uNight;
+uniform float uFlood;
+uniform float uFloodBase;
+uniform float uFloodTop;
+uniform vec3 uFloodColor;
 uniform vec3 uNightTint;
 uniform vec3 uNightInk;
 uniform vec3 uNightGlow;
@@ -182,8 +210,14 @@ const FRAGMENT_BODY = /* glsl */ `
   vec3 paper = diffuseColor.rgb * (1.0 - uHatchGrain * (grain - 0.5));
   paper *= mix(0.9, 1.0, smoothstep(0.35, 0.9, hatchLight));
   paper *= 1.0 - ${CLOUD_SHADOW_STRENGTH} * vHatchCloud;
+  vec3 lit = paper;
   paper = mix(paper, paper * uNightTint, uNight);
   vec3 inkColor = mix(uHatchInk, uNightInk, uNight);
+  float floodRise = clamp((vHatchWorld.y - uFloodBase) / max(uFloodTop - uFloodBase, 1.0), 0.0, 1.0);
+  float floodFacing = 1.0 - 0.55 * smoothstep(0.5, 0.9, abs(normalize(vHatchNormal).y));
+  float flood = uFlood * uNight * mix(1.0, 0.5, floodRise * floodRise) * floodFacing;
+  paper = mix(paper, lit * uFloodColor, flood);
+  inkColor = mix(inkColor, uHatchInk * 1.4, flood);
   outgoingLight = mix(paper, inkColor, ink);
   outgoingLight = mix(outgoingLight, mix(inkColor, glow, window.y), window.x * uNight);
   outgoingLight = mix(outgoingLight, glow, (window.z + window.w) * uNight);
@@ -214,6 +248,11 @@ export function patchHatchingShader(
   shader.uniforms.uWindowHeadroom = { value: windows.headroom };
   shader.uniforms.uWindowInk = { value: windows.ink };
   shader.uniforms.uNight = nightUniform;
+  const flood = options.flood ?? NO_FLOODLIGHT;
+  shader.uniforms.uFlood = flood.strength;
+  shader.uniforms.uFloodBase = flood.base;
+  shader.uniforms.uFloodTop = flood.top;
+  shader.uniforms.uFloodColor = { value: flood.color };
   shader.uniforms.uNightTint = { value: new Color(options.night.tint) };
   shader.uniforms.uNightInk = { value: new Color(options.night.ink) };
   shader.uniforms.uNightGlow = { value: new Color(options.night.glow) };

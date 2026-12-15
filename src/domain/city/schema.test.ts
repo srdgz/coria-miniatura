@@ -25,6 +25,8 @@ const city = {
   ],
   streets: [{ id: 4, name: "Plaza de San Pedro", kind: "pedestrian", line: square.slice(0, 2), width: 5 }],
   streetGraph: { nodes: square.slice(0, 2), edges: [[0, 1, 10, "pedestrian"]] },
+  signals: [[3, 4]],
+  viewpoints: [],
   nature: { trees: [[1, 1]], treeRows: [], green: [{ kind: "grass", ring: square }], water: [], river: [] },
 };
 

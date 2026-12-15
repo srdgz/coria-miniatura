@@ -25,12 +25,17 @@ Cobertura mínima del **100 %** en `domain`, exigida por Vitest. Ejemplos:
 - `landmarks`: anterior y siguiente dan la vuelta en los extremos; todos los ids son únicos.
 - `i18n`: cada lugar tiene slug en los tres idiomas, sin repetidos dentro de un idioma; cualquier URL de un idioma se traduce a su equivalente en los otros dos y vuelve a la original.
 - `terrain`: la interpolación devuelve la cota exacta en los nodos de la malla y valores intermedios entre ellos; fuera de la maqueta da la cota del borde.
-- `life`: un paseante nunca sale del grafo de calles; un coche nunca entra en una calle peatonal ni intramuros; misma semilla, mismo recorrido; cada circuito vuelve a su inicio.
+- `life`: un paseante nunca sale del grafo de calles; un coche nunca entra en una calle peatonal, en el Puente Medieval ni intramuros; misma semilla, mismo recorrido; cada circuito vuelve a su inicio.
+- `life`: hay coches en la avenida de Extremadura, la carretera de Casillas, la calle del Hospital, la calle Lagares y la calle del Encierro; alguna persona cruza el Puente Medieval.
+- `life`: un coche que llega a un semáforo en rojo se queda parado hasta el verde y luego sigue; en verde no para; la posición sigue siendo la misma para el mismo instante.
+- `life`: de noche ninguna cigüeña despega, y la que volaba al anochecer acaba en su nido.
+- `city`: las farolas de pared quedan pegadas a una fachada y las de pie, dentro de la calle o la plaza, sin tocar edificios; la barandilla de cada mirador une los dos extremos del corte de la muralla.
 - `landmarks`: los arcos de las cuatro puertas quedan fuera de la muralla real por las dos caras.
 - `sky`: el sol de Coria sale y se pone a horas razonables en los solsticios y equinoccios (comparado con tablas publicadas, con margen de 2 minutos).
 - `view`: la luz sigue al sol, y una elección de la persona dura justo hasta el siguiente amanecer o anochecer.
 - `camera`: el encuadre de cada lugar deja el lugar dentro de la vista y la cámara por encima del terreno.
 - `landmarks` y `camera`: dos marcadores a menos de un marcador de distancia se agrupan, también en cadena, y la cámara se acerca lo justo para separar el par más cercano.
+- `seo`: cada ruta tiene su título y su descripción en su idioma, un `canonical` absoluto y `hreflang` recíprocos con los otros idiomas.
 - `view`: las teclas de la cámara, y la resolución baja de 2 a 1,5 y a 1 antes de quitar el rayado.
 - `theme`: los pares de colores de texto de la interfaz cumplen el contraste AA (4,5 : 1) y los de elementos gráficos, 3 : 1.
 
@@ -60,6 +65,7 @@ Sin navegador ni GPU, con el renderizador de pruebas de React Three Fiber:
 - Los sistemas instanciados crean el número de instancias que indican los datos.
 - Al cambiar el ambiente de luz cambian la intensidad y el color de las luces.
 - Con un lugar resaltado, el resto de grupos recibe el material apagado.
+- Hay tantas farolas, semáforos y tramos de barandilla como dicen los datos, y la luz de la Catedral sube con la noche.
 
 ## 4 · Interfaz
 
@@ -82,6 +88,11 @@ Contra el build de producción con `?prueba`:
 - Hacer clic sobre la maqueta en la posición proyectada de un lugar y comprobar que se abre su ficha.
 - Cambiar a Noche y comprobar el estado de la escena.
 - Un slug inexistente muestra la 404.
+- El HTML de la portada, de una ficha y de «Acerca de», pedido sin JavaScript, trae su título, su descripción, su imagen y sus alternativas en los tres idiomas.
+- «Acerca de» carga en los tres idiomas y enlaza al repositorio.
+- En la página de un lugar, al bajar hasta Fotografías, Ubicación y Fuentes, el lugar sigue visible en la maqueta; «Desliza para explorar» lleva al siguiente capítulo.
+- El Seminario Conciliar y la Cárcel Episcopal se abren desde la lista y desde su marcador, en los tres idiomas.
+- Cada imagen de `public/og/` existe y mide 1200 × 630.
 - Sin WebGL (Chromium con `--disable-gpu --disable-webgl`) se ve la imagen fija y las fichas funcionan.
 - axe sin errores en todas las pantallas.
 - La consola no muestra errores de compilación de shaders en ningún navegador.

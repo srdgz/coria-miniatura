@@ -28,7 +28,7 @@ const data = cityDataSchema.parse(city);
 const site = createSite(data, () => 250);
 
 describe("LANDMARKS", () => {
-  it("lists the eight places of the spec once each, in their tour order", () => {
+  it("lists the ten places of the spec once each, in their tour order", () => {
     expect(LANDMARKS.map(({ id }) => id)).toEqual([
       "cathedral",
       "castle",
@@ -38,6 +38,8 @@ describe("LANDMARKS", () => {
       "san-pedro-square",
       "madre-de-dios-convent",
       "santiago-church",
+      "conciliar-seminary",
+      "episcopal-jail",
     ]);
   });
 
@@ -79,15 +81,15 @@ describe("createSite", () => {
 describe("tour", () => {
   it("numbers the places and walks round them in both directions", () => {
     expect(landmarkNumber("cathedral")).toBe(1);
-    expect(landmarkNumber("santiago-church")).toBe(8);
-    expect(neighbours("cathedral")).toEqual({ previous: "santiago-church", next: "castle" });
-    expect(neighbours("santiago-church")).toEqual({ previous: "madre-de-dios-convent", next: "cathedral" });
+    expect(landmarkNumber("episcopal-jail")).toBe(10);
+    expect(neighbours("cathedral")).toEqual({ previous: "episcopal-jail", next: "castle" });
+    expect(neighbours("episcopal-jail")).toEqual({ previous: "conciliar-seminary", next: "cathedral" });
     expect(landmarkById("walls").category).toBe("defensive");
   });
 
   it("files every place under a category of the legend, and dims the others when one is chosen", () => {
     for (const landmark of LANDMARKS) expect(CATEGORIES).toContain(landmark.category);
-    expect(CATEGORIES.map((category) => inCategory(category).length)).toEqual([3, 2, 1, 1, 1]);
+    expect(CATEGORIES.map((category) => inCategory(category).length)).toEqual([4, 2, 1, 2, 1]);
     const cathedral = landmarkById("cathedral");
     expect(isDimmed(cathedral, null)).toBe(false);
     expect(isDimmed(cathedral, "religious")).toBe(false);

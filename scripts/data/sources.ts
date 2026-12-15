@@ -22,6 +22,8 @@ export const OSM_FEATURES = [
   'nwr["historic"]',
   'nwr["amenity"="place_of_worship"]',
   'nwr["tourism"]',
+  'node["highway"="traffic_signals"]',
+  'node["crossing"="traffic_signals"]',
 ] as const;
 
 function overpassBbox(bbox: Bbox): string {

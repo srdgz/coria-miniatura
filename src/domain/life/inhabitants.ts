@@ -2,12 +2,14 @@ import type { Vec2 } from "../geo/polygon.ts";
 import { between, seeded, type Random } from "../random.ts";
 import type { Network } from "./network.ts";
 import { pathOf, sampleAt, wander, type Path, type Pose } from "./route.ts";
+import { stopsOn, travelledAt, type Signal, type Stop } from "./signals.ts";
 
 export type Traveller = {
   readonly path: Path;
   readonly speed: number;
   readonly offset: number;
   readonly seed: number;
+  readonly stops: readonly Stop[];
 };
 
 export type Crowd = {
@@ -17,6 +19,7 @@ export type Crowd = {
   readonly speed: readonly [min: number, max: number];
   readonly favour?: ((node: Vec2) => boolean) | undefined;
   readonly favoured?: number | undefined;
+  readonly through?: number | undefined;
 };
 
 export const WALKERS: Omit<Crowd, "favour"> = {
@@ -27,8 +30,22 @@ export const WALKERS: Omit<Crowd, "favour"> = {
   favoured: 0.75,
 };
 
-export const DRIVERS: Omit<Crowd, "favour"> = {
+export const CROSSERS: Omit<Crowd, "favour" | "through"> = {
   count: 6,
+  seed: 3307,
+  loop: [200, 500],
+  speed: [1.05, 1.4],
+};
+
+export const VANS: Omit<Crowd, "favour"> = {
+  count: 2,
+  seed: 5120,
+  loop: [600, 1400],
+  speed: [5, 7],
+};
+
+export const DRIVERS: Omit<Crowd, "favour"> = {
+  count: 14,
   seed: 2412,
   loop: [600, 1400],
   speed: [6, 9],
@@ -42,22 +59,57 @@ function startNode(network: Network, random: Random, crowd: Crowd, favourite: bo
   return pool[Math.floor(random() * pool.length)] as number;
 }
 
-export function populate(network: Network, crowd: Crowd): Traveller[] {
+function crossings(network: Network, street: number | undefined): number[] {
+  if (street === undefined) return [];
+  return network.links.flatMap((link, index) => (link.street === street ? [index] : []));
+}
+
+export function populate(network: Network, crowd: Crowd, signals: readonly Signal[] = []): Traveller[] {
   if (network.nodes.length === 0) return [];
   const random = seeded(crowd.seed);
+  const through = crossings(network, crowd.through);
+  if (crowd.through !== undefined && through.length === 0) return [];
   return Array.from({ length: crowd.count }, (_, index) => {
-    const favourite = index < Math.round(crowd.count * (crowd.favoured ?? 0));
-    const start = startNode(network, random, crowd, favourite);
-    const path = pathOf(network, wander(network, start, random, between(random, ...crowd.loop)));
+    const loop = between(random, ...crowd.loop);
+    const steps =
+      through.length > 0
+        ? crossing(network, through[index % through.length] as number, index % 2 === 0, random, loop)
+        : wander(
+            network,
+            startNode(network, random, crowd, index < Math.round(crowd.count * (crowd.favoured ?? 0))),
+            random,
+            loop,
+          );
+    const path = pathOf(network, steps);
     return {
       path,
       speed: between(random, ...crowd.speed),
       offset: random() * path.length,
       seed: Math.floor(random() * 1_000_000),
+      stops: stopsOn(network, steps, signals),
     };
   });
 }
 
+function crossing(network: Network, link: number, forward: boolean, random: Random, loop: number) {
+  const { from, to } = network.links[link] as Network["links"][number];
+  return wander(network, forward ? from : to, random, loop, link);
+}
+
+const progress = new WeakMap<Traveller, { readonly time: number; readonly travelled: number }>();
+
 export function travellerAt(traveller: Traveller, time: number): Pose {
-  return sampleAt(traveller.path, traveller.offset + traveller.speed * time);
+  if (traveller.stops.length === 0)
+    return sampleAt(traveller.path, traveller.offset + traveller.speed * time);
+  const known = progress.get(traveller);
+  const start = known !== undefined && known.time <= time ? known : { time: 0, travelled: traveller.offset };
+  const { travelled, settled } = travelledAt(
+    traveller.stops,
+    traveller.path.length,
+    traveller.speed,
+    start,
+    time,
+  );
+  progress.set(traveller, settled);
+  return sampleAt(traveller.path, travelled);
 }

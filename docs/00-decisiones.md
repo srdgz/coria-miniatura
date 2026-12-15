@@ -82,7 +82,7 @@ La referencia busca fotos en Wikipedia cada vez que se abre una ficha. Aquí se 
 
 ### D-10 · Vite + React, sin Next.js — Aprobada (10/12/2026)
 
-Todo el contenido vive en un canvas que solo existe en el navegador, así que el renderizado en servidor no aporta nada. Una SPA con Vite es más ligera, arranca antes y se publica como sitio estático. Las fichas ponen su `<title>`, su descripción y sus enlaces `hreflang` con el soporte nativo de React 19.
+Todo el contenido vive en un canvas que solo existe en el navegador, así que el renderizado en servidor no aporta nada. Una SPA con Vite es más ligera, arranca antes y se publica como sitio estático. El título de la pestaña lo pone React 19 al navegar. Lo que leen los buscadores y las redes sociales va en un HTML estático por ruta (ver D-23).
 
 ### D-11 · React Three Fiber + drei — Aprobada (10/12/2026)
 
@@ -95,7 +95,7 @@ Un script descarga los datos de OpenStreetMap (Overpass) y el relieve del IGN (W
 ### D-13 · Edificios del plano y lugares modelados en código — Aprobada (10/12/2026)
 
 - Los ~370 edificios se generan a partir de su planta real en OpenStreetMap, con su altura cuando está registrada y una estimación cuando no.
-- Los 8 lugares destacados se modelan **en código** como componentes propios, con más detalle, igual que la referencia. Así no hace falta Blender y todo se puede revisar en el repositorio.
+- Los 10 lugares destacados se modelan **en código** como componentes propios, con más detalle, igual que la referencia. Así no hace falta Blender y todo se puede revisar en el repositorio.
 - Si algún lugar necesita más detalle del que es razonable hacer en código, se valora un modelo GLB para ese lugar concreto.
 
 ### D-14 · Terreno: relieve real del IGN — Aprobada (10/12/2026)
@@ -125,7 +125,7 @@ React Router 8 en modo de datos. El español no lleva prefijo, y el inglés y el
 | Lugar    | `/lugar/catedral` | `/en/place/cathedral` | `/pt/local/catedral` |
 | Acerca   | `/acerca`         | `/en/about`           | `/pt/sobre`          |
 
-Vercel redirige todo a `index.html`. La URL es la fuente de verdad del idioma y del lugar abierto. Al cambiar de idioma se va a la misma pantalla en el otro idioma, sin mover la cámara.
+Vercel sirve el HTML de cada ruta (ver D-23) y redirige el resto a `index.html`. La URL es la fuente de verdad del idioma y del lugar abierto. Al cambiar de idioma se va a la misma pantalla en el otro idioma, sin mover la cámara.
 
 ### D-16 · Zustand para el estado compartido — Aprobada (10/12/2026)
 
@@ -169,3 +169,15 @@ Para tres idiomas y unos pocos cientos de textos no hace falta i18next ni react-
 - Números, fechas y plurales con las APIs `Intl` del navegador.
 - El idioma sale de la URL. En la primera visita a `/` se propone el del navegador con un aviso discreto, sin redirigir a la fuerza, y la elección se guarda en `localStorage`.
 - El español va en el paquete principal porque es el idioma por defecto. El inglés y el portugués se cargan con `import()` dinámico en el loader de su ruta, así que quien visita en español no los descarga.
+
+### D-23 · Cabeceras estáticas por ruta, generadas al construir — Aprobada (15/12/2026)
+
+WhatsApp, LinkedIn y otras redes leen el título, la descripción y la imagen del HTML sin ejecutar JavaScript, así que lo que pone React no les llega. Al construir, un script copia `index.html` una vez por ruta con su `lang`, título, descripción, `canonical`, `hreflang` y etiquetas Open Graph y de Twitter. No es renderizado en servidor: la página sigue vacía hasta que carga la aplicación, que es lo mismo que hoy. Las imágenes se generan aparte, a mano, porque necesitan la GPU del ordenador y cambian poco.
+
+### D-24 · Semáforos y miradores de OpenStreetMap, farolas por cálculo — Aprobada (15/12/2026)
+
+OpenStreetMap tiene registrados 6 semáforos en la maqueta: cinco en el cruce de la avenida de Extremadura con la avenida del Puente Nuevo y la calle Cáceres, al nordeste de la muralla, y uno más abajo en la avenida del Puente Nuevo. Se usan tal cual, con su posición real. Los miradores a los lados de la Catedral también están: «Mirador de la Catedral» y «Paisajes del Valle del Alagón» (`tourism=viewpoint`), a 10–14 m de los cortes de la muralla. En cambio, solo hay 2 farolas registradas, así que las farolas se siguen colocando por cálculo, ahora con dos modelos según la calle.
+
+### D-25 · Coches que paran en rojo, sin perder la posición en función del tiempo — Aprobada (15/12/2026)
+
+Hoy la posición de cada persona, coche y cigüeña es una función pura del tiempo de la vida, y eso permite congelar la escena con `?prueba` y comprobarla en los tests. Los semáforos siguen un ciclo fijo que también depende solo de ese tiempo, y cada coche calcula su avance con las paradas en rojo que le tocan por el camino. Así el mismo instante da siempre la misma escena, con o sin semáforos.

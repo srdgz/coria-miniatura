@@ -112,13 +112,70 @@
 }
 
 .scrollHint {
-  position: absolute;
+  position: fixed;
+  z-index: 1;
   bottom: 1.5rem;
   left: 50%;
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  min-height: 2.75rem;
   margin: 0;
-  color: var(--color-muted);
+  padding: 0.6rem 1.2rem;
+  white-space: nowrap;
+  color: var(--color-on-inverse);
+  background: var(--color-inverse);
+  border: 0;
+  border-radius: 999px;
+  box-shadow: 0 0.75rem 1.75rem rgb(0 0 0 / 0.22);
+  cursor: pointer;
   translate: -50% 0;
-  animation: nudge 2.4s ease-in-out infinite;
+  transition:
+    opacity 0.3s ease,
+    visibility 0.3s ease;
+}
+
+.scrollHint:hover {
+  opacity: 0.9;
+}
+
+.scrollHint[data-hidden="true"] {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scrollHint {
+    animation: nudge 2.4s ease-in-out infinite;
+  }
+
+  .introText {
+    animation: arrive 0.7s ease-out both;
+  }
+
+  @supports (animation-timeline: view()) {
+    .chapter .card {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 35%;
+    }
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: -1.5rem 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: -2.5rem 2rem;
+    scale: 0.96;
+  }
 }
 
 .chapter {
@@ -128,14 +185,15 @@
   padding: 2rem 1.5rem;
 }
 
-.chapter[data-side="end"] {
-  justify-content: flex-start;
+.chapter:last-of-type {
+  padding-bottom: 6rem;
 }
 
 .card {
-  width: min(32rem, 44vw);
+  width: min(36rem, 44vw);
   padding: 1.5rem 1.75rem;
-  background: var(--color-surface);
+  background: color-mix(in srgb, var(--color-surface) 92%, transparent);
+  backdrop-filter: blur(6px);
   border: 1px solid var(--color-line);
   border-radius: 1.25rem;
   box-shadow: 0 1rem 2.5rem rgb(0 0 0 / 0.1);
@@ -146,8 +204,7 @@
   color: var(--color-muted);
 }
 
-.cardTitle,
-.blockTitle {
+.cardTitle {
   margin: 0 0 1rem;
   font-family: var(--font-display);
   font-weight: 400;
@@ -157,10 +214,6 @@
 
 .cardTitle {
   font-size: 1.875rem;
-}
-
-.blockTitle {
-  font-size: clamp(2rem, 1.5rem + 1.6vw, 3rem);
 }
 
 .text {
@@ -192,24 +245,10 @@
   color: var(--color-muted);
 }
 
-.sheet {
-  position: relative;
-  padding: 4rem 1.5rem 3rem;
-  background: var(--color-background);
-  border-top: 1px solid var(--color-line);
-  box-shadow: 0 -1.5rem 3rem rgb(0 0 0 / 0.06);
-}
-
-.block {
-  width: min(68rem, 100%);
-  margin: 0 auto 4.5rem;
-  padding-right: 2.5rem;
-}
-
 .gallery {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
-  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(12rem, 40%), 1fr));
+  gap: 1rem;
 }
 
 .photo {
@@ -239,13 +278,12 @@
 
 .location {
   display: grid;
-  grid-template-columns: minmax(14rem, 22rem) 1fr;
-  gap: 2rem;
-  align-items: start;
+  gap: 1.25rem;
 }
 
 .map {
-  width: 100%;
+  width: min(100%, 16rem);
+  justify-self: center;
   height: auto;
   background: var(--color-surface);
   border: 1px solid var(--color-line);
@@ -323,8 +361,8 @@
 
 .more {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: 0.75rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -334,7 +372,7 @@
   display: grid;
   gap: 0.5rem;
   height: 100%;
-  padding: 1.1rem 1.2rem;
+  padding: 0.9rem 1rem;
   color: var(--color-ink);
   text-decoration: none;
   background: var(--color-surface);
@@ -358,7 +396,7 @@
 
 .moreName {
   font-family: var(--font-display);
-  font-size: 1.375rem;
+  font-size: 1.2rem;
   line-height: 1.15;
 }
 
@@ -494,7 +532,11 @@
 @media (max-width: 52rem) and (orientation: portrait) {
   .intro {
     align-items: flex-end;
-    padding: 0 0.75rem 3.5rem;
+    padding: 0 0.75rem 3.75rem;
+  }
+
+  .chapter {
+    align-items: flex-end;
   }
 
   .introText,
@@ -509,25 +551,8 @@
   }
 
   .chapter {
-    min-height: auto;
+    min-height: 85dvh;
     padding: 1rem 0.75rem;
-  }
-
-  .sheet {
-    padding: 3rem 1rem 2rem;
-  }
-
-  .block {
-    padding-right: 0;
-  }
-
-  .location {
-    grid-template-columns: 1fr;
-  }
-
-  .map {
-    max-width: 20rem;
-    justify-self: center;
   }
 
   .chapterNav {
@@ -535,6 +560,6 @@
   }
 
   .scrollHint {
-    display: none;
+    bottom: 0.6rem;
   }
 }

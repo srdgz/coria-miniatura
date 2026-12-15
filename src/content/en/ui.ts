@@ -44,12 +44,40 @@ export const ui: UiMessages = {
   hint: ["Drag · turn", "Wheel or pinch · zoom", "Tap a place · open its card"],
   about: {
     title: "About the model",
-    paragraphs: [
+    kicker: "How it was made",
+    intro:
       "Coria in miniature is an interactive 3D model of the walled town of Coria (Cáceres, Spain) and its Medieval Bridge, drawn in ink and raised in relief.",
-      "The streets, buildings and walls come from the OpenStreetMap plan, and the terrain from the MDT05 Digital Terrain Model of Spain's National Geographic Institute. The eight places were modelled by hand from photographs and plans, and their cards cite their sources.",
-      "It is a model, not an exact plan: the heights and details of each house are approximate.",
+    sections: [
+      {
+        title: "The plan and the terrain",
+        text: "The streets, buildings and walls come from the OpenStreetMap plan, and the terrain from the MDT05 Digital Terrain Model of Spain's National Geographic Institute. They are processed when the site is built, so the model depends on no outside service.",
+      },
+      {
+        title: "The ten places",
+        text: "The Cathedral, the Castle, the walls, the Medieval Bridge and the other places were modelled by hand from photographs and plans. Each card cites its sources.",
+      },
+      {
+        title: "The style",
+        text: "It is drawn like an old map: paper, sepia ink and hatching that follows the sunlight. At night the street lamps and the windows light up.",
+      },
+      {
+        title: "What it is not",
+        text: "It is a model, not an exact plan: the heights and details of each house are approximate.",
+      },
     ],
-    close: "Close",
+    credits: {
+      title: "Credits and licences",
+      map: { label: "Map", holder: "© OpenStreetMap contributors" },
+      terrain: { label: "Terrain", holder: "MDT05 © Instituto Geográfico Nacional" },
+      code: { label: "Code", holder: "© srdgz" },
+      fonts: { label: "Typefaces", holder: "Newsreader, Atkinson Hyperlegible Next and IBM Plex Mono" },
+      photos: "Photos from Wikimedia Commons",
+    },
+    repository: "See the code on GitHub",
+  },
+  share: {
+    image: "The model of Coria drawn in ink on paper",
+    place: "{place} on the model of Coria",
   },
   languageNotice: {
     text: "This model is also available in English.",
@@ -79,6 +107,8 @@ export const ui: UiMessages = {
       "san-pedro-square": "San Pedro Square",
       "madre-de-dios-convent": "Convent of the Madre de Dios",
       "santiago-church": "Church of Santiago",
+      "conciliar-seminary": "Conciliar Seminary",
+      "episcopal-jail": "Episcopal Jail",
     },
   },
   landmark: {

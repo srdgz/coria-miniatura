@@ -54,8 +54,14 @@ export const nightStyle = {
   windowLit: 0.34,
   lamp: "#FFD796",
   lampSpacingM: 24,
+  squareLampSpacingM: 12,
   lampHeightM: 4.5,
   lampSizePx: 9,
+  lampIron: "#2A2520",
+  floodlight: "#FFF1DC",
+  floodlightStrength: 0.92,
+  floodSpots: "#FFE2B0",
+  lanternDay: "#E9E1CB",
   fadeSeconds: 0.9,
   flatLight: 0.35,
 } as const;
@@ -70,7 +76,11 @@ export const treeStyle = {
 
 export const lifeStyle = {
   clothes: ["#A23E2B", "#3E4F6B", "#6B4E71", "#A8772B", "#5F7A4E", "#8A5A3C", "#4F6F78", "#C48A5A"],
-  cars: ["#B98B6A", "#8FB3B0", "#9DAF86", "#D8C6A0", "#A23E2B", "#6E7C8C", "#E6DCC6"],
+  cars: ["#F6F3EC", "#E9DEC6", "#BCD3E0", "#8FB6CF", "#F6F3EC", "#D9C9A8", "#A9C4D4"],
+  vans: ["#E2B33C"],
+  glass: "#C4DCEA",
+  signalBox: "#2F3A33",
+  signalLights: { green: "#3FBF6A", amber: "#F0A830", red: "#E0402F", off: "#1E2621" },
   skin: "#E8C9A6",
   storkBody: "#FBF8F1",
   storkWing: "#2A2520",
@@ -83,11 +93,12 @@ export const lifeStyle = {
   cloudShade: "#D8CFC1",
   outline: "#3A2E22",
   outlineScale: 1.14,
+  vehicleOutline: { scale: 1.07, centre: 0.9 },
   laneOffsetM: 1.7,
   scaleDistanceM: 200,
   maxScale: 3.2,
-  cloudNearM: 90,
-  cloudClearM: 240,
+  cloudNearSizes: 7,
+  cloudClearSizes: 11,
 } as const;
 
 export const baseShadowStyle = {
@@ -178,6 +189,7 @@ export const camera = {
     closeMargin: 1.05,
     minDistanceM: 110,
     orbitDegPerSecond: 8,
+    chapterSwing: { turnDeg: 14, swayDeg: -5 },
     smoothTime: 0.55,
   },
 } as const;

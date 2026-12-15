@@ -1361,6 +1361,7 @@ exports[`buildCity on the Plaza de San Pedro > produces the same result as last 
     ],
     "water": [],
   },
+  "signals": [],
   "streetGraph": {
     "edges": [
       [
@@ -1687,6 +1688,7 @@ exports[`buildCity on the Plaza de San Pedro > produces the same result as last 
       "width": 4.5,
     },
   ],
+  "viewpoints": [],
   "walledArea": [
     [
       -109.54,

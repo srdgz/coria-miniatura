@@ -82,14 +82,13 @@ describe("TopBar", () => {
     expect(useAppStore.getState().viewRequest?.kind).toBe("reset");
   });
 
-  it("opens and closes the about dialog", async () => {
-    const screen = await inLocale("pt", "/pt", <TopBar />);
-    await screen.getByRole("button", { name: "Sobre" }).click();
-    const dialog = screen.getByRole("dialog", { name: "Sobre a maqueta" });
-    await expect.element(dialog).toBeVisible();
-    await expect.element(dialog.getByText(/OpenStreetMap/).first()).toBeVisible();
-    await dialog.getByRole("button", { name: "Fechar" }).click();
-    await expect.element(dialog).not.toBeInTheDocument();
+  it("links to the about page and, once there, offers the way back to the model", async () => {
+    const home = await inLocale("pt", "/pt", <TopBar />);
+    await expect.element(home.getByRole("link", { name: "Sobre" })).toHaveAttribute("href", "/pt/sobre");
+    await home.unmount();
+    const about = await inLocale("pt", "/pt/sobre", <TopBar />);
+    await expect.element(about.getByRole("link", { name: "Sobre" })).toHaveAttribute("aria-current", "page");
+    await expect.element(about.getByRole("link", { name: /Voltar/ })).toHaveAttribute("href", "/pt");
   });
 
   it("folds the navigation into a menu button on a narrow screen", async () => {

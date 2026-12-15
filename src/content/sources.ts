@@ -30,6 +30,13 @@ const HOLA: Source = {
   url: "https://www.hola.com/viajes/20250331823204/pueblo-extremadura-caceres-duques-de-alba/",
 };
 
+const SENDITUR: Source = {
+  title: "Coria",
+  language: "es",
+  publisher: "Senditur",
+  url: "https://www.senditur.com/es/poblacion/coria/",
+};
+
 export const SOURCES: Readonly<Record<LandmarkId, readonly Source[]>> = {
   cathedral: [wikipedia("Catedral de Coria"), wikipedia("Coria Cathedral", "en"), SPAIN_INFO],
   castle: [wikipedia("Castillo de Coria"), SPAIN_INFO, HOLA],
@@ -70,4 +77,29 @@ export const SOURCES: Readonly<Record<LandmarkId, readonly Source[]>> = {
     CORIA_ARTICLE,
   ],
   "santiago-church": [CORIA_ARTICLE, SPAIN_INFO],
+  "conciliar-seminary": [
+    {
+      title: "Colegio Seminario Conciliar (s. XVII–XIX), cartel del Ayuntamiento de Coria",
+      language: "es",
+      publisher: "Wikimedia Commons",
+      url: "https://commons.wikimedia.org/wiki/File:20221106_155938_Seminario_Conciliar_Coria.jpg",
+    },
+    SENDITUR,
+    CORIA_ARTICLE,
+  ],
+  "episcopal-jail": [
+    {
+      title: "Cárcel eclesiástica (Q63928877)",
+      language: "es",
+      publisher: "Wikidata",
+      url: "https://www.wikidata.org/wiki/Q63928877",
+    },
+    {
+      title: "Coria, la ciudad que el río abandonó y el tiempo no se atrevió a olvidar",
+      language: "es",
+      publisher: "Vinetur",
+      url: "https://www.vinetur.com/20260518100807/coria-la-ciudad-que-el-rio-abandono-y-el-tiempo-no-se-atrevio-a-olvidar.html",
+    },
+    SENDITUR,
+  ],
 };

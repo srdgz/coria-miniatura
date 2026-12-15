@@ -12,6 +12,7 @@ import { NoWebGL } from "../ui/feedback/NoWebGL.tsx";
 import { SceneBoundary } from "../ui/feedback/SceneBoundary.tsx";
 import { useMessages } from "../ui/i18n/messages.ts";
 import { CityControls } from "../ui/city/CityControls.tsx";
+import { AboutView } from "../ui/about/AboutView.tsx";
 import { LandmarkView } from "../ui/landmark-view/LandmarkView.tsx";
 import { Footer } from "../ui/layout/Footer.tsx";
 import { LanguageNotice } from "../ui/layout/LanguageNotice.tsx";
@@ -51,9 +52,16 @@ export function Home() {
 
   if (screen === null) return <NotFound />;
 
+  const title =
+    screen.kind === "about"
+      ? `${ui.about.title} · ${ui.shortName}`
+      : open === null
+        ? ui.appName
+        : `${ui.places.names[open]} · ${ui.shortName}`;
+
   return (
     <>
-      <title>{open === null ? ui.appName : `${ui.places.names[open]} · ${ui.shortName}`}</title>
+      <title>{title}</title>
       <TopBar />
       <main className={styles.stage}>
         {webgl && failed ? (
@@ -94,10 +102,16 @@ export function Home() {
         ) : (
           <NoWebGL />
         )}
-        {open === null ? <CityControls /> : <LandmarkView id={open} photos={photosOf(open)} />}
+        {screen.kind === "about" ? (
+          <AboutView photosOf={photosOf} />
+        ) : open === null ? (
+          <CityControls />
+        ) : (
+          <LandmarkView id={open} photos={photosOf(open)} />
+        )}
       </main>
       {locale === DEFAULT_LOCALE && <LanguageNotice />}
-      {open === null && <Footer />}
+      {screen.kind === "home" && <Footer />}
       {metered && <FrameRate />}
     </>
   );

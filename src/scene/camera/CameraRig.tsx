@@ -3,6 +3,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import { Box3, Vector2, Vector3, type Object3D } from "three";
 import {
+  chapterAngles,
   overviewFraming,
   placeElevationDeg,
   placeFraming,
@@ -51,6 +52,7 @@ export function CameraRig({ centerY, top, places }: CameraRigProps) {
   const height = useThree((state) => state.size.height);
   const open = useAppStore((state) => state.openLandmark);
   const exploring = useAppStore((state) => state.exploring);
+  const chapter = useAppStore((state) => state.placeChapter);
   const setExploring = useAppStore((state) => state.setExploring);
   const viewRequest = useAppStore((state) => state.viewRequest);
   const instant = useMemo(() => isTestMode() || prefersReducedMotion(), []);
@@ -108,15 +110,26 @@ export function CameraRig({ centerY, top, places }: CameraRigProps) {
       return;
     }
     const box = open === null ? undefined : places.get(open);
-    const view: PlaceFraming =
+    const angles =
       box === undefined
+        ? null
+        : chapterAngles(
+            {
+              azimuthDeg: (aspect < 1 ? camera.portrait : camera).azimuthDeg,
+              elevationDeg: placeElevationDeg(box, camera.place.elevationDeg, camera.place.flatElevationDeg),
+            },
+            exploring ? 0 : chapter,
+            camera.place.chapterSwing,
+          );
+    const view: PlaceFraming =
+      box === undefined || angles === null
         ? { ...overview, focal: [0, 0] }
         : placeFraming({
             box,
             fovDeg: camera.fovDeg,
             aspect,
-            elevationDeg: placeElevationDeg(box, camera.place.elevationDeg, camera.place.flatElevationDeg),
-            azimuthDeg: (aspect < 1 ? camera.portrait : camera).azimuthDeg,
+            elevationDeg: angles.elevationDeg,
+            azimuthDeg: angles.azimuthDeg,
             margin: exploring ? camera.place.closeMargin : camera.place.margin,
             minDistance: exploring ? limits.minDistance : camera.place.minDistanceM,
             covered: useAppStore.getState().coveredView,
@@ -125,7 +138,7 @@ export function CameraRig({ centerY, top, places }: CameraRigProps) {
     placed.current = true;
     void current.setFocalOffset(view.focal[0], -view.focal[1], 0, animate);
     void current.setLookAt(...view.position, ...view.target, animate);
-  }, [overview, limits, aspect, open, exploring, places, instant]);
+  }, [overview, limits, aspect, open, exploring, chapter, places, instant]);
 
   useEffect(() => {
     const current = controls.current;

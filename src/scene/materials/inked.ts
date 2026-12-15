@@ -8,7 +8,7 @@ import {
 import type { Quality } from "../../state/store.ts";
 import { LEVEL_HEIGHT_M } from "../../domain/city/classify.ts";
 import { inkStyle, lighting, nightStyle, windowStyle } from "../../theme/tokens.ts";
-import { applyHatching, type HatchingOptions } from "./hatching.ts";
+import { applyHatching, type Floodlight, type HatchingOptions } from "./hatching.ts";
 
 export const FULL_LIGHT = (lighting.hemisphere + lighting.sun) / Math.PI;
 
@@ -45,12 +45,14 @@ export type InkedMaterialOptions = {
   readonly color?: string;
   readonly vertexColors?: boolean;
   readonly map?: Texture | null;
+  readonly flood?: Floodlight | undefined;
 };
 
 export function createInkedMaterial({
   color = "#FFFFFF",
   vertexColors = false,
   map = null,
+  flood,
 }: InkedMaterialOptions) {
   const material = new MeshStandardMaterial({
     color,
@@ -62,7 +64,7 @@ export function createInkedMaterial({
     polygonOffsetFactor: 1,
     polygonOffsetUnits: 1,
   });
-  return applyHatching(material, hatchingOptions);
+  return applyHatching(material, flood === undefined ? hatchingOptions : { ...hatchingOptions, flood });
 }
 
 export function createFlatMaterial({

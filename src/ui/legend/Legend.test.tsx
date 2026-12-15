@@ -14,18 +14,18 @@ describe("Legend", () => {
     await expect.element(screen.getByRole("heading", { name: "Leyenda de la ciudad" })).toBeVisible();
     const religious = screen.getByRole("button", { name: "Religioso" });
     await expect.element(religious).toBeVisible();
-    expect(religious.element().textContent).toBe("Religioso03");
+    expect(religious.element().textContent).toBe("Religioso04");
   });
 
   it("filters by one category at a time and tells the screen reader what is shown", async () => {
     const screen = await inLocale("es", "/", <Legend />);
-    await expect.element(screen.getByRole("status")).toHaveTextContent("Se ven los 8 lugares.");
+    await expect.element(screen.getByRole("status")).toHaveTextContent("Se ven los 10 lugares.");
     const religious = screen.getByRole("button", { name: "Religioso" });
     await religious.click();
     await expect.element(religious).toHaveAttribute("aria-pressed", "true");
     await expect
       .element(screen.getByRole("status"))
-      .toHaveTextContent("Se ven los lugares de la categoría Religioso: 3.");
+      .toHaveTextContent("Se ven los lugares de la categoría Religioso: 4.");
     expect(useAppStore.getState().categoryFilter).toBe("religious");
     await religious.click();
     expect(useAppStore.getState().categoryFilter).toBeNull();

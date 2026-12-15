@@ -83,11 +83,16 @@ export function buildCity(input: BuildCityInput): CityData {
   const rivers: Vec2[][] = [];
   const treeRows: Vec2[][] = [];
   const trees: Vec2[] = [];
+  const signals: Vec2[] = [];
+  const viewpoints: Vec2[] = [];
 
   for (const element of osm.elements) {
     if (element.type === "node") {
       const point = project(element);
-      if (element.tags.natural === "tree" && inside(point)) trees.push(roundPoint(point));
+      if (!inside(point)) continue;
+      if (element.tags.natural === "tree") trees.push(roundPoint(point));
+      if (isSignal(element.tags)) signals.push(roundPoint(point));
+      if (element.tags.tourism === "viewpoint") viewpoints.push(roundPoint(point));
       continue;
     }
     if (element.type === "relation") {
@@ -157,8 +162,14 @@ export function buildCity(input: BuildCityInput): CityData {
       nodes: streetGraph.nodes,
       edges: streetGraph.edges.map(([from, to, length, kind]) => [from, to, round(length), kind]),
     },
+    signals,
+    viewpoints,
     nature: { trees, treeRows, green, water, river: rivers },
   });
+}
+
+function isSignal(tags: Tags): boolean {
+  return tags.highway === "traffic_signals" || tags.crossing === "traffic_signals";
 }
 
 function relationAreas(relation: OsmRelation, project: (position: LatLon) => Vec2): Area[] {

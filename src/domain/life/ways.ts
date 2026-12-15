@@ -18,8 +18,11 @@ export const DRIVING_KINDS: ReadonlySet<StreetKind> = new Set([
   "primary",
   "secondary",
   "residential",
+  "living",
   "service",
 ]);
+
+export const DRIVING_PART_M = 300;
 
 type Ground = (x: number, z: number) => number;
 

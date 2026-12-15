@@ -1,0 +1,51 @@
+.text {
+  max-width: 42rem;
+}
+
+.licences {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0 0 2.5rem;
+}
+
+.licence {
+  display: grid;
+  grid-template-columns: 9rem 1fr;
+  gap: 1rem;
+}
+
+.licence dt {
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+  padding-top: 0.2rem;
+}
+
+.licence dd {
+  margin: 0;
+}
+
+.licence a,
+.photos a {
+  color: var(--color-ink);
+  text-underline-offset: 0.18em;
+}
+
+.photosTitle {
+  margin: 0 0 1rem;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 400;
+}
+
+.place {
+  font-weight: 600;
+}
+
+@media (max-width: 40rem) {
+  .licence {
+    grid-template-columns: 1fr;
+    gap: 0.15rem;
+  }
+}

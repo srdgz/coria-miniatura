@@ -44,12 +44,40 @@ export const ui: UiMessages = {
   hint: ["Arrasta · rodar", "Roda ou pinça · aproximar", "Toca num local · abrir a ficha"],
   about: {
     title: "Sobre a maqueta",
-    paragraphs: [
+    kicker: "Como foi feita",
+    intro:
       "Coria em miniatura é uma maqueta 3D interativa do recinto amuralhado de Coria (Cáceres, Espanha) e da sua Ponte Medieval, desenhada a tinta e levantada em volume.",
-      "As ruas, os edifícios e a muralha vêm do mapa do OpenStreetMap, e o relevo, do Modelo Digital do Terreno MDT05 do Instituto Geográfico Nacional de Espanha. Os oito locais foram modelados à mão a partir de fotografias e plantas, e as suas fichas citam as fontes.",
-      "É uma maqueta, não uma planta exata: as alturas e os pormenores de cada casa são aproximados.",
+    sections: [
+      {
+        title: "A planta e o relevo",
+        text: "As ruas, os edifícios e a muralha vêm do mapa do OpenStreetMap, e o relevo, do Modelo Digital do Terreno MDT05 do Instituto Geográfico Nacional de Espanha. São processados quando o site é construído, por isso a maqueta não depende de nenhum serviço externo.",
+      },
+      {
+        title: "Os dez locais",
+        text: "A Catedral, o Castelo, a muralha, a Ponte Medieval e os outros locais foram modelados à mão a partir de fotografias e plantas. Cada ficha cita as suas fontes.",
+      },
+      {
+        title: "O estilo",
+        text: "Está desenhada como um mapa antigo: papel, tinta sépia e um tracejado que segue a luz do sol. À noite acendem-se os candeeiros e as janelas.",
+      },
+      {
+        title: "O que não é",
+        text: "É uma maqueta, não uma planta exata: as alturas e os pormenores de cada casa são aproximados.",
+      },
     ],
-    close: "Fechar",
+    credits: {
+      title: "Créditos e licenças",
+      map: { label: "Mapa", holder: "© colaboradores do OpenStreetMap" },
+      terrain: { label: "Relevo", holder: "MDT05 © Instituto Geográfico Nacional" },
+      code: { label: "Código", holder: "© srdgz" },
+      fonts: { label: "Tipos de letra", holder: "Newsreader, Atkinson Hyperlegible Next e IBM Plex Mono" },
+      photos: "Fotos da Wikimedia Commons",
+    },
+    repository: "Ver o código no GitHub",
+  },
+  share: {
+    image: "A maqueta de Coria desenhada a tinta sobre papel",
+    place: "{place} na maqueta de Coria",
   },
   languageNotice: {
     text: "Esta maqueta também está disponível em português.",
@@ -79,6 +107,8 @@ export const ui: UiMessages = {
       "san-pedro-square": "Praça de San Pedro",
       "madre-de-dios-convent": "Convento da Madre de Dios",
       "santiago-church": "Igreja de Santiago",
+      "conciliar-seminary": "Seminário Conciliar",
+      "episcopal-jail": "Cadeia Episcopal",
     },
   },
   landmark: {

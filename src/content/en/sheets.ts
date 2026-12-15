@@ -70,4 +70,22 @@ export const sheets: Sheets = {
       "The nave with pointed arches and the high altarpiece beyond",
     ],
   },
+  "conciliar-seminary": {
+    era: "17th–19th centuries",
+    text: "The Conciliar Seminary stands next to the cathedral, on the site of the old Bishop's House, which had been there since the late 16th century. Bishop Jerónimo Ruiz de Camargo founded it in 1630, as the inscription and the stone coat of arms over its doorway still record. In 1819 Bishop Blas Jacobo Beltrán moved the seminary of Saint Peter to Coria from Cáceres, and the building was reworked and enlarged until its final remodelling between 1830 and 1845. The ground floor held the chapel and its bell gable, the cloister, the kitchen, the refectory and the classrooms for grammar, philosophy and theology. The professors and the rector lived upstairs, beside a vaulted library, and the students slept and studied on the second floor.",
+    facts: ["Founded in 1630", "Moved here from Cáceres in 1819", "A chapel with a bell gable"],
+    photos: [
+      "The whitewashed chapel front, crowned by a bell gable with three openings",
+      "The bishop's arms and the Latin inscription recording the move of 1819",
+    ],
+  },
+  "episcopal-jail": {
+    era: "18th century",
+    text: "The Episcopal Jail, also called the ecclesiastical jail, is a whitewashed house on Calle Oscura, a short walk from the cathedral. For centuries Coria was the seat of a bishopric, and the bishop had his own court and his own prison, separate from the Royal Jail, which answered to the king's justice. The building you see today dates from the 18th century. Its doorway is a round granite arch, and above it sits a stone episcopal coat of arms, framed by cords with tassels and dated by the inscription «Año de 1760». It still keeps the large barred windows that give away its past as a prison, one of the least known corners inside the walls.",
+    facts: ["Arms dated 1760", "Large barred windows", "The bishopric's own prison"],
+    photos: [
+      "The arched granite doorway, with the stone coat of arms above",
+      "The bishop's coat of arms with the date 1760",
+    ],
+  },
 };

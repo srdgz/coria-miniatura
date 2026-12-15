@@ -16,7 +16,7 @@ const span = (camera: { position: number[]; target: number[] }) =>
   Math.hypot(...camera.position.map((value, index) => value - (camera.target[index] ?? 0)));
 
 test.describe("places", () => {
-  test("lists the eight places in the places menu, each linking to its page", async ({ page }) => {
+  test("lists the ten places in the places menu, each linking to its page", async ({ page }) => {
     await openModel(page);
     await openPlacesMenu(page);
     const links = page
@@ -24,9 +24,9 @@ test.describe("places", () => {
       .getByRole("list")
       .nth(1)
       .getByRole("link");
-    await expect(links).toHaveCount(8);
+    await expect(links).toHaveCount(10);
     await expect(links.first()).toHaveAttribute("href", "/lugar/catedral");
-    expect((await landmarkStates(page)).map(({ markerOpacity }) => markerOpacity)).toEqual(Array(8).fill(1));
+    expect((await landmarkStates(page)).map(({ markerOpacity }) => markerOpacity)).toEqual(Array(10).fill(1));
   });
 
   test("dims the other categories on the model when the legend picks one", async ({ page }) => {
@@ -53,7 +53,7 @@ test.describe("places", () => {
     await expect(
       page.getByRole("heading", { level: 2, name: "Catedral de Santa María de la Asunción" }),
     ).toBeFocused();
-    await expect(page.getByText("01 / 08")).toBeVisible();
+    await expect(page.getByText("01 / 10")).toBeVisible();
     const camera = await cameraState(page);
     expect(Math.hypot(camera.target[0] - CATHEDRAL[0], camera.target[2] - CATHEDRAL[1])).toBeLessThan(40);
     expect(span(camera)).toBeLessThan(span(overview) / 2);
@@ -111,10 +111,10 @@ test.describe("places", () => {
     await expect.poll(() => sketchedCity(page)).toBe(false);
   });
 
-  test("lists the distances to the other seven places and links them", async ({ page }) => {
+  test("lists the distances to the other nine places and links them", async ({ page }) => {
     await openModel(page, "/lugar/castillo");
     const location = page.getByRole("region", { name: "Ubicación" });
-    await expect(location.getByRole("listitem")).toHaveCount(7);
+    await expect(location.getByRole("listitem")).toHaveCount(9);
     const more = page.getByRole("region", { name: "Explora más" });
     await more
       .getByRole("link", { name: /Puente Medieval/ })
@@ -124,12 +124,44 @@ test.describe("places", () => {
     await expect(page.getByRole("heading", { level: 2 })).toHaveText("Puente Medieval");
   });
 
+  test("scrolls to the story from the visible hint, which then steps aside", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await openModel(page, "/lugar/catedral");
+    const hint = page.getByRole("button", { name: "Desliza para explorar" });
+    await expect(hint).toBeVisible();
+    await hint.click();
+    await expect(page.getByRole("region", { name: "Historia" })).toBeInViewport();
+    await expect(hint).toBeHidden();
+  });
+
+  test("keeps the place in view beside every chapter, and turns the camera round it", async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, "On a phone the chapters scroll over the lower half of the screen");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await openModel(page, "/lugar/catedral");
+    const first = await cameraState(page);
+    for (const chapter of ["Fotografías", "Ubicación", "Fuentes"]) {
+      await page.getByRole("region", { name: chapter }).scrollIntoViewIfNeeded();
+      await expect.poll(async () => (await cameraState(page)).position).not.toEqual(first.position);
+      const marker = await markerAt(page, "cathedral");
+      if (marker === null) throw new Error(`The Catedral has no marker beside ${chapter}`);
+      const covered = await page.evaluate(({ x, y }) => {
+        const hit = document.elementFromPoint(x, y);
+        return hit !== null && hit.tagName !== "CANVAS" && hit.closest("section") !== hit;
+      }, marker);
+      expect(covered, chapter).toBe(false);
+    }
+  });
+
   test("shows the not found page for a place that does not exist", async ({ page }) => {
     await page.goto("/lugar/torre-de-babel");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Esta calle no aparece en el plano");
   });
 
   test("loads the photos of the place, each with its credit, and cites the sources", async ({ page }) => {
+    test.slow();
     await page.emulateMedia({ reducedMotion: "reduce" });
     await openModel(page, "/pt/local/convento-madre-de-dios");
     const card = page.getByRole("article", { name: "Convento da Madre de Dios" });

@@ -36,6 +36,21 @@ describe("storks", () => {
     }
   });
 
+  it("stay on the nest at night, after finishing a flight begun before nightfall", () => {
+    for (const stork of storks) {
+      const rest = stork.period - stork.flight;
+      const start = stork.period * 3 - stork.offset;
+      const quiet = start + rest / 2;
+      expect(storkAt(stork, quiet + stork.period * 4, quiet).flying).toBe(false);
+      expect(storkAt(stork, quiet - 1, quiet).flying).toBe(false);
+      const airborne = start + rest + stork.flight / 2;
+      expect(storkAt(stork, airborne + 1, airborne).flying).toBe(true);
+      expect(storkAt(stork, start + stork.period + 0.5, airborne).flying).toBe(false);
+      expect(storkAt(stork, start + stork.period * 2 + rest + 1, airborne).flying).toBe(false);
+      expect(storkAt(stork, start + stork.period * 2 + rest + 1, null).flying).toBe(true);
+    }
+  });
+
   it("flap hard taking off and landing, and glide in between", () => {
     const stork = storks[0] as (typeof storks)[number];
     const rest = stork.period - stork.flight;

@@ -28,8 +28,8 @@ describe("LandmarkView", () => {
     const title = screen.getByRole("heading", { level: 2, name: "Castillo de Coria" });
     await expect.element(title).toHaveFocus();
     await expect.element(screen.getByText("Defensivo").first()).toBeVisible();
-    await expect.element(screen.getByText("02 / 08")).toBeVisible();
-    await expect.element(screen.getByText("Lugar 02 de 08")).toBeInTheDocument();
+    await expect.element(screen.getByText("02 / 10")).toBeVisible();
+    await expect.element(screen.getByText("Lugar 02 de 10")).toBeInTheDocument();
     await expect.element(screen.getByText(/Siglo XV$/)).toBeVisible();
   });
 
@@ -49,7 +49,7 @@ describe("LandmarkView", () => {
     ]);
   });
 
-  it("lists the other seven places by distance and links each one", async () => {
+  it("lists the other nine places by distance and links each one", async () => {
     const screen = await inLocale(
       "en",
       "/en/place/cathedral",
@@ -57,11 +57,11 @@ describe("LandmarkView", () => {
     );
     const location = screen.getByRole("region", { name: "Location" });
     const rows = [...location.element().querySelectorAll("ol li")];
-    expect(rows).toHaveLength(7);
+    expect(rows).toHaveLength(9);
     const metres = rows.map((row) => Number(/(\d+) m/.exec(row.textContent)?.[1]));
     expect(metres).toEqual([...metres].sort((a, b) => a - b));
     const more = screen.getByRole("region", { name: "Explore more" });
-    expect(more.element().querySelectorAll("ul a")).toHaveLength(7);
+    expect(more.element().querySelectorAll("ul a")).toHaveLength(9);
     await expect
       .element(more.getByRole("link", { name: /Coria Castle/ }).first())
       .toHaveAttribute("href", "/en/place/castle");
@@ -74,7 +74,7 @@ describe("LandmarkView", () => {
       <LandmarkView id="cathedral" photos={photosOf("cathedral")} />,
     );
     const tour = screen.getByRole("navigation", { name: "Tour of the places" });
-    await expect.element(tour.getByRole("link").first()).toHaveAttribute("href", "/en/place/santiago-church");
+    await expect.element(tour.getByRole("link").first()).toHaveAttribute("href", "/en/place/episcopal-jail");
     await expect.element(tour.getByRole("link").last()).toHaveAttribute("href", "/en/place/castle");
     await expect
       .element(screen.getByRole("link", { name: /Back to the town/ }))
