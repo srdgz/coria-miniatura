@@ -31,6 +31,7 @@ Cobertura mínima del **100 %** en `domain`, exigida por Vitest. Ejemplos:
 - `view`: la luz sigue al sol, y una elección de la persona dura justo hasta el siguiente amanecer o anochecer.
 - `camera`: el encuadre de cada lugar deja el lugar dentro de la vista y la cámara por encima del terreno.
 - `landmarks` y `camera`: dos marcadores a menos de un marcador de distancia se agrupan, también en cadena, y la cámara se acerca lo justo para separar el par más cercano.
+- `seo`: cada ruta tiene su título y su descripción en su idioma, un `canonical` absoluto y `hreflang` recíprocos con los otros idiomas.
 - `view`: las teclas de la cámara, y la resolución baja de 2 a 1,5 y a 1 antes de quitar el rayado.
 - `theme`: los pares de colores de texto de la interfaz cumplen el contraste AA (4,5 : 1) y los de elementos gráficos, 3 : 1.
 
@@ -82,6 +83,9 @@ Contra el build de producción con `?prueba`:
 - Hacer clic sobre la maqueta en la posición proyectada de un lugar y comprobar que se abre su ficha.
 - Cambiar a Noche y comprobar el estado de la escena.
 - Un slug inexistente muestra la 404.
+- El HTML de la portada, de una ficha y de «Acerca de», pedido sin JavaScript, trae su título, su descripción, su imagen y sus alternativas en los tres idiomas.
+- «Acerca de» carga en los tres idiomas y enlaza al repositorio.
+- Cada imagen de `public/og/` existe y mide 1200 × 630.
 - Sin WebGL (Chromium con `--disable-gpu --disable-webgl`) se ve la imagen fija y las fichas funcionan.
 - axe sin errores en todas las pantallas.
 - La consola no muestra errores de compilación de shaders en ningún navegador.

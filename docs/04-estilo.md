@@ -204,7 +204,8 @@ Sigue la referencia:
 - **Móvil en horizontal**: la página del lugar va a un lado, como en el ordenador.
 - **Zoom** + y − abajo a la derecha, y debajo el botón redondo de pausa de la vida.
 - **Hora de Coria** junto al interruptor de luz, en mono.
-- **Acerca de** en un diálogo modal.
+- **Acerca de** es una página encima de la maqueta, con la misma forma que la de un lugar.
+- **Imagen para compartir**: 1200 × 630, la maqueta en su encuadre sobre el papel, sin controles, y a la izquierda el nombre en Newsreader: «Coria» y el subtítulo en la portada, el nombre del lugar y «Coria en miniatura» en cada ficha.
 
 ### Pantalla de carga
 

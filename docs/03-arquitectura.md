@@ -29,7 +29,10 @@ No se usa GSAP: `CameraControls` ya hace los vuelos de cámara con suavizado, y 
 
 ```
 scripts/
-└── data/                  Proceso del plano y del relieve: fetch, build y photos (ver 02 · Plano y datos)
+├── data/                  Proceso del plano y del relieve: fetch, build y photos (ver 02 · Plano y datos)
+├── prerender.ts           Tras el build: un HTML por ruta con sus cabeceras, sitemap.xml y robots.txt
+├── media.ts               A mano: imágenes para compartir y capturas y GIF del README
+└── check-bundle.ts        Peso del build frente al presupuesto
 
 src/
 ├── domain/                TypeScript puro: sin React, sin Three.js, sin navegador
@@ -41,6 +44,7 @@ src/
 │   ├── life/              Rutas sobre el grafo de calles, paseantes, coches y vuelo de cigüeñas
 │   ├── sky/               Posición del sol para Coria, amanecer y anochecer
 │   ├── camera/            Encuadres: vista general, vista de cada lugar y límites de la cámara
+│   ├── seo/               Cabeceras de cada ruta: título, descripción, canonical, hreflang y Open Graph
 │   └── random.ts          Generador aleatorio con semilla, para que todo sea reproducible
 ├── data/                  Datos generados (city, terrain, photos); nunca se editan a mano
 ├── content/               Textos de la interfaz, fichas y créditos
@@ -63,7 +67,8 @@ src/
 │   ├── night/             Paso de día a noche y farolas
 │   └── materials/         Papel, tinta, rayado y aguada: los fragmentos GLSL y los materiales que los usan
 ├── ui/                    Componentes de interfaz normales (DOM)
-│   ├── layout/            Barra superior, menús de lugares e idioma, interruptor de luz, hora de Coria y «Acerca de»
+│   ├── layout/            Barra superior, menús de lugares e idioma, interruptor de luz y hora de Coria
+│   ├── about/             Página «Acerca de»: proceso, créditos y licencias
 │   ├── controls/          Desplegable accesible y estilos comunes de los controles
 │   ├── city/              Leyenda, «Explora la ciudad», ayuda, zoom y pausa de la vista general
 │   ├── landmark-view/     Página de un lugar: portada, capítulos, fotos, ubicación, explora más y fuentes

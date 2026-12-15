@@ -106,11 +106,46 @@ Ya están de fases anteriores: el modo sin WebGL, el movimiento reducido (la cá
 
 ## Fase 6 · Publicación (`feat/launch`)
 
-- Página `/acerca` con el proceso, créditos y licencias.
-- Imagen para compartir (Open Graph) en cada idioma, y título, descripción y enlaces `hreflang` por ficha.
-- Revisión de los textos en inglés y portugués por una persona nativa, si es posible.
-- README con capturas y un GIF de la maqueta.
-- **Criterio de hecho:** publicada en Vercel y el enlace se ve bien al compartirlo.
+Ya están: la publicación en Vercel con cada push a `main` (https://coria-miniatura.vercel.app), el diálogo «Acerca de» y el título de la pestaña en cada pantalla. Falta lo que ve quien recibe el enlace. WhatsApp, LinkedIn y los buscadores leen el HTML sin ejecutar JavaScript, y hoy todas las URL devuelven el mismo HTML, sin título ni imagen.
+
+**Página «Acerca de»**
+
+- `/acerca`, `/en/about` y `/pt/sobre`, con la maqueta detrás y una página encima con la misma forma que la de un lugar.
+- Cuenta qué es la maqueta y cómo se hizo: el plano de OpenStreetMap, el relieve del IGN, los lugares modelados a mano y el estilo de plano antiguo.
+- Créditos y licencias: código MIT, plano ODbL, relieve CC BY 4.0 y cada foto con su autor y su licencia. Enlaza al repositorio.
+- «Acerca de» en la barra superior y los créditos cortos del pie llevan a esta página. El diálogo desaparece.
+
+**Cabeceras para compartir**
+
+- Al construir, un script escribe un HTML por ruta: maqueta, «Acerca de» y los 8 lugares en los 3 idiomas, 30 en total. Cada uno lleva su `lang`, título, descripción, `canonical`, enlaces `hreflang` a los otros idiomas (y `x-default` al español) y las etiquetas Open Graph y de Twitter.
+- Vercel sirve esos ficheros antes de redirigir el resto a `index.html`.
+- La lógica de las cabeceras va en `domain/seo`, pura y con tests; el script solo reúne los textos y escribe los ficheros.
+- La dirección base es una sola constante, para cambiarla si llega un dominio propio.
+- `sitemap.xml` con las 30 URL y sus alternativas por idioma, y `robots.txt`.
+
+**Imágenes para compartir**
+
+- 1200 × 630 px en JPEG: una de la maqueta y una por lugar en cada idioma, 27 en total. «Acerca de» usa la de la maqueta.
+- Cada lugar sale en su encuadre, con su nombre en Newsreader a la izquierda.
+- Las genera `npm run media` con Playwright sobre la build, con la GPU del ordenador, y se guardan en `public/og/`. Se regeneran a mano cuando cambia la maqueta.
+
+**README**
+
+- Enlace a la web, una captura de día, otra de noche, otra del móvil y un GIF corto de la cámara girando, generados por el mismo `npm run media`.
+- Qué es, cómo se hizo, stack, comandos, créditos y licencias.
+
+**Textos**
+
+- Revisión del inglés y el portugués por una persona nativa, si es posible. La coordinas tú y no bloquea la fase.
+
+**Tests y CI**
+
+- Lógica: las cabeceras de cada ruta, con el título y la descripción en su idioma, el `canonical` absoluto y los `hreflang` recíprocos.
+- Recorridos: el HTML de la portada, de una ficha y de «Acerca de», pedido sin JavaScript, trae su título, su imagen y sus alternativas en los tres idiomas. «Acerca de» carga, enlaza al repositorio y pasa axe en los tres idiomas.
+- Cada imagen de `public/og/` existe y mide 1200 × 630.
+- Lighthouse sigue en 100 en SEO.
+
+**Criterio de hecho:** publicada en Vercel desde `main`, y el enlace a la portada y a una ficha se ve con su imagen y su título al compartirlo en WhatsApp y en LinkedIn (lo pruebas tú). También queda pendiente la prueba de la fase 5 en un móvil real.
 
 ## Fase 7 · Opcionales
 

@@ -25,7 +25,7 @@ Rutas en español. Las de inglés y portugués llevan el prefijo `/en` o `/pt` y
 | -------------- | ------------------------------------------------------------------------ |
 | `/`            | La maqueta, la barra superior, la leyenda, «Explora la ciudad» y el zoom |
 | `/lugar/:slug` | La maqueta con la cámara en el lugar y su página por encima              |
-| «Acerca de»    | Diálogo desde la barra superior: qué es, cómo se hizo y créditos         |
+| `/acerca`      | Página encima de la maqueta: qué es, cómo se hizo, créditos y licencias  |
 | Cualquier otra | Página 404 que vuelve a la maqueta                                       |
 
 ### Página de un lugar

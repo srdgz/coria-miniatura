@@ -82,7 +82,7 @@ La referencia busca fotos en Wikipedia cada vez que se abre una ficha. Aquí se 
 
 ### D-10 · Vite + React, sin Next.js — Aprobada (10/12/2026)
 
-Todo el contenido vive en un canvas que solo existe en el navegador, así que el renderizado en servidor no aporta nada. Una SPA con Vite es más ligera, arranca antes y se publica como sitio estático. Las fichas ponen su `<title>`, su descripción y sus enlaces `hreflang` con el soporte nativo de React 19.
+Todo el contenido vive en un canvas que solo existe en el navegador, así que el renderizado en servidor no aporta nada. Una SPA con Vite es más ligera, arranca antes y se publica como sitio estático. El título de la pestaña lo pone React 19 al navegar. Lo que leen los buscadores y las redes sociales va en un HTML estático por ruta (ver D-23).
 
 ### D-11 · React Three Fiber + drei — Aprobada (10/12/2026)
 
@@ -125,7 +125,7 @@ React Router 8 en modo de datos. El español no lleva prefijo, y el inglés y el
 | Lugar    | `/lugar/catedral` | `/en/place/cathedral` | `/pt/local/catedral` |
 | Acerca   | `/acerca`         | `/en/about`           | `/pt/sobre`          |
 
-Vercel redirige todo a `index.html`. La URL es la fuente de verdad del idioma y del lugar abierto. Al cambiar de idioma se va a la misma pantalla en el otro idioma, sin mover la cámara.
+Vercel sirve el HTML de cada ruta (ver D-23) y redirige el resto a `index.html`. La URL es la fuente de verdad del idioma y del lugar abierto. Al cambiar de idioma se va a la misma pantalla en el otro idioma, sin mover la cámara.
 
 ### D-16 · Zustand para el estado compartido — Aprobada (10/12/2026)
 
@@ -169,3 +169,7 @@ Para tres idiomas y unos pocos cientos de textos no hace falta i18next ni react-
 - Números, fechas y plurales con las APIs `Intl` del navegador.
 - El idioma sale de la URL. En la primera visita a `/` se propone el del navegador con un aviso discreto, sin redirigir a la fuerza, y la elección se guarda en `localStorage`.
 - El español va en el paquete principal porque es el idioma por defecto. El inglés y el portugués se cargan con `import()` dinámico en el loader de su ruta, así que quien visita en español no los descarga.
+
+### D-23 · Cabeceras estáticas por ruta, generadas al construir — Aprobada (15/12/2026)
+
+WhatsApp, LinkedIn y otras redes leen el título, la descripción y la imagen del HTML sin ejecutar JavaScript, así que lo que pone React no les llega. Al construir, un script copia `index.html` una vez por ruta con su `lang`, título, descripción, `canonical`, `hreflang` y etiquetas Open Graph y de Twitter. No es renderizado en servidor: la página sigue vacía hasta que carga la aplicación, que es lo mismo que hoy. Las imágenes se generan aparte, a mano, porque necesitan la GPU del ordenador y cambian poco.
