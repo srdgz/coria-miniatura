@@ -117,15 +117,15 @@ Ya están: la publicación en Vercel con cada push a `main` (https://coria-minia
 
 **Cabeceras para compartir**
 
-- Al construir, un script escribe un HTML por ruta: maqueta, «Acerca de» y los 8 lugares en los 3 idiomas, 30 en total. Cada uno lleva su `lang`, título, descripción, `canonical`, enlaces `hreflang` a los otros idiomas (y `x-default` al español) y las etiquetas Open Graph y de Twitter.
+- Al construir, un script escribe un HTML por ruta: maqueta, «Acerca de» y los 10 lugares en los 3 idiomas, 36 en total. Cada uno lleva su `lang`, título, descripción, `canonical`, enlaces `hreflang` a los otros idiomas (y `x-default` al español) y las etiquetas Open Graph y de Twitter.
 - Vercel sirve esos ficheros antes de redirigir el resto a `index.html`.
 - La lógica de las cabeceras va en `domain/seo`, pura y con tests; el script solo reúne los textos y escribe los ficheros.
 - La dirección base es una sola constante, para cambiarla si llega un dominio propio.
-- `sitemap.xml` con las 30 URL y sus alternativas por idioma, y `robots.txt`.
+- `sitemap.xml` con las 36 URL y sus alternativas por idioma, y `robots.txt`.
 
 **Imágenes para compartir**
 
-- 1200 × 630 px en JPEG: una de la maqueta y una por lugar en cada idioma, 27 en total. «Acerca de» usa la de la maqueta.
+- 1200 × 630 px en JPEG: una de la maqueta y una por lugar en cada idioma, 33 en total. «Acerca de» usa la de la maqueta.
 - Cada lugar sale en su encuadre, con su nombre en Newsreader a la izquierda.
 - Las genera `npm run media` con Playwright sobre la build, con la GPU del ordenador, y se guardan en `public/og/`. Se regeneran a mano cuando cambia la maqueta.
 
@@ -137,6 +137,18 @@ Ya están: la publicación en Vercel con cada push a `main` (https://coria-minia
 **Textos**
 
 - Revisión del inglés y el portugués por una persona nativa, si es posible. La coordinas tú y no bloquea la fase.
+
+**Más vida y detalle en la maqueta**
+
+- Coches por toda la ciudad de fuera de la muralla, unos 16, con forma de coche de juguete y alguna furgoneta. No pasan por el Puente Medieval; algunas personas sí.
+- Los 7 semáforos reales, con su ciclo, y los coches parando en rojo.
+- Farolas de pie en las plazas y las calles anchas, y faroles en la fachada en las calles estrechas, como en la plaza del Rollo y la calle de la Corredera.
+- La Catedral iluminada de noche.
+- Las cigüeñas no vuelan de noche.
+- Los dos miradores junto a la Catedral, con su barandilla de hierro.
+- Dos lugares nuevos, el Seminario Conciliar y la Cárcel Episcopal, modelados en código, con su ficha en los tres idiomas contrastada con fuentes, sus fotos de Commons y su imagen para compartir. Pasan a ser 10.
+- Página de un lugar sin hoja opaca: todos los capítulos son tarjetas que dejan ver la maqueta, entran con movimiento y la cámara gira un poco en cada uno. «Desliza para explorar» se convierte en una pastilla visible que lleva al siguiente capítulo.
+- Las capturas de referencia y las imágenes para compartir se regeneran al final.
 
 **Tests y CI**
 

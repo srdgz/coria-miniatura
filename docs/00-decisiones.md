@@ -95,7 +95,7 @@ Un script descarga los datos de OpenStreetMap (Overpass) y el relieve del IGN (W
 ### D-13 · Edificios del plano y lugares modelados en código — Aprobada (10/12/2026)
 
 - Los ~370 edificios se generan a partir de su planta real en OpenStreetMap, con su altura cuando está registrada y una estimación cuando no.
-- Los 8 lugares destacados se modelan **en código** como componentes propios, con más detalle, igual que la referencia. Así no hace falta Blender y todo se puede revisar en el repositorio.
+- Los 10 lugares destacados se modelan **en código** como componentes propios, con más detalle, igual que la referencia. Así no hace falta Blender y todo se puede revisar en el repositorio.
 - Si algún lugar necesita más detalle del que es razonable hacer en código, se valora un modelo GLB para ese lugar concreto.
 
 ### D-14 · Terreno: relieve real del IGN — Aprobada (10/12/2026)
@@ -173,3 +173,11 @@ Para tres idiomas y unos pocos cientos de textos no hace falta i18next ni react-
 ### D-23 · Cabeceras estáticas por ruta, generadas al construir — Aprobada (15/12/2026)
 
 WhatsApp, LinkedIn y otras redes leen el título, la descripción y la imagen del HTML sin ejecutar JavaScript, así que lo que pone React no les llega. Al construir, un script copia `index.html` una vez por ruta con su `lang`, título, descripción, `canonical`, `hreflang` y etiquetas Open Graph y de Twitter. No es renderizado en servidor: la página sigue vacía hasta que carga la aplicación, que es lo mismo que hoy. Las imágenes se generan aparte, a mano, porque necesitan la GPU del ordenador y cambian poco.
+
+### D-24 · Semáforos y miradores de OpenStreetMap, farolas por cálculo — Aprobada (15/12/2026)
+
+OpenStreetMap tiene registrados 7 semáforos en la maqueta: en el cruce de la avenida de Extremadura con la avenida del Puente Nuevo y la calle Cáceres, al nordeste de la muralla, y uno más en la avenida del Puente Nuevo. Se usan tal cual, con su posición real. Los miradores a los lados de la Catedral también están: «Mirador de la Catedral» y «Paisajes del Valle del Alagón» (`tourism=viewpoint`), a 10–14 m de los cortes de la muralla. En cambio, solo hay 2 farolas registradas, así que las farolas se siguen colocando por cálculo, ahora con dos modelos según la calle.
+
+### D-25 · Coches que paran en rojo, sin perder la posición en función del tiempo — Aprobada (15/12/2026)
+
+Hoy la posición de cada persona, coche y cigüeña es una función pura del tiempo de la vida, y eso permite congelar la escena con `?prueba` y comprobarla en los tests. Los semáforos siguen un ciclo fijo que también depende solo de ese tiempo, y cada coche calcula su avance con las paradas en rojo que le tocan por el camino. Así el mismo instante da siempre la misma escena, con o sin semáforos.

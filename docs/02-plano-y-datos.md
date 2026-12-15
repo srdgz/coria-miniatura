@@ -41,6 +41,8 @@ npm run data:build   data/raw → src/data/city/coria.city.json + src/data/terra
 npm run data:photos  Commons → src/data/photos/*.webp + photos.json
 ```
 
+La consulta a Overpass pide también los semáforos (`highway=traffic_signals` y `crossing=traffic_signals`); los miradores ya llegan con `tourism`. `data:build` los guarda en `coria.city.json` como dos listas de puntos, `signals` y `viewpoints`.
+
 Los datos en bruto se guardan en el repositorio para que `data:build` sea reproducible sin conexión y para que los tests trabajen con datos reales. El GeoTIFF del relieve pesa unos 64 KB.
 
 ### Pasos de `data:build`

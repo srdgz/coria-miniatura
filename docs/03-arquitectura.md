@@ -37,11 +37,11 @@ scripts/
 src/
 ├── domain/                TypeScript puro: sin React, sin Three.js, sin navegador
 │   ├── geo/               Proyección a metros, polígonos, simplificación y área
-│   ├── city/              Tipos de CityData, alturas, tejados y ancho de calles
+│   ├── city/              Tipos de CityData, alturas, tejados, ancho de calles, farolas (de pie o de pared) y barandillas de los miradores
 │   ├── terrain/           Lectura de la malla de alturas e interpolación bilineal en cualquier punto
 │   ├── landmarks/         Catálogo de lugares con id estable, categorías, orden y navegación anterior/siguiente
 │   ├── i18n/              Idiomas admitidos, slugs y rutas traducidas, y paso de una URL a su equivalente en otro idioma
-│   ├── life/              Rutas sobre el grafo de calles, paseantes, coches y vuelo de cigüeñas
+│   ├── life/              Rutas sobre el grafo de calles, paseantes, coches, semáforos y vuelo de cigüeñas
 │   ├── sky/               Posición del sol para Coria, amanecer y anochecer
 │   ├── camera/            Encuadres: vista general, vista de cada lugar y límites de la cámara
 │   ├── seo/               Cabeceras de cada ruta: título, descripción, canonical, hreflang y Open Graph
@@ -64,7 +64,8 @@ src/
 │   ├── camera/            CameraRig: sincroniza la URL y el store con CameraControls
 │   ├── interaction/       Paso del ratón, clic y teclado sobre la maqueta
 │   ├── cartography/       Rótulos de calles
-│   ├── night/             Paso de día a noche y farolas
+│   ├── night/             Paso de día a noche y luz de la Catedral
+│   ├── street/            Farolas, semáforos y barandillas, instanciados
 │   └── materials/         Papel, tinta, rayado y aguada: los fragmentos GLSL y los materiales que los usan
 ├── ui/                    Componentes de interfaz normales (DOM)
 │   ├── layout/            Barra superior, menús de lugares e idioma, interruptor de luz y hora de Coria
@@ -116,6 +117,8 @@ Se comprueban con `eslint-plugin-boundaries`, así que el CI falla si alguien la
 - La interfaz cambia sus variables CSS; la maqueta funde un uniforme compartido por todos los materiales (`nightUniform`), sin recompilar shaders. Las ventanas se encienden según ese mismo uniforme, cada una con su umbral, así que se van encendiendo poco a poco; de lejos cada fachada aporta solo la luz que cubren sus ventanas.
 - El zoom y el reinicio de la vista llegan a `CameraRig` como peticiones en el store (`viewRequest`).
 - `domain/life` da la posición de cada persona, coche y cigüeña como función pura del tiempo: cada una recorre un circuito cerrado sacado con semilla del grafo de calles (o un vuelo circular desde su nido), así que la misma semilla da siempre el mismo recorrido. `scene/life` aplica esas posiciones en un `useFrame` por sistema, sobre `InstancedMesh`.
+- La red de coches junta todas las calles con tráfico de fuera de la muralla, también las de convivencia y los puentes de la carretera, y reparte los coches entre sus trozos según su longitud. Los semáforos (`domain/life/signals`) tienen un ciclo fijo en función del tiempo de la vida, y cada coche calcula su avance con las paradas en rojo de su recorrido (ver D-25).
+- Las cigüeñas reciben la hora del último anochecer en el tiempo de la vida: si a esa hora estaban volando, terminan el vuelo; después se quedan en el nido hasta que vuelve el día.
 - Los habitantes no reciben clics. El reloj de la vida (`lifeClock`) se para con la pausa.
 
 ## Rendimiento
