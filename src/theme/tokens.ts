@@ -189,6 +189,7 @@ export const camera = {
     closeMargin: 1.05,
     minDistanceM: 110,
     orbitDegPerSecond: 8,
+    chapterSwing: { turnDeg: 14, swayDeg: -5 },
     smoothTime: 0.55,
   },
 } as const;

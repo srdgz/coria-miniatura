@@ -19,6 +19,8 @@ export type AppState = {
   setOpenLandmark: (id: LandmarkId | null) => void;
   exploring: boolean;
   setExploring: (exploring: boolean) => void;
+  placeChapter: number;
+  setPlaceChapter: (placeChapter: number) => void;
   coveredView: CoveredView;
   setCoveredView: (covered: CoveredView) => void;
   requestedLandmark: LandmarkId | null;
@@ -73,11 +75,17 @@ export const useAppStore = create<AppState>()((set) => ({
   },
   openLandmark: null,
   setOpenLandmark: (openLandmark) => {
-    set((state) => (state.openLandmark === openLandmark ? state : { openLandmark, exploring: false }));
+    set((state) =>
+      state.openLandmark === openLandmark ? state : { openLandmark, exploring: false, placeChapter: 0 },
+    );
   },
   exploring: false,
   setExploring: (exploring) => {
     set({ exploring });
+  },
+  placeChapter: 0,
+  setPlaceChapter: (placeChapter) => {
+    set({ placeChapter });
   },
   coveredView: UNCOVERED,
   setCoveredView: (coveredView) => {

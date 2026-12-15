@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   boxCorners,
+  chapterAngles,
   overviewFraming,
   placeElevationDeg,
   placeFraming,
@@ -160,5 +161,16 @@ describe("placeElevationDeg", () => {
     const box = { minX: 0, maxX: 10, minZ: 0, maxZ: 10, bottom: 250, top: 250.3 };
     expect(placeElevationDeg(box, 34, 58)).toBe(58);
     expect(placeElevationDeg({ ...box, top: 270 }, 34, 58)).toBe(34);
+  });
+});
+
+describe("chapterAngles", () => {
+  const swing = { turnDeg: 14, swayDeg: -5 };
+
+  it("keeps the first chapter's view and turns round the place a little more with each chapter", () => {
+    const base = { azimuthDeg: 30, elevationDeg: 34 };
+    expect(chapterAngles(base, 0, swing)).toEqual(base);
+    expect(chapterAngles(base, 1, swing)).toEqual({ azimuthDeg: 44, elevationDeg: 29 });
+    expect(chapterAngles(base, 2, swing)).toEqual({ azimuthDeg: 58, elevationDeg: 34 });
   });
 });

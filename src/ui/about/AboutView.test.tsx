@@ -38,7 +38,7 @@ describe("AboutView", () => {
     const screen = await inLocale("es", "/acerca", <AboutView photosOf={photosOf} />);
     const title = screen.getByRole("heading", { level: 2, name: "Acerca de la maqueta" });
     await expect.element(title).toHaveFocus();
-    for (const name of ["El plano y el relieve", "Los ocho lugares", "El estilo", "Lo que no es"])
+    for (const name of ["El plano y el relieve", "Los diez lugares", "El estilo", "Lo que no es"])
       await expect.element(screen.getByRole("heading", { level: 3, name })).toBeInTheDocument();
     await expect
       .element(screen.getByRole("link", { name: /Ver el código en GitHub/ }))

@@ -179,3 +179,16 @@ export const FLAT_PLACE_M = 3;
 export function placeElevationDeg(box: PlaceInput["box"], standing: number, flat: number): number {
   return box.top - box.bottom < FLAT_PLACE_M ? flat : standing;
 }
+
+export type ChapterSwing = { readonly turnDeg: number; readonly swayDeg: number };
+
+export function chapterAngles(
+  angles: { readonly azimuthDeg: number; readonly elevationDeg: number },
+  chapter: number,
+  swing: ChapterSwing,
+): { azimuthDeg: number; elevationDeg: number } {
+  return {
+    azimuthDeg: angles.azimuthDeg + swing.turnDeg * chapter,
+    elevationDeg: angles.elevationDeg + (chapter % 2 === 1 ? swing.swayDeg : 0),
+  };
+}

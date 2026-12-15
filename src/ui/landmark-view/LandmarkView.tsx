@@ -24,6 +24,12 @@ import styles from "./LandmarkView.module.css";
 import { useCoveredView } from "./useCoveredView.ts";
 
 const twoDigits = (value: number) => String(value).padStart(2, "0");
+const HINT_HIDE_PX = 24;
+
+function scrollToChapter(id: string | undefined) {
+  if (id === undefined) return;
+  document.getElementById(id)?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth" });
+}
 
 function NewTab({ label }: { readonly label: string }) {
   return <span className={styles.hidden}> {label}</span>;
@@ -41,6 +47,23 @@ function ChapterNav({
   readonly label: string;
 }) {
   const [active, setActive] = useState(chapters[0]?.id ?? "");
+  const setPlaceChapter = useAppStore((state) => state.setPlaceChapter);
+
+  useEffect(() => {
+    setPlaceChapter(
+      Math.max(
+        0,
+        chapters.findIndex((chapter) => chapter.id === active),
+      ),
+    );
+  }, [active, chapters, setPlaceChapter]);
+
+  useEffect(
+    () => () => {
+      setPlaceChapter(0);
+    },
+    [setPlaceChapter],
+  );
 
   useEffect(() => {
     const root = scroller.current;
@@ -71,9 +94,7 @@ function ChapterNav({
               className={styles.chapterDot}
               aria-current={active === chapter.id ? "step" : undefined}
               onClick={() => {
-                document
-                  .getElementById(chapter.id)
-                  ?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth" });
+                scrollToChapter(chapter.id);
               }}
             >
               <span className={styles.chapterLabel}>{chapter.label}</span>
@@ -93,6 +114,7 @@ export function LandmarkView({ id, photos }: { readonly id: LandmarkId; readonly
   const heading = useRef<HTMLHeadingElement>(null);
   const exploring = useAppStore((state) => state.exploring);
   const setExploring = useAppStore((state) => state.setExploring);
+  const [hinting, setHinting] = useState(true);
   const landmark = landmarkById(id);
   const sheet = ui.sheets[id];
   const { lead, rest } = splitLead(sheet.text);
@@ -141,7 +163,15 @@ export function LandmarkView({ id, photos }: { readonly id: LandmarkId; readonly
   };
 
   return (
-    <article ref={scroller} className={styles.view} aria-label={name} style={pigment}>
+    <article
+      ref={scroller}
+      className={styles.view}
+      aria-label={name}
+      style={pigment}
+      onScroll={(event) => {
+        setHinting(event.currentTarget.scrollTop < HINT_HIDE_PX);
+      }}
+    >
       <section id="chapter-intro" className={styles.intro}>
         <div ref={intro} className={styles.introText}>
           <p className={`${controls.mono} ${styles.kicker}`}>
@@ -185,9 +215,18 @@ export function LandmarkView({ id, photos }: { readonly id: LandmarkId; readonly
             </a>
           </div>
         </div>
-        <p className={`${controls.mono} ${styles.scrollHint}`} aria-hidden="true">
-          {ui.landmark.scroll} ↓
-        </p>
+        <button
+          type="button"
+          className={`${controls.mono} ${styles.scrollHint}`}
+          data-hidden={!hinting}
+          aria-hidden={!hinting}
+          tabIndex={hinting ? 0 : -1}
+          onClick={() => {
+            scrollToChapter(chapters[1]?.id);
+          }}
+        >
+          {ui.landmark.scroll} <span aria-hidden="true">↓</span>
+        </button>
       </section>
 
       {rest !== "" && (
@@ -217,10 +256,10 @@ export function LandmarkView({ id, photos }: { readonly id: LandmarkId; readonly
         </div>
       </section>
 
-      <div className={styles.sheet}>
-        <section id="chapter-gallery" className={styles.block} aria-label={ui.landmark.gallery}>
+      <section id="chapter-gallery" className={styles.chapter} aria-label={ui.landmark.gallery}>
+        <div className={styles.card}>
           <p className={`${controls.mono} ${styles.chapterKicker}`}>{chapterKicker(ui.landmark.gallery)}</p>
-          <h3 className={styles.blockTitle}>{ui.landmark.gallery}</h3>
+          <h3 className={styles.cardTitle}>{ui.landmark.gallery}</h3>
           <div className={styles.gallery}>
             {photos.map((photo, index) => (
               <figure key={photo.image} className={styles.photo}>
@@ -251,11 +290,13 @@ export function LandmarkView({ id, photos }: { readonly id: LandmarkId; readonly
               </figure>
             ))}
           </div>
-        </section>
+        </div>
+      </section>
 
-        <section id="chapter-location" className={styles.block} aria-label={ui.landmark.location}>
+      <section id="chapter-location" className={styles.chapter} aria-label={ui.landmark.location}>
+        <div className={styles.card}>
           <p className={`${controls.mono} ${styles.chapterKicker}`}>{chapterKicker(ui.landmark.location)}</p>
-          <h3 className={styles.blockTitle}>{ui.landmark.location}</h3>
+          <h3 className={styles.cardTitle}>{ui.landmark.location}</h3>
           <div className={styles.location}>
             <LocationMap id={id} />
             <div>
@@ -288,13 +329,15 @@ export function LandmarkView({ id, photos }: { readonly id: LandmarkId; readonly
               </a>
             </div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        <section id="chapter-more" className={styles.block} aria-label={ui.landmark.exploreMore}>
+      <section id="chapter-more" className={styles.chapter} aria-label={ui.landmark.exploreMore}>
+        <div className={styles.card}>
           <p className={`${controls.mono} ${styles.chapterKicker}`}>
             {chapterKicker(ui.landmark.exploreMore)}
           </p>
-          <h3 className={styles.blockTitle}>{ui.landmark.exploreMore}</h3>
+          <h3 className={styles.cardTitle}>{ui.landmark.exploreMore}</h3>
           <ul className={styles.more}>
             {others.map((other) => {
               const category = landmarkById(other.id).category;
@@ -333,11 +376,13 @@ export function LandmarkView({ id, photos }: { readonly id: LandmarkId; readonly
               <span className={styles.stepName}>{ui.places.names[next]}</span>
             </Link>
           </nav>
-        </section>
+        </div>
+      </section>
 
-        <section id="chapter-sources" className={styles.block} aria-label={ui.landmark.sources}>
+      <section id="chapter-sources" className={styles.chapter} aria-label={ui.landmark.sources}>
+        <div className={styles.card}>
           <p className={`${controls.mono} ${styles.chapterKicker}`}>{chapterKicker(ui.landmark.sources)}</p>
-          <h3 className={styles.blockTitle}>{ui.landmark.sources}</h3>
+          <h3 className={styles.cardTitle}>{ui.landmark.sources}</h3>
           <ol className={styles.sources}>
             {SOURCES[id].map((source) => (
               <li key={source.url}>
@@ -353,8 +398,8 @@ export function LandmarkView({ id, photos }: { readonly id: LandmarkId; readonly
             <span aria-hidden="true">←</span> {ui.landmark.back}
           </Link>
           <p className={styles.credits}>{ui.credits}</p>
-        </section>
-      </div>
+        </div>
+      </section>
       <ChapterNav chapters={chapters} scroller={scroller} label={ui.landmark.chapters} />
     </article>
   );
