@@ -4,7 +4,6 @@ import {
   AdditiveBlending,
   BufferAttribute,
   BufferGeometry,
-  CanvasTexture,
   Color,
   MeshBasicMaterial,
   Object3D,
@@ -17,6 +16,7 @@ import { nightStyle } from "../../theme/tokens.ts";
 import type { HeightAt } from "../geometry/builders.ts";
 import { LANTERN_M, lampBracketGeometry, lampPostGeometry, lanternGeometry } from "../life/figures.ts";
 import { nightUniform } from "../materials/hatching.ts";
+import { glowTexture } from "./glow.ts";
 
 type StreetLampsProps = {
   readonly streets: readonly Street[];
@@ -24,7 +24,6 @@ type StreetLampsProps = {
   readonly heightAt: HeightAt;
 };
 
-const GLOW_PX = 64;
 const LIT_KINDS: ReadonlySet<Street["kind"]> = new Set([
   "primary",
   "secondary",
@@ -35,23 +34,6 @@ const LIT_KINDS: ReadonlySet<Street["kind"]> = new Set([
 const dummy = new Object3D();
 const dayGlass = new Color(nightStyle.lanternDay);
 const nightGlass = new Color(nightStyle.lamp);
-
-function glowTexture(): CanvasTexture {
-  const canvas = document.createElement("canvas");
-  canvas.width = GLOW_PX;
-  canvas.height = GLOW_PX;
-  const context = canvas.getContext("2d");
-  if (context === null) throw new Error("No 2D canvas");
-  const half = GLOW_PX / 2;
-  const gradient = context.createRadialGradient(half, half, 0, half, half, half);
-  gradient.addColorStop(0, "rgba(255, 255, 255, 1)");
-  gradient.addColorStop(0.18, "rgba(255, 255, 255, 0.95)");
-  gradient.addColorStop(0.45, "rgba(255, 255, 255, 0.25)");
-  gradient.addColorStop(1, "rgba(255, 255, 255, 0)");
-  context.fillStyle = gradient;
-  context.fillRect(0, 0, GLOW_PX, GLOW_PX);
-  return new CanvasTexture(canvas);
-}
 
 function lanternAt(lamp: Lamp, heightAt: HeightAt): readonly [number, number, number] {
   const [x, z] = lamp.position;

@@ -26,6 +26,7 @@ afterEach(() => {
 describe("Landmarks", () => {
   it("draws each place as its own inked mesh", async () => {
     const renderer = await ReactThreeTestRenderer.create(<Landmarks entries={entries} heightAt={heightAt} />);
+    expect(renderer.scene.findAllByProps({ name: "flood-spots" })).toHaveLength(1);
     for (const { id } of LANDMARKS) {
       const body: unknown = renderer.scene.findByProps({ name: `landmark-${id}-body` }).instance;
       expect(body, id).toBeInstanceOf(Mesh);
@@ -44,12 +45,14 @@ describe("Landmarks", () => {
       return body.material as unknown;
     };
     const washed = material("castle");
+    const floodlit = material("cathedral");
+    expect(floodlit).not.toBe(washed);
     await act(async () => {
       useAppStore.getState().setCategoryFilter("religious");
       useAppStore.getState().setPointedLandmark("cathedral");
       await Promise.resolve();
     });
-    expect(material("cathedral")).toBe(washed);
+    expect(material("cathedral")).toBe(floodlit);
     expect(material("castle")).not.toBe(washed);
     const ink: unknown = renderer.scene.findByProps({ name: "landmark-cathedral-ink" }).instance;
     if (!(ink instanceof LineSegments) || !(ink.material instanceof LineBasicMaterial))

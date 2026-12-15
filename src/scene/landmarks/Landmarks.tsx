@@ -1,13 +1,15 @@
 import { useThree } from "@react-three/fiber";
-import { useEffect, useMemo } from "react";
-import { Sprite, type Material } from "three";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { Box3, Sprite, type Material, type Mesh } from "three";
 import { isDimmed } from "../../domain/landmarks/catalogue.ts";
 import { exposeTestHook } from "../../platform/test-hooks.ts";
 import { useAppStore } from "../../state/store.ts";
-import { inkStyle, palette, sketchStyle } from "../../theme/tokens.ts";
+import { inkStyle, nightStyle, palette, sketchStyle } from "../../theme/tokens.ts";
 import type { HeightAt } from "../geometry/builders.ts";
 import { landmarkGeometry } from "../geometry/landmarks.ts";
 import { InkEdges } from "../materials/InkEdges.tsx";
+import { aimFloodlight, createFloodlight, type Floodlight } from "../materials/hatching.ts";
+import { FloodSpots } from "../night/FloodSpots.tsx";
 import { useInkedMaterial } from "../materials/useInkedMaterial.ts";
 import type { LandmarkEntry } from "./markers.ts";
 
@@ -20,10 +22,28 @@ type LandmarkMeshProps = {
   readonly heightAt: HeightAt;
   readonly washed: Material;
   readonly sketched: Material;
+  readonly flood?: { readonly light: Floodlight; readonly material: Material } | undefined;
 };
 
-function LandmarkMesh({ entry: { landmark, model }, heightAt, washed, sketched }: LandmarkMeshProps) {
+const FLOODLIT = new Set(["cathedral"]);
+
+function LandmarkMesh({ entry: { landmark, model }, heightAt, washed, sketched, flood }: LandmarkMeshProps) {
   const geometry = useMemo(() => landmarkGeometry(model, heightAt), [model, heightAt]);
+  const body = useRef<Mesh>(null);
+  const bounds = useMemo(() => {
+    if (flood === undefined) return null;
+    geometry.computeBoundingBox();
+    const box = geometry.boundingBox ?? new Box3();
+    return { minX: box.min.x, maxX: box.max.x, minZ: box.min.z, maxZ: box.max.z };
+  }, [geometry, flood]);
+  useLayoutEffect(() => {
+    const mesh = body.current;
+    if (flood === undefined || mesh === null) return;
+    const box = new Box3().setFromObject(mesh);
+    const ground = heightAt((box.min.x + box.max.x) / 2, (box.min.z + box.max.z) / 2);
+    const lift = box.min.y - (geometry.boundingBox?.min.y ?? box.min.y);
+    aimFloodlight(flood.light, ground + lift, box.max.y);
+  }, [flood, geometry, heightAt]);
   const dimmed = useAppStore((state) => isDimmed(landmark, state.categoryFilter, state.openLandmark));
   const pointed = useAppStore(
     (state) => state.pointedLandmark === landmark.id || state.openLandmark === landmark.id,
@@ -39,9 +59,10 @@ function LandmarkMesh({ entry: { landmark, model }, heightAt, washed, sketched }
   return (
     <group name={`landmark-${landmark.id}`} userData={{ dimmed, pointed }}>
       <mesh
+        ref={body}
         name={`landmark-${landmark.id}-body`}
         geometry={geometry}
-        material={dimmed ? sketched : washed}
+        material={dimmed ? sketched : (flood?.material ?? washed)}
         castShadow
         receiveShadow
         onPointerOver={(event) => {
@@ -65,6 +86,7 @@ function LandmarkMesh({ entry: { landmark, model }, heightAt, washed, sketched }
         color={pointed ? palette.rubric : inkStyle.color}
         opacity={dimmed ? sketchStyle.edgeOpacity : inkStyle.edgeOpacity}
       />
+      {bounds !== null && <FloodSpots bounds={bounds} heightAt={heightAt} />}
     </group>
   );
 }
@@ -72,6 +94,9 @@ function LandmarkMesh({ entry: { landmark, model }, heightAt, washed, sketched }
 export function Landmarks({ entries, heightAt }: LandmarksProps) {
   const washed = useInkedMaterial({ vertexColors: true });
   const sketched = useInkedMaterial({ color: sketchStyle.color });
+  const light = useMemo(() => createFloodlight(nightStyle.floodlight, nightStyle.floodlightStrength), []);
+  const floodlit = useInkedMaterial({ vertexColors: true, flood: light });
+  const flood = useMemo(() => ({ light, material: floodlit }), [light, floodlit]);
   const scene = useThree((state) => state.scene);
   useEffect(() => {
     exposeTestHook("landmarks", () =>
@@ -97,6 +122,7 @@ export function Landmarks({ entries, heightAt }: LandmarksProps) {
           heightAt={heightAt}
           washed={washed}
           sketched={sketched}
+          flood={FLOODLIT.has(entry.landmark.id) ? flood : undefined}
         />
       ))}
     </group>

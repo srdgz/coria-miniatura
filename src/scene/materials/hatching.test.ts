@@ -2,7 +2,10 @@ import { Color, MeshStandardMaterial, ShaderLib, type WebGLProgramParametersWith
 import { describe, expect, it } from "vitest";
 import {
   HATCHING_CACHE_KEY,
+  NO_FLOODLIGHT,
+  aimFloodlight,
   applyHatching,
+  createFloodlight,
   cloudUniform,
   nightUniform,
   patchHatchingShader,
@@ -129,6 +132,20 @@ describe("night", () => {
 });
 
 describe("applyHatching", () => {
+  it("leaves a building unlit at night unless it is floodlit, and aims the light at its height", () => {
+    const plain = standardShader();
+    patchHatchingShader(plain, options);
+    expect(plain.uniforms["uFlood"]).toBe(NO_FLOODLIGHT.strength);
+    const light = createFloodlight("#FFF1DC", 0.9);
+    aimFloodlight(light, 250, 280);
+    const lit = standardShader();
+    patchHatchingShader(lit, { ...options, flood: light });
+    expect(lit.uniforms["uFlood"]).toEqual({ value: 0.9 });
+    expect(lit.uniforms["uFloodBase"]).toEqual({ value: 250 });
+    expect(lit.uniforms["uFloodTop"]).toEqual({ value: 280 });
+    expect(lit.fragmentShader).toContain("float flood = uFlood * uNight");
+  });
+
   it("patches the material when it compiles and shares one program among hatched materials", () => {
     const material = applyHatching(new MeshStandardMaterial(), options);
     const shader = standardShader();
