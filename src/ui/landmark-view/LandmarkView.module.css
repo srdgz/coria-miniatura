@@ -112,7 +112,8 @@
 }
 
 .scrollHint {
-  position: absolute;
+  position: fixed;
+  z-index: 1;
   bottom: 1.5rem;
   left: 50%;
   display: inline-flex;
