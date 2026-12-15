@@ -15,11 +15,23 @@ type CrowdProps = {
   readonly lane: number;
   readonly datum: number;
   readonly accent?: { readonly geometry: BufferGeometry; readonly color: string } | undefined;
+  readonly outline?: { readonly scale: number; readonly centre: number } | undefined;
 };
 
 const dummy = new Object3D();
 
-export function Crowd({ name, travellers, geometry, colors, lane, datum, accent }: CrowdProps) {
+const FIGURE_OUTLINE = { scale: lifeStyle.outlineScale, centre: 0 } as const;
+
+export function Crowd({
+  name,
+  travellers,
+  geometry,
+  colors,
+  lane,
+  datum,
+  accent,
+  outline: hullShape = FIGURE_OUTLINE,
+}: CrowdProps) {
   const bodies = useRef<InstancedMesh>(null);
   const accents = useRef<InstancedMesh>(null);
   const outlines = useRef<InstancedMesh>(null);
@@ -74,7 +86,8 @@ export function Crowd({ name, travellers, geometry, colors, lane, datum, accent 
       dummy.updateMatrix();
       mesh.setMatrixAt(index, dummy.matrix);
       heads?.setMatrixAt(index, dummy.matrix);
-      dummy.scale.setScalar(scale * lifeStyle.outlineScale);
+      dummy.position.y = y + hullShape.centre * scale * (1 - hullShape.scale);
+      dummy.scale.setScalar(scale * hullShape.scale);
       dummy.updateMatrix();
       hull.setMatrixAt(index, dummy.matrix);
     });

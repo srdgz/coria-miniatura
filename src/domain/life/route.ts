@@ -48,14 +48,23 @@ export function shortestPath(network: Network, from: number, to: number): Step[]
   return steps;
 }
 
-export function wander(network: Network, start: number, random: Random, target: number): Step[] {
+export function wander(
+  network: Network,
+  start: number,
+  random: Random,
+  target: number,
+  first?: number,
+): Step[] {
   const steps: Step[] = [];
   let node = start;
   let previous = -1;
   let walked = 0;
   while (walked < target) {
     const choices = (network.around[node] as number[]).filter((link) => link !== previous);
-    const linkIndex = pick(random, choices.length > 0 ? choices : (network.around[node] as number[]));
+    const linkIndex =
+      steps.length === 0 && first !== undefined
+        ? first
+        : pick(random, choices.length > 0 ? choices : (network.around[node] as number[]));
     const link = network.links[linkIndex] as Link;
     steps.push({ link: linkIndex, forward: link.from === node });
     walked += link.length;

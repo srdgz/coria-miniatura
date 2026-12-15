@@ -52,7 +52,7 @@ function measure(points: readonly Vec3[]): number {
   return total;
 }
 
-function largest(nodeCount: number, links: readonly Link[]): Set<number> {
+function connected(nodeCount: number, links: readonly Link[], minPartM: number | undefined): Set<number> {
   const parent = Array.from({ length: nodeCount }, (_, index) => index);
   const root = (node: number): number => {
     let current = node;
@@ -60,6 +60,15 @@ function largest(nodeCount: number, links: readonly Link[]): Set<number> {
     return current;
   };
   for (const { from, to } of links) parent[root(from)] = root(to);
+  if (minPartM !== undefined) {
+    const lengths = new Map<number, number>();
+    for (const { from, length } of links) lengths.set(root(from), (lengths.get(root(from)) ?? 0) + length);
+    return new Set(
+      Array.from({ length: nodeCount }, (_, node) => node).filter(
+        (node) => (lengths.get(root(node)) ?? 0) >= minPartM,
+      ),
+    );
+  }
   const sizes = new Map<number, number>();
   for (let node = 0; node < nodeCount; node += 1) sizes.set(root(node), (sizes.get(root(node)) ?? 0) + 1);
   let best = -1;
@@ -73,7 +82,11 @@ function largest(nodeCount: number, links: readonly Link[]): Set<number> {
   return new Set(Array.from({ length: nodeCount }, (_, node) => node).filter((node) => root(node) === best));
 }
 
-export function buildNetwork(ways: readonly Walkway[], ground: (x: number, z: number) => number): Network {
+export function buildNetwork(
+  ways: readonly Walkway[],
+  ground: (x: number, z: number) => number,
+  minPartM?: number,
+): Network {
   const allNodes: Vec2[] = [];
   const index = new Map<string, number>();
   const nodeFor = (point: Vec2) => {
@@ -99,7 +112,7 @@ export function buildNetwork(ways: readonly Walkway[], ground: (x: number, z: nu
     }
   });
 
-  const keep = largest(allNodes.length, allLinks);
+  const keep = connected(allNodes.length, allLinks, minPartM);
   const remap = new Map([...keep].sort((a, b) => a - b).map((node, position) => [node, position]));
   const nodes = [...remap.keys()].map((node) => allNodes[node] as Vec2);
   const links = allLinks

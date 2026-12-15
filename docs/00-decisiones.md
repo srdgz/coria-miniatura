@@ -176,7 +176,7 @@ WhatsApp, LinkedIn y otras redes leen el título, la descripción y la imagen de
 
 ### D-24 · Semáforos y miradores de OpenStreetMap, farolas por cálculo — Aprobada (15/12/2026)
 
-OpenStreetMap tiene registrados 7 semáforos en la maqueta: en el cruce de la avenida de Extremadura con la avenida del Puente Nuevo y la calle Cáceres, al nordeste de la muralla, y uno más en la avenida del Puente Nuevo. Se usan tal cual, con su posición real. Los miradores a los lados de la Catedral también están: «Mirador de la Catedral» y «Paisajes del Valle del Alagón» (`tourism=viewpoint`), a 10–14 m de los cortes de la muralla. En cambio, solo hay 2 farolas registradas, así que las farolas se siguen colocando por cálculo, ahora con dos modelos según la calle.
+OpenStreetMap tiene registrados 6 semáforos en la maqueta: cinco en el cruce de la avenida de Extremadura con la avenida del Puente Nuevo y la calle Cáceres, al nordeste de la muralla, y uno más abajo en la avenida del Puente Nuevo. Se usan tal cual, con su posición real. Los miradores a los lados de la Catedral también están: «Mirador de la Catedral» y «Paisajes del Valle del Alagón» (`tourism=viewpoint`), a 10–14 m de los cortes de la muralla. En cambio, solo hay 2 farolas registradas, así que las farolas se siguen colocando por cálculo, ahora con dos modelos según la calle.
 
 ### D-25 · Coches que paran en rojo, sin perder la posición en función del tiempo — Aprobada (15/12/2026)
 

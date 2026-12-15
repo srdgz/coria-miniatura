@@ -13,6 +13,7 @@ import {
 import type { Vec3 } from "../../domain/life/network.ts";
 import { storkAt, type Stork } from "../../domain/life/storks.ts";
 import { lifeClock } from "../../state/lifeClock.ts";
+import { useAppStore } from "../../state/store.ts";
 import { lifeStyle } from "../../theme/tokens.ts";
 import { nestGeometry, storkGeometry, wingGeometry } from "./figures.ts";
 import { lifeScale } from "./scale.ts";
@@ -82,6 +83,8 @@ export function Storks({ storks, nests, datum }: StorksProps) {
     mesh.instanceMatrix.needsUpdate = true;
   }, [nests]);
 
+  const nightfall = useRef<number | null>(null);
+
   useFrame(({ camera }) => {
     const mesh = bodies.current;
     const right = rights.current;
@@ -91,8 +94,11 @@ export function Storks({ storks, nests, datum }: StorksProps) {
     nightTint(materials.wing.color);
     nightTint(materials.nest.color, nestColor);
     const time = lifeClock.seconds;
+    const night = useAppStore.getState().lighting === "night";
+    if (!night) nightfall.current = null;
+    else nightfall.current ??= time;
     storks.forEach((stork, index) => {
-      const pose = storkAt(stork, time);
+      const pose = storkAt(stork, time, nightfall.current);
       const partner = pose.flying ? 0 : Math.floor(index / Math.max(1, nests.length)) * PARTNER_GAP_M;
       const x = pose.position[0] + partner;
       const [, y, z] = pose.position;

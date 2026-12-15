@@ -58,6 +58,30 @@ describe("buildNetwork", () => {
     expect(network.around[junction]).toHaveLength(3);
   });
 
+  it("keeps every part at least as long as asked for, when asked", () => {
+    const ways = [
+      way(1, [
+        [0, 0],
+        [20, 0],
+      ]),
+      way(2, [
+        [100, 100],
+        [110, 100],
+      ]),
+      way(3, [
+        [200, 0],
+        [203, 0],
+      ]),
+      way(4, [
+        [300, 0],
+        [310, 0],
+        [300, 0],
+      ]),
+    ];
+    expect(buildNetwork(ways, flat, 5).links.map((link) => link.street)).toEqual([1, 2]);
+    expect(buildNetwork(ways, flat, 50).links).toHaveLength(0);
+  });
+
   it("samples each link every few metres at ground height", () => {
     const network = buildNetwork(square, (x, z) => x + z);
     for (const link of network.links) {

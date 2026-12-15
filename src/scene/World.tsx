@@ -18,7 +18,8 @@ import { markerPlacements } from "./landmarks/markers.ts";
 import { GROUND_STYLE, groundStreets } from "./nature/groundStyle.ts";
 import { useGroundTexture } from "./nature/groundTexture.ts";
 import { BaseShadow } from "./nature/BaseShadow.tsx";
-import { StreetLamps } from "./night/StreetLamps.tsx";
+import { Railings } from "./street/Railings.tsx";
+import { StreetLamps } from "./street/StreetLamps.tsx";
 import { Terrain } from "./nature/Terrain.tsx";
 import { Trees } from "./nature/Trees.tsx";
 import { Life } from "./life/Life.tsx";
@@ -100,7 +101,8 @@ export function World({ data }: WorldProps) {
         />
         <Trees nature={city.nature} heightAt={heightAt} keep={keepTree} />
         <StreetLabels streets={cropped.streets} heightAt={heightAt} />
-        <StreetLamps streets={cropped.streets} heightAt={heightAt} />
+        <StreetLamps streets={cropped.streets} buildings={cropped.buildings} heightAt={heightAt} />
+        <Railings viewpoints={city.viewpoints} walls={cropped.walls} heightAt={heightAt} />
         <Buildings buildings={ordinary.buildings} heightAt={heightAt} />
         <CityWalls walls={cropped.walls} heightAt={heightAt} />
         <Bridges streets={ordinary.streets} heightAt={heightAt} />
@@ -109,6 +111,7 @@ export function World({ data }: WorldProps) {
         <Life
           streets={cropped.streets}
           walled={city.walledArea}
+          signals={city.signals}
           heightAt={heightAt}
           nests={living.nests}
           flags={living.flags}

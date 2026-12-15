@@ -36,3 +36,82 @@ export function lampSpots(lines: readonly Line[], spacing: number): Vec2[] {
   }
   return spots;
 }
+
+export type LampStreet = {
+  readonly line: Line;
+  readonly width: number;
+  readonly name?: string | undefined;
+  readonly kind: string;
+};
+
+export type Lamp = {
+  readonly kind: "post" | "wall";
+  readonly position: Vec2;
+  readonly facing: number;
+};
+
+export const WALL_REACH_M = 4;
+const KERB_INSET_M = 0.4;
+const WIDE_KINDS: ReadonlySet<string> = new Set(["primary", "secondary"]);
+
+type Nearest = { readonly point: Vec2; readonly gap: number; readonly direction: Vec2 };
+
+function nearestOnSegment(point: Vec2, from: Vec2, to: Vec2): Nearest {
+  const dx = to[0] - from[0];
+  const dz = to[1] - from[1];
+  const span = dx * dx + dz * dz;
+  const t =
+    span === 0 ? 0 : Math.min(1, Math.max(0, ((point[0] - from[0]) * dx + (point[1] - from[1]) * dz) / span));
+  const near: Vec2 = [from[0] + dx * t, from[1] + dz * t];
+  const length = Math.sqrt(span) || 1;
+  return { point: near, gap: distance(point, near), direction: [dx / length, dz / length] };
+}
+
+function nearestOnLine(point: Vec2, line: Line): Nearest {
+  let best = nearestOnSegment(point, line[0] as Vec2, line[1] as Vec2);
+  for (let index = 2; index < line.length; index += 1) {
+    const candidate = nearestOnSegment(point, line[index - 1] as Vec2, line[index] as Vec2);
+    if (candidate.gap < best.gap) best = candidate;
+  }
+  return best;
+}
+
+function nearestOnRings(point: Vec2, rings: readonly (readonly Vec2[])[]): Nearest | null {
+  let best: Nearest | null = null;
+  for (const ring of rings) {
+    for (let index = 0; index < ring.length; index += 1) {
+      const candidate = nearestOnSegment(point, ring[index] as Vec2, ring[(index + 1) % ring.length] as Vec2);
+      if (best === null || candidate.gap < best.gap) best = candidate;
+    }
+  }
+  return best;
+}
+
+function heading(from: Vec2, to: Vec2): number {
+  return Math.atan2(to[0] - from[0], to[1] - from[1]);
+}
+
+export function placeLamps(
+  streets: readonly LampStreet[],
+  facades: readonly (readonly Vec2[])[],
+  spacing: number,
+): Lamp[] {
+  return lampSpots(
+    streets.map((street) => street.line),
+    spacing,
+  ).flatMap((spot, index): Lamp[] => {
+    const { street, along } = streets
+      .map((candidate) => ({ street: candidate, along: nearestOnLine(spot, candidate.line) }))
+      .reduce((best, candidate) => (candidate.along.gap < best.along.gap ? candidate : best));
+    const half = street.width / 2;
+    const wide = WIDE_KINDS.has(street.kind) || (street.name ?? "").startsWith("Plaza");
+    const facade = wide ? null : nearestOnRings(spot, facades);
+    if (facade !== null && facade.gap <= half + WALL_REACH_M)
+      return [{ kind: "wall", position: facade.point, facing: heading(facade.point, spot) }];
+    const side = index % 2 === 0 ? 1 : -1;
+    const [dx, dz] = along.direction;
+    const reach = Math.max(0, half - KERB_INSET_M) * side;
+    const position: Vec2 = [spot[0] - dz * reach, spot[1] + dx * reach];
+    return [{ kind: "post", position, facing: heading(position, spot) }];
+  });
+}

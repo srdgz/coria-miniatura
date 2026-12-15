@@ -52,6 +52,8 @@ export const cityDataSchema = z
       nodes: z.array(point),
       edges: z.array(z.tuple([z.number().int(), z.number().int(), z.number().nonnegative(), streetKind])),
     }),
+    signals: z.array(point),
+    viewpoints: z.array(point),
     nature: z.object({
       trees: z.array(point),
       treeRows: z.array(line),

@@ -58,11 +58,144 @@ export function headGeometry(): BufferGeometry {
   return mergeParts([{ geometry: new SphereGeometry(0.2, 8, 6), matrix: at(0, 1.45, 0), color: "#FFFFFF" }]);
 }
 
-export function carGeometry(glass: ColorRepresentation): BufferGeometry {
+const WHEELS: readonly (readonly [number, number])[] = [
+  [-0.82, 1.3],
+  [0.82, 1.3],
+  [-0.82, -1.3],
+  [0.82, -1.3],
+];
+
+function wheels(ink: ColorRepresentation, lift: number): Part[] {
+  return WHEELS.map(([x, z]) => ({
+    geometry: new BoxGeometry(0.28, 0.6, 0.7),
+    matrix: at(x, lift, z),
+    color: ink,
+  }));
+}
+
+export function carGeometry(ink: ColorRepresentation): BufferGeometry {
   return mergeParts([
-    { geometry: new BoxGeometry(1.8, 0.85, 4.2), matrix: at(0, 0.62, 0), color: "#FFFFFF" },
-    { geometry: new BoxGeometry(1.6, 0.62, 2.2), matrix: at(0, 1.35, -0.3), color: glass },
+    { geometry: new BoxGeometry(1.8, 0.7, 4.2), matrix: at(0, 0.62, 0), color: "#FFFFFF" },
+    { geometry: new BoxGeometry(1.7, 0.12, 2.3), matrix: at(0, 1.62, -0.2), color: "#FFFFFF" },
+    { geometry: new BoxGeometry(1.84, 0.14, 0.2), matrix: at(0, 0.36, 2.06), color: ink },
+    { geometry: new BoxGeometry(1.84, 0.14, 0.2), matrix: at(0, 0.36, -2.06), color: ink },
+    ...wheels(ink, 0.3),
   ]);
+}
+
+export function carGlassGeometry(): BufferGeometry {
+  return mergeParts([
+    { geometry: new BoxGeometry(1.6, 0.6, 2.1), matrix: at(0, 1.27, -0.2), color: "#FFFFFF" },
+  ]);
+}
+
+export function vanGeometry(ink: ColorRepresentation): BufferGeometry {
+  return mergeParts([
+    { geometry: new BoxGeometry(1.9, 1.9, 4.6), matrix: at(0, 1.3, -0.1), color: "#FFFFFF" },
+    { geometry: new BoxGeometry(1.94, 0.14, 0.2), matrix: at(0, 0.4, 2.2), color: ink },
+    ...wheels(ink, 0.32),
+  ]);
+}
+
+export function vanGlassGeometry(): BufferGeometry {
+  return mergeParts([
+    { geometry: new BoxGeometry(1.92, 0.62, 0.9), matrix: at(0, 1.75, 1.55), color: "#FFFFFF" },
+    { geometry: new BoxGeometry(1.92, 0.5, 2.6), matrix: at(0, 1.8, -0.5), color: "#FFFFFF" },
+  ]);
+}
+
+export const LANTERN_M = { post: 3.35, wall: 3.85, wallReach: 0.75 } as const;
+
+export function lampPostGeometry(ink: ColorRepresentation): BufferGeometry {
+  return mergeParts([
+    { geometry: new CylinderGeometry(0.16, 0.2, 0.5, 8), matrix: at(0, 0.25, 0), color: ink },
+    { geometry: new CylinderGeometry(0.06, 0.09, 2.6, 6), matrix: at(0, 1.8, 0), color: ink },
+    { geometry: new CylinderGeometry(0.14, 0.08, 0.16, 6), matrix: at(0, 3.12, 0), color: ink },
+    {
+      geometry: new ConeGeometry(0.28, 0.3, 4),
+      matrix: new Matrix4().makeRotationY(Math.PI / 4).premultiply(at(0, 3.72, 0)),
+      color: ink,
+    },
+  ]);
+}
+
+export function lampBracketGeometry(ink: ColorRepresentation): BufferGeometry {
+  return mergeParts([
+    { geometry: new BoxGeometry(0.22, 0.3, 0.06), matrix: at(0, 4.3, 0.03), color: ink },
+    { geometry: new BoxGeometry(0.06, 0.06, 0.8), matrix: at(0, 4.35, 0.4), color: ink },
+    {
+      geometry: new BoxGeometry(0.04, 0.04, 0.55),
+      matrix: new Matrix4().makeRotationX(0.75).premultiply(at(0, 4.16, 0.22)),
+      color: ink,
+    },
+    {
+      geometry: new CylinderGeometry(0.02, 0.02, 0.2, 4),
+      matrix: at(0, 4.24, LANTERN_M.wallReach),
+      color: ink,
+    },
+    {
+      geometry: new ConeGeometry(0.26, 0.26, 4),
+      matrix: new Matrix4().makeRotationY(Math.PI / 4).premultiply(at(0, 4.12, LANTERN_M.wallReach)),
+      color: ink,
+    },
+  ]);
+}
+
+export function lanternGeometry(): BufferGeometry {
+  return new CylinderGeometry(0.2, 0.14, 0.46, 4);
+}
+
+export function railingGeometry(
+  line: readonly (readonly [number, number])[],
+  ground: (x: number, z: number) => number,
+  ink: ColorRepresentation,
+): BufferGeometry {
+  const parts: Part[] = [];
+  for (let index = 1; index < line.length; index += 1) {
+    const [x0, z0] = line[index - 1] as readonly [number, number];
+    const [x1, z1] = line[index] as readonly [number, number];
+    const length = Math.hypot(x1 - x0, z1 - z0);
+    const turn = new Matrix4().makeRotationY(Math.atan2(x1 - x0, z1 - z0));
+    const steps = Math.max(1, Math.round(length / 0.14));
+    for (let step = 0; step <= steps; step += 1) {
+      const t = step / steps;
+      const x = x0 + (x1 - x0) * t;
+      const z = z0 + (z1 - z0) * t;
+      const post = step % 8 === 0;
+      parts.push({
+        geometry: new BoxGeometry(post ? 0.09 : 0.035, 1.1, post ? 0.09 : 0.035),
+        matrix: at(x, ground(x, z) + 0.55, z),
+        color: ink,
+      });
+    }
+    const span = length / Math.ceil(steps / 8);
+    for (let from = 0; from < length - 0.01; from += span) {
+      const t = (from + span / 2) / length;
+      const x = x0 + (x1 - x0) * t;
+      const z = z0 + (z1 - z0) * t;
+      const base = ground(x, z);
+      for (const height of [1.08, 0.12])
+        parts.push({
+          geometry: new BoxGeometry(0.07, 0.06, span),
+          matrix: turn.clone().premultiply(at(x, base + height, z)),
+          color: ink,
+        });
+    }
+  }
+  return mergeParts(parts);
+}
+
+export const SIGNAL_LAMPS_M = { red: 3.25, amber: 2.95, green: 2.65 } as const;
+
+export function signalGeometry(ink: ColorRepresentation, box: ColorRepresentation): BufferGeometry {
+  return mergeParts([
+    { geometry: new CylinderGeometry(0.07, 0.09, 3, 6), matrix: at(0, 1.5, 0), color: ink },
+    { geometry: new BoxGeometry(0.42, 1.05, 0.34), matrix: at(0, 2.95, 0), color: box },
+  ]);
+}
+
+export function signalLampGeometry(): BufferGeometry {
+  return new BoxGeometry(0.26, 0.24, 0.4);
 }
 
 export function storkGeometry(body: ColorRepresentation, beak: ColorRepresentation): BufferGeometry {

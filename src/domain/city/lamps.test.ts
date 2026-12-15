@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { distance } from "../geo/polygon.ts";
-import { lampSpots } from "./lamps.ts";
+import { distance, type Vec2 } from "../geo/polygon.ts";
+import { lampSpots, placeLamps } from "./lamps.ts";
 
 describe("lampSpots", () => {
   it("lines a street with lamps at a steady spacing, starting half a step in", () => {
@@ -51,5 +51,96 @@ describe("lampSpots", () => {
         20,
       ),
     ).toEqual([]);
+  });
+});
+
+describe("placeLamps", () => {
+  const avenue = {
+    line: [
+      [0, 0],
+      [60, 0],
+    ] as Vec2[],
+    width: 9,
+    kind: "primary",
+  };
+  const lane = {
+    line: [
+      [0, 0],
+      [60, 0],
+    ] as Vec2[],
+    width: 4.5,
+    kind: "living",
+  };
+  const facade: Vec2[] = [
+    [0, 3],
+    [60, 3],
+    [60, 10],
+    [0, 10],
+  ];
+
+  it("stands posts along the kerbs of a wide street, one side then the other", () => {
+    const lamps = placeLamps([avenue], [facade], 20);
+    expect(lamps.map((lamp) => lamp.kind)).toEqual(["post", "post", "post"]);
+    expect(lamps[0]?.position).toEqual([10, 4.1]);
+    expect(lamps[1]?.position[1]).toBeCloseTo(-4.1);
+  });
+
+  it("hangs lamps on the nearest facade of a narrow street, facing the street", () => {
+    const lamps = placeLamps([lane], [facade], 20);
+    expect(lamps.every((lamp) => lamp.kind === "wall")).toBe(true);
+    expect(lamps[0]?.position).toEqual([10, 3]);
+    expect(lamps[0]?.facing).toBeCloseTo(Math.PI);
+  });
+
+  it("stands posts in squares and where no facade is close enough", () => {
+    expect(placeLamps([{ ...lane, name: "Plaza del Rollo" }], [facade], 20)[0]?.kind).toBe("post");
+    const far = facade.map(([x, z]): Vec2 => [x, z + 20]);
+    expect(placeLamps([lane], [far], 20)[0]?.kind).toBe("post");
+    expect(placeLamps([lane], [], 20)[0]?.kind).toBe("post");
+  });
+
+  it("copes with repeated corners and picks the street each lamp belongs to", () => {
+    const repeated: Vec2[] = [
+      [0, 3],
+      [0, 3],
+      [60, 3],
+      [60, 10],
+    ];
+    const side = {
+      line: [
+        [0, 40],
+        [60, 40],
+      ] as Vec2[],
+      width: 4.5,
+      kind: "residential",
+    };
+    const lamps = placeLamps([lane, side], [repeated], 20);
+    expect(lamps.filter((lamp) => lamp.kind === "wall")).toHaveLength(3);
+    expect(lamps.filter((lamp) => lamp.kind === "post")).toHaveLength(3);
+    expect(
+      placeLamps(
+        [
+          {
+            ...lane,
+            line: [
+              [0, 0],
+              [0, 0],
+              [60, 0],
+            ],
+          },
+        ],
+        [],
+        20,
+      ),
+    ).toHaveLength(3);
+    const corner = {
+      ...lane,
+      line: [
+        [0, 0],
+        [60, 0],
+        [60, 60],
+      ] as Vec2[],
+    };
+    expect(placeLamps([corner], [], 20).every((lamp) => lamp.kind === "post")).toBe(true);
   });
 });

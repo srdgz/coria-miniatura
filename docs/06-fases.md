@@ -141,7 +141,7 @@ Ya están: la publicación en Vercel con cada push a `main` (https://coria-minia
 **Más vida y detalle en la maqueta**
 
 - Coches por toda la ciudad de fuera de la muralla, unos 16, con forma de coche de juguete y alguna furgoneta. No pasan por el Puente Medieval; algunas personas sí.
-- Los 7 semáforos reales, con su ciclo, y los coches parando en rojo.
+- Los 6 semáforos reales, con su ciclo, y los coches parando en rojo.
 - Farolas de pie en las plazas y las calles anchas, y faroles en la fachada en las calles estrechas, como en la plaza del Rollo y la calle de la Corredera.
 - La Catedral iluminada de noche.
 - Las cigüeñas no vuelan de noche.
