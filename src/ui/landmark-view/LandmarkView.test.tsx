@@ -74,7 +74,7 @@ describe("LandmarkView", () => {
       <LandmarkView id="cathedral" photos={photosOf("cathedral")} />,
     );
     const tour = screen.getByRole("navigation", { name: "Tour of the places" });
-    await expect.element(tour.getByRole("link").first()).toHaveAttribute("href", "/en/place/santiago-church");
+    await expect.element(tour.getByRole("link").first()).toHaveAttribute("href", "/en/place/episcopal-jail");
     await expect.element(tour.getByRole("link").last()).toHaveAttribute("href", "/en/place/castle");
     await expect
       .element(screen.getByRole("link", { name: /Back to the town/ }))

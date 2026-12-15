@@ -81,4 +81,22 @@ export const sheets: Sheets = {
       "La nave con arcos apuntados y el retablo mayor al fondo",
     ],
   },
+  "conciliar-seminary": {
+    era: "Siglos XVII–XIX",
+    text: "El Colegio Seminario Conciliar ocupa, junto a la catedral, el solar de la antigua Casa del Obispo, que existía desde finales del siglo XVI. Lo fundó en 1630 el obispo Jerónimo Ruiz de Camargo, como recuerdan la inscripción y el escudo de piedra de su portada. En 1819 el obispo Blas Jacobo Beltrán trajo a Coria el seminario de San Pedro, que hasta entonces estaba en Cáceres, y el edificio se reformó y amplió hasta su remodelación definitiva, entre 1830 y 1845. En la planta baja estaban la capilla con su espadaña, el patio-claustro, la cocina, el refectorio y las aulas de gramática, filosofía y teología. Arriba vivían los catedráticos y el rector, junto a una librería abovedada, y en la segunda planta dormían y estudiaban los colegiales.",
+    facts: ["Fundado en 1630", "Llegó desde Cáceres en 1819", "Capilla con espadaña"],
+    photos: [
+      "La fachada encalada de la capilla, con su espadaña de tres vanos",
+      "El escudo episcopal y la inscripción latina que recuerda el traslado de 1819",
+    ],
+  },
+  "episcopal-jail": {
+    era: "Siglo XVIII",
+    text: "La Cárcel Episcopal, también llamada eclesiástica, es una casa encalada de la calle Oscura, a pocos pasos de la catedral. Coria fue durante siglos sede de un obispado, y el obispo tenía su propio tribunal y su propia prisión, distinta de la Cárcel Real, que dependía de la justicia del rey. El edificio que se ve hoy es del siglo XVIII. Su portada es un arco de medio punto de granito, y encima luce un escudo episcopal de piedra, flanqueado por cordones con borlas y fechado con la inscripción «Año de 1760». Todavía conserva los grandes ventanales enrejados que delatan su antiguo uso como cárcel, uno de los rincones menos conocidos del recinto amurallado.",
+    facts: ["Escudo fechado en 1760", "Ventanales enrejados", "La prisión del obispado"],
+    photos: [
+      "La portada de granito en arco, con el escudo de piedra encima",
+      "El escudo episcopal con la fecha de 1760",
+    ],
+  },
 };

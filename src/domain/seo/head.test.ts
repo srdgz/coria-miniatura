@@ -98,7 +98,7 @@ describe("renderHead and applyHead", () => {
 describe("sitemap and robots", () => {
   it("lists every page in every language with its alternatives", () => {
     const xml = sitemap(SCREENS);
-    expect(xml.match(/<url>/g)).toHaveLength(30);
+    expect(xml.match(/<url>/g)).toHaveLength(36);
     expect(xml).toContain(`<loc>${SITE_URL}/en/about</loc>`);
     expect(xml).toContain(`hreflang="pt-PT" href="${SITE_URL}/pt/local/ponte-medieval"`);
   });

@@ -73,9 +73,9 @@ describe("paths", () => {
     expect(parsePath("/en/acerca").screen).toBeNull();
   });
 
-  it("lists every screen once: the model, the about page and the eight places", () => {
-    expect(SCREENS).toHaveLength(10);
-    expect(new Set(SCREENS.map((screen) => pathFor("en", screen))).size).toBe(10);
+  it("lists every screen once: the model, the about page and the ten places", () => {
+    expect(SCREENS).toHaveLength(12);
+    expect(new Set(SCREENS.map((screen) => pathFor("en", screen))).size).toBe(12);
   });
 
   it("refuses unknown places and paths of the wrong shape", () => {

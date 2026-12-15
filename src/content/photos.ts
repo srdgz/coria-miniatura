@@ -21,4 +21,9 @@ export const PHOTOS: Readonly<Record<LandmarkId, readonly string[]>> = {
     "Coria - Iglesia de Santiago Apóstol.jpg",
     "Interior de la iglesia de Santiago, Coria.jpg",
   ],
+  "conciliar-seminary": [
+    "Coria - Colegio Seminario Conciliar 2.jpg",
+    "Coria - Colegio Seminario Conciliar 3.jpg",
+  ],
+  "episcopal-jail": ["Coria - Cárcel Eclesiástica 1.jpg", "Coria - Cárcel Eclesiástica 2.jpg"],
 };

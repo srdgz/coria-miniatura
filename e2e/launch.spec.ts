@@ -70,7 +70,7 @@ test.describe("shared links", () => {
 
   test("offers a sitemap with every page in every language and lets crawlers in", async ({ request }) => {
     const sitemap = await (await request.get("/sitemap.xml")).text();
-    expect(sitemap.match(/<loc>/g)).toHaveLength(30);
+    expect(sitemap.match(/<loc>/g)).toHaveLength(36);
     expect(await (await request.get("/robots.txt")).text()).toContain(`Sitemap: ${SITE}/sitemap.xml`);
   });
 
@@ -87,6 +87,8 @@ test.describe("shared links", () => {
         "san-pedro-square",
         "madre-de-dios-convent",
         "santiago-church",
+        "conciliar-seminary",
+        "episcopal-jail",
       ];
       const urls = ["es", "en", "pt"].flatMap((locale) =>
         places.map((place) => `/og/${locale}/${place}.jpg`),
@@ -107,7 +109,7 @@ test.describe("shared links", () => {
         ),
       );
     });
-    expect(sizes).toEqual(Array(27).fill("1200x630"));
+    expect(sizes).toEqual(Array(33).fill("1200x630"));
   });
 
   test("keeps the tab title in step with the screen once the app runs", async ({ page }) => {

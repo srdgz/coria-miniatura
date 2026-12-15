@@ -19,7 +19,7 @@ describe("Legend", () => {
 
   it("filters by one category at a time and tells the screen reader what is shown", async () => {
     const screen = await inLocale("es", "/", <Legend />);
-    await expect.element(screen.getByRole("status")).toHaveTextContent("Se ven los 8 lugares.");
+    await expect.element(screen.getByRole("status")).toHaveTextContent("Se ven los 10 lugares.");
     const religious = screen.getByRole("button", { name: "Religioso" });
     await religious.click();
     await expect.element(religious).toHaveAttribute("aria-pressed", "true");

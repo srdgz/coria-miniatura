@@ -53,7 +53,7 @@ export const ui: UiMessages = {
         text: "The streets, buildings and walls come from the OpenStreetMap plan, and the terrain from the MDT05 Digital Terrain Model of Spain's National Geographic Institute. They are processed when the site is built, so the model depends on no outside service.",
       },
       {
-        title: "The eight places",
+        title: "The ten places",
         text: "The Cathedral, the Castle, the walls, the Medieval Bridge and the other places were modelled by hand from photographs and plans. Each card cites its sources.",
       },
       {
@@ -107,6 +107,8 @@ export const ui: UiMessages = {
       "san-pedro-square": "San Pedro Square",
       "madre-de-dios-convent": "Convent of the Madre de Dios",
       "santiago-church": "Church of Santiago",
+      "conciliar-seminary": "Conciliar Seminary",
+      "episcopal-jail": "Episcopal Jail",
     },
   },
   landmark: {

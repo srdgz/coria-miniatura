@@ -72,4 +72,22 @@ export const sheets: Sheets = {
     facts: ["Séculos XVI–XVIII", "Campanário de Lara Churriguera", "Retábulo maneirista do século XVI"],
     photos: ["O exterior de pedra da igreja", "A nave com arcos ogivais e o retábulo-mor ao fundo"],
   },
+  "conciliar-seminary": {
+    era: "Séculos XVII–XIX",
+    text: "O Colégio Seminário Conciliar ergue-se junto à catedral, no lugar da antiga Casa do Bispo, que ali existia desde o final do século XVI. Fundou-o em 1630 o bispo Jerónimo Ruiz de Camargo, como recordam a inscrição e o brasão de pedra do seu portal. Em 1819 o bispo Blas Jacobo Beltrán trouxe para Coria o seminário de São Pedro, que até então estava em Cáceres, e o edifício foi reformado e ampliado até à remodelação definitiva, entre 1830 e 1845. No piso térreo ficavam a capela com a sua sineira, o pátio-claustro, a cozinha, o refeitório e as aulas de gramática, filosofia e teologia. No primeiro andar viviam os professores e o reitor, junto a uma biblioteca abobadada, e no segundo dormiam e estudavam os alunos.",
+    facts: ["Fundado em 1630", "Veio de Cáceres em 1819", "Capela com sineira"],
+    photos: [
+      "A fachada caiada da capela, com a sineira de três vãos",
+      "O brasão episcopal e a inscrição latina que recorda a mudança de 1819",
+    ],
+  },
+  "episcopal-jail": {
+    era: "Século XVIII",
+    text: "A Cadeia Episcopal, também chamada eclesiástica, é uma casa caiada da Calle Oscura, a poucos passos da catedral. Durante séculos Coria foi sede de um bispado, e o bispo tinha o seu próprio tribunal e a sua própria prisão, diferente da Cadeia Real, que dependia da justiça do rei. O edifício que hoje se vê é do século XVIII. O portal é um arco de volta perfeita em granito e, por cima, mostra um brasão episcopal de pedra, ladeado por cordões com borlas e datado pela inscrição «Año de 1760». Ainda conserva as grandes janelas gradeadas que denunciam o seu antigo uso como prisão, um dos recantos menos conhecidos do recinto amuralhado.",
+    facts: ["Brasão datado de 1760", "Janelas gradeadas", "A prisão do bispado"],
+    photos: [
+      "O portal de granito em arco, com o brasão de pedra por cima",
+      "O brasão episcopal com a data de 1760",
+    ],
+  },
 };

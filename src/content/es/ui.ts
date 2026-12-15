@@ -51,7 +51,7 @@ export const ui = {
         text: "Las calles, los edificios y la muralla salen del plano de OpenStreetMap, y el relieve, del Modelo Digital del Terreno MDT05 del Instituto Geográfico Nacional. Se procesan al construir la web, así que la maqueta no depende de ningún servicio externo.",
       },
       {
-        title: "Los ocho lugares",
+        title: "Los diez lugares",
         text: "La Catedral, el Castillo, la muralla, el Puente Medieval y los demás lugares se han modelado a mano a partir de fotografías y planos. Cada ficha cita sus fuentes.",
       },
       {
@@ -105,6 +105,8 @@ export const ui = {
       "san-pedro-square": "Plaza de San Pedro",
       "madre-de-dios-convent": "Convento de la Madre de Dios",
       "santiago-church": "Iglesia de Santiago",
+      "conciliar-seminary": "Seminario Conciliar",
+      "episcopal-jail": "Cárcel Episcopal",
     },
   },
   landmark: {

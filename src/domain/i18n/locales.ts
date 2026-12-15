@@ -40,6 +40,8 @@ export const LANDMARK_SLUGS: Record<LandmarkId, Record<Locale, string>> = {
     pt: "convento-madre-de-dios",
   },
   "santiago-church": { es: "iglesia-santiago", en: "santiago-church", pt: "igreja-de-santiago" },
+  "conciliar-seminary": { es: "seminario-conciliar", en: "conciliar-seminary", pt: "seminario-conciliar" },
+  "episcopal-jail": { es: "carcel-episcopal", en: "episcopal-jail", pt: "cadeia-episcopal" },
 };
 
 export function landmarkScreen(id: LandmarkId): Screen {

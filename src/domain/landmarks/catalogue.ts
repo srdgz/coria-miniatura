@@ -6,6 +6,12 @@ import { CASTLE_BUILDING, castleModel } from "./castle.ts";
 import { CATHEDRAL_BUILDING, cathedralModel } from "./cathedral.ts";
 import { CONVENT_BUILDING, SANTIAGO_BUILDING, conventModel, santiagoModel } from "./churches.ts";
 import { JAIL_BUILDING, jailModel, sanPedroSquareModel } from "./civic.ts";
+import {
+  EPISCOPAL_JAIL_BUILDING,
+  SEMINARY_BUILDING,
+  episcopalJailModel,
+  seminaryModel,
+} from "./episcopal.ts";
 import { gatesModel } from "./gates.ts";
 import type { Ground, LandmarkModel, Site } from "./shapes.ts";
 
@@ -19,7 +25,9 @@ export type LandmarkId =
   | "royal-jail"
   | "san-pedro-square"
   | "madre-de-dios-convent"
-  | "santiago-church";
+  | "santiago-church"
+  | "conciliar-seminary"
+  | "episcopal-jail";
 
 export type Landmark = {
   readonly id: LandmarkId;
@@ -87,6 +95,22 @@ export const LANDMARKS: readonly Landmark[] = [
     buildings: [SANTIAGO_BUILDING],
     streets: [],
     model: santiagoModel,
+  },
+  {
+    id: "conciliar-seminary",
+    category: "religious",
+    anchor: [62, 92],
+    buildings: [SEMINARY_BUILDING],
+    streets: [],
+    model: seminaryModel,
+  },
+  {
+    id: "episcopal-jail",
+    category: "civil",
+    anchor: [76, 51],
+    buildings: [EPISCOPAL_JAIL_BUILDING],
+    streets: [],
+    model: episcopalJailModel,
   },
 ];
 

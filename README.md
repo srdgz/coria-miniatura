@@ -14,7 +14,7 @@ Maqueta 3D interactiva del recinto amurallado de Coria (Cáceres), dibujada como
 ## Qué se puede hacer
 
 - Girar, acercar y recorrer la maqueta con el ratón, con los dedos o con el teclado.
-- Abrir los ocho lugares (la Catedral, el Castillo, la muralla, el Puente Medieval…) en una ficha con su historia, sus datos, fotos, su ubicación y sus fuentes.
+- Abrir los diez lugares (la Catedral, el Castillo, la muralla, el Puente Medieval…) en una ficha con su historia, sus datos, fotos, su ubicación y sus fuentes.
 - Ver la ciudad de día o de noche. Cambia sola con el amanecer y el anochecer reales de Coria.
 - Mirar la vida de la ciudad: gente paseando, coches, cigüeñas y nubes, con un botón para pausarla.
 - Usarla en español, inglés o portugués, en el móvil o en el ordenador, y con lector de pantalla (WCAG 2.2 AA).
@@ -22,7 +22,7 @@ Maqueta 3D interactiva del recinto amurallado de Coria (Cáceres), dibujada como
 ## Cómo se hizo
 
 - **Plano y relieve**: las calles, los edificios y la muralla salen de OpenStreetMap, y el relieve, del MDT05 del IGN. Se descargan y se procesan con los scripts de `scripts/data/`, así que la web no depende de ningún servicio externo.
-- **Lugares**: los ocho están modelados a mano en código, a partir de fotografías y planos.
+- **Lugares**: los diez están modelados a mano en código, a partir de fotografías y planos.
 - **Estilo**: papel, tinta sepia y un rayado que sigue la luz, hechos con shaders propios sobre los materiales de Three.js y sin posprocesado.
 - **Arquitectura por capas**: `domain` (TypeScript puro, con el 100 % de cobertura), `scene` (React Three Fiber), `ui`, `content` y `routes`, con las dependencias entre ellas vigiladas por ESLint.
 - **Especificación**: las decisiones, el alcance, la arquitectura, el estilo, los tests y las fases están en [`docs/`](docs/00-decisiones.md).
@@ -69,7 +69,7 @@ Las capturas solo se comparan en Linux, en el CI. La primera ejecución las crea
 
 ## Publicación
 
-Vercel publica `main` en https://coria-miniatura.vercel.app. Tras el build, `scripts/prerender.ts` escribe un HTML por ruta (tres idiomas × la maqueta, «Acerca de» y los ocho lugares) con su título, descripción, enlaces `hreflang` y etiquetas Open Graph, para que el enlace se vea bien al compartirlo. También genera `sitemap.xml` y `robots.txt`.
+Vercel publica `main` en https://coria-miniatura.vercel.app. Tras el build, `scripts/prerender.ts` escribe un HTML por ruta (tres idiomas × la maqueta, «Acerca de» y los diez lugares) con su título, descripción, enlaces `hreflang` y etiquetas Open Graph, para que el enlace se vea bien al compartirlo. También genera `sitemap.xml` y `robots.txt`.
 
 Las imágenes para compartir y las capturas de este README se generan a mano con `npm run media` cuando cambia la maqueta, y se guardan en el repositorio.
 

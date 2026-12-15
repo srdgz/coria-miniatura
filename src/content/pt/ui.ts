@@ -53,7 +53,7 @@ export const ui: UiMessages = {
         text: "As ruas, os edifícios e a muralha vêm do mapa do OpenStreetMap, e o relevo, do Modelo Digital do Terreno MDT05 do Instituto Geográfico Nacional de Espanha. São processados quando o site é construído, por isso a maqueta não depende de nenhum serviço externo.",
       },
       {
-        title: "Os oito locais",
+        title: "Os dez locais",
         text: "A Catedral, o Castelo, a muralha, a Ponte Medieval e os outros locais foram modelados à mão a partir de fotografias e plantas. Cada ficha cita as suas fontes.",
       },
       {
@@ -107,6 +107,8 @@ export const ui: UiMessages = {
       "san-pedro-square": "Praça de San Pedro",
       "madre-de-dios-convent": "Convento da Madre de Dios",
       "santiago-church": "Igreja de Santiago",
+      "conciliar-seminary": "Seminário Conciliar",
+      "episcopal-jail": "Cadeia Episcopal",
     },
   },
   landmark: {
