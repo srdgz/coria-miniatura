@@ -1,10 +1,9 @@
 import { useId, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
-import { homePath } from "../../domain/i18n/locales.ts";
+import { ABOUT, homePath, parsePath, pathFor } from "../../domain/i18n/locales.ts";
 import { useAppStore } from "../../state/store.ts";
 import controls from "../controls/controls.module.css";
 import { useMessages } from "../i18n/messages.ts";
-import { AboutDialog } from "./AboutDialog.tsx";
 import { LandmarksMenu } from "./LandmarksMenu.tsx";
 import { LanguageMenu } from "./LanguageMenu.tsx";
 import { CoriaClock } from "./CoriaClock.tsx";
@@ -15,25 +14,24 @@ export function TopBar() {
   const { locale, ui } = useMessages();
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const open = useAppStore((state) => state.openLandmark);
+  const kind = parsePath(pathname).screen?.kind ?? "home";
+  const away = kind !== "home";
   const requestView = useAppStore((state) => state.requestView);
   const [menuAt, setMenuAt] = useState<string | null>(null);
   const menuOpen = menuAt === pathname;
-  const aboutOpen = useAppStore((state) => state.aboutOpen);
-  const setAboutOpen = useAppStore((state) => state.setAboutOpen);
   const navId = useId();
   const home = homePath(locale);
 
   return (
     <header className={styles.bar}>
       <div className={styles.brandArea}>
-        {open !== null && (
+        {away && (
           <Link to={home} className={`${controls.item} ${styles.back}`}>
             <span aria-hidden="true">←</span>
             <span className={styles.backLabel}>{ui.landmark.back}</span>
           </Link>
         )}
-        <div className={styles.brand} data-compact={open !== null}>
+        <div className={styles.brand} data-compact={away}>
           <h1 className={styles.title}>
             <span className={styles.town}>{ui.brand.place}</span>
             <span className={styles.visuallyHidden}>, </span>
@@ -60,28 +58,21 @@ export function TopBar() {
         <nav id={navId} aria-label={ui.nav.label} className={styles.nav} data-open={menuOpen}>
           <ul className={`${controls.pill} ${styles.navList}`}>
             <li>
-              <Link to={home} className={controls.item} aria-current={open === null ? "page" : undefined}>
+              <Link to={home} className={controls.item} aria-current={kind === "home" ? "page" : undefined}>
                 {ui.nav.explore}
               </Link>
             </li>
             <li>
-              <LandmarksMenu
-                onAbout={() => {
-                  setAboutOpen(true);
-                }}
-              />
+              <LandmarksMenu />
             </li>
             <li>
-              <button
-                type="button"
+              <Link
+                to={pathFor(locale, ABOUT)}
                 className={controls.item}
-                aria-haspopup="dialog"
-                onClick={() => {
-                  setAboutOpen(true);
-                }}
+                aria-current={kind === "about" ? "page" : undefined}
               >
                 {ui.nav.about}
-              </button>
+              </Link>
             </li>
           </ul>
         </nav>
@@ -92,11 +83,11 @@ export function TopBar() {
         <button
           type="button"
           className={`${controls.round} ${styles.reset}`}
-          data-place={open !== null}
+          data-place={away}
           aria-label={ui.view.reset}
           title={ui.view.reset}
           onClick={() => {
-            if (open === null) requestView("reset");
+            if (!away) requestView("reset");
             else void navigate(home);
           }}
         >
@@ -105,12 +96,6 @@ export function TopBar() {
           </svg>
         </button>
       </div>
-      <AboutDialog
-        open={aboutOpen}
-        onClose={() => {
-          setAboutOpen(false);
-        }}
-      />
     </header>
   );
 }

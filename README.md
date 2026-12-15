@@ -1,8 +1,31 @@
 # Coria, la ciudad amurallada, en miniatura
 
+![La maqueta de Coria girando](docs/media/turn.gif)
+
 Maqueta 3D interactiva del recinto amurallado de Coria (Cáceres), dibujada como un plano antiguo y levantada en volumen con el plano real de OpenStreetMap y el relieve del Instituto Geográfico Nacional.
 
-El proyecto está en construcción. El plan completo está en [`docs/`](docs/00-decisiones.md) y el avance por fases en [`docs/06-fases.md`](docs/06-fases.md).
+**[Ver la maqueta](https://coria-miniatura.vercel.app)** · en español, [English](https://coria-miniatura.vercel.app/en) y [português](https://coria-miniatura.vercel.app/pt).
+
+| De día                                               | De noche                                        |
+| ---------------------------------------------------- | ----------------------------------------------- |
+| ![La maqueta de día](docs/media/day.jpg)             | ![La maqueta de noche](docs/media/night.jpg)    |
+| ![La ficha de la Catedral](docs/media/cathedral.jpg) | ![La maqueta en el móvil](docs/media/phone.jpg) |
+
+## Qué se puede hacer
+
+- Girar, acercar y recorrer la maqueta con el ratón, con los dedos o con el teclado.
+- Abrir los ocho lugares (la Catedral, el Castillo, la muralla, el Puente Medieval…) en una ficha con su historia, sus datos, fotos, su ubicación y sus fuentes.
+- Ver la ciudad de día o de noche. Cambia sola con el amanecer y el anochecer reales de Coria.
+- Mirar la vida de la ciudad: gente paseando, coches, cigüeñas y nubes, con un botón para pausarla.
+- Usarla en español, inglés o portugués, en el móvil o en el ordenador, y con lector de pantalla (WCAG 2.2 AA).
+
+## Cómo se hizo
+
+- **Plano y relieve**: las calles, los edificios y la muralla salen de OpenStreetMap, y el relieve, del MDT05 del IGN. Se descargan y se procesan con los scripts de `scripts/data/`, así que la web no depende de ningún servicio externo.
+- **Lugares**: los ocho están modelados a mano en código, a partir de fotografías y planos.
+- **Estilo**: papel, tinta sepia y un rayado que sigue la luz, hechos con shaders propios sobre los materiales de Three.js y sin posprocesado.
+- **Arquitectura por capas**: `domain` (TypeScript puro, con el 100 % de cobertura), `scene` (React Three Fiber), `ui`, `content` y `routes`, con las dependencias entre ellas vigiladas por ESLint.
+- **Especificación**: las decisiones, el alcance, la arquitectura, el estilo, los tests y las fases están en [`docs/`](docs/00-decisiones.md).
 
 ## Stack
 
@@ -36,6 +59,7 @@ La web se abre en http://localhost:5190.
 | `npm run test:lighthouse` | Lighthouse CI sobre `dist/`                                           |
 | `npm run data:fetch`      | Descarga el plano de OpenStreetMap y el relieve del IGN a `data/raw/` |
 | `npm run data:build`      | Genera `src/data/` a partir de `data/raw/`, sin conexión              |
+| `npm run media`           | Imágenes para compartir de `public/og/` y capturas del README         |
 
 Añadir `?prueba` a la URL en un build de desarrollo o de test congela la escena y expone `window.__coria` para los tests. Añadir `?sinwebgl` muestra la versión sin WebGL.
 
@@ -43,9 +67,16 @@ Añadir `?prueba` a la URL en un build de desarrollo o de test congela la escena
 
 Las capturas solo se comparan en Linux, en el CI. La primera ejecución las crea y las sube como artefacto `visual-references`; para fijarlas, se descargan y se guardan en `e2e/__screenshots__/`. Para regenerarlas todas, se lanza el workflow a mano con `update_snapshots`.
 
+## Publicación
+
+Vercel publica `main` en https://coria-miniatura.vercel.app. Tras el build, `scripts/prerender.ts` escribe un HTML por ruta (tres idiomas × la maqueta, «Acerca de» y los ocho lugares) con su título, descripción, enlaces `hreflang` y etiquetas Open Graph, para que el enlace se vea bien al compartirlo. También genera `sitemap.xml` y `robots.txt`.
+
+Las imágenes para compartir y las capturas de este README se generan a mano con `npm run media` cuando cambia la maqueta, y se guardan en el repositorio.
+
 ## Licencias
 
 - Código: [MIT](LICENSE).
 - Datos del mapa: © colaboradores de OpenStreetMap, bajo ODbL (detalle en [src/data/LICENSE.md](src/data/LICENSE.md)).
 - Relieve: MDT05 © Instituto Geográfico Nacional, bajo CC BY 4.0.
-- Tipografías: IM Fell English y EB Garamond, bajo OFL.
+- Fotos: de Wikimedia Commons, con su autor y su licencia en cada ficha y en «Acerca de».
+- Tipografías: Newsreader, Atkinson Hyperlegible Next e IBM Plex Mono, bajo SIL Open Font License.

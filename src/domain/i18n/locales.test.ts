@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
+  ABOUT,
   DEFAULT_LOCALE,
   HOME,
   LANDMARK_SLUGS,
   LANGUAGE_TAGS,
   LOCALES,
+  SCREENS,
   homePath,
   isLocale,
   landmarkScreen,
@@ -61,6 +63,19 @@ describe("paths", () => {
       }
     }
     expect(translatePath("/lugar/puente-medieval", "pt")).toBe("/pt/local/ponte-medieval");
+  });
+
+  it("gives the about page its own word in each language and reads it back", () => {
+    expect(LOCALES.map((locale) => pathFor(locale, ABOUT))).toEqual(["/acerca", "/en/about", "/pt/sobre"]);
+    for (const locale of LOCALES)
+      expect(parsePath(pathFor(locale, ABOUT))).toEqual({ locale, screen: ABOUT });
+    expect(translatePath("/acerca", "pt")).toBe("/pt/sobre");
+    expect(parsePath("/en/acerca").screen).toBeNull();
+  });
+
+  it("lists every screen once: the model, the about page and the eight places", () => {
+    expect(SCREENS).toHaveLength(10);
+    expect(new Set(SCREENS.map((screen) => pathFor("en", screen))).size).toBe(10);
   });
 
   it("refuses unknown places and paths of the wrong shape", () => {

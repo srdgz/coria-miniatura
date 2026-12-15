@@ -31,8 +31,6 @@ export type AppState = {
   requestFocus: (target: readonly [number, number, number], distance: number) => void;
   lifePaused: boolean;
   setLifePaused: (paused: boolean) => void;
-  aboutOpen: boolean;
-  setAboutOpen: (open: boolean) => void;
   frameRate: FrameRate | null;
   setFrameRate: (frameRate: FrameRate) => void;
 };
@@ -110,10 +108,6 @@ export const useAppStore = create<AppState>()((set) => ({
   lifePaused: false,
   setLifePaused: (lifePaused) => {
     set({ lifePaused });
-  },
-  aboutOpen: false,
-  setAboutOpen: (aboutOpen) => {
-    set({ aboutOpen });
   },
   frameRate: null,
   setFrameRate: (frameRate) => {

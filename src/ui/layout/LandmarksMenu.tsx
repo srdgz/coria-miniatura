@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { Link } from "react-router";
 import { LANDMARKS } from "../../domain/landmarks/catalogue.ts";
-import { homePath, landmarkScreen, pathFor } from "../../domain/i18n/locales.ts";
+import { ABOUT, homePath, landmarkScreen, pathFor } from "../../domain/i18n/locales.ts";
 import { useAppStore } from "../../state/store.ts";
 import { Dropdown } from "../controls/Dropdown.tsx";
 import controls from "../controls/controls.module.css";
@@ -10,7 +10,7 @@ import styles from "./TopBar.module.css";
 
 const twoDigits = (value: number) => String(value).padStart(2, "0");
 
-export function LandmarksMenu({ onAbout }: { readonly onAbout: () => void }) {
+export function LandmarksMenu() {
   const { locale, ui } = useMessages();
   const open = useAppStore((state) => state.openLandmark);
   const setPointed = useAppStore((state) => state.setPointedLandmark);
@@ -61,16 +61,9 @@ export function LandmarksMenu({ onAbout }: { readonly onAbout: () => void }) {
               </Link>
             </li>
             <li>
-              <button
-                type="button"
-                className={styles.place}
-                onClick={() => {
-                  close();
-                  onAbout();
-                }}
-              >
+              <Link className={styles.place} to={pathFor(locale, ABOUT)} onClick={close}>
                 <span className={styles.placeName}>{ui.nav.about}</span>
-              </button>
+              </Link>
             </li>
           </ul>
         </>

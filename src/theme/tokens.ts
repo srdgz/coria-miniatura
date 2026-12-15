@@ -86,8 +86,8 @@ export const lifeStyle = {
   laneOffsetM: 1.7,
   scaleDistanceM: 200,
   maxScale: 3.2,
-  cloudNearM: 90,
-  cloudClearM: 240,
+  cloudNearSizes: 7,
+  cloudClearSizes: 11,
 } as const;
 
 export const baseShadowStyle = {

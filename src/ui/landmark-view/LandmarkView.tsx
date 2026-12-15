@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { Link, useNavigate } from "react-router";
 import { SOURCES } from "../../content/sources.ts";
 import { homePath, landmarkScreen, pathFor } from "../../domain/i18n/locales.ts";
@@ -12,49 +12,18 @@ import {
   othersByDistance,
   type LandmarkId,
 } from "../../domain/landmarks/catalogue.ts";
+import { splitLead } from "../../domain/landmarks/lead.ts";
 import type { Photo } from "../../domain/landmarks/photos.ts";
-import { isPageStacked, prefersReducedMotion } from "../../platform/media.ts";
-import { UNCOVERED, useAppStore } from "../../state/store.ts";
+import { prefersReducedMotion } from "../../platform/media.ts";
+import { useAppStore } from "../../state/store.ts";
 import controls from "../controls/controls.module.css";
 import { fill } from "../i18n/format.ts";
 import { useMessages } from "../i18n/messages.ts";
 import { LocationMap } from "./LocationMap.tsx";
 import styles from "./LandmarkView.module.css";
+import { useCoveredView } from "./useCoveredView.ts";
 
 const twoDigits = (value: number) => String(value).padStart(2, "0");
-const FIRST_SENTENCE = /^(.+?[.!?])\s+(.*)$/s;
-
-function splitLead(text: string): { readonly lead: string; readonly rest: string } {
-  const match = FIRST_SENTENCE.exec(text);
-  return match === null ? { lead: text, rest: "" } : { lead: match[1] ?? text, rest: match[2] ?? "" };
-}
-
-function useCoveredView(intro: RefObject<HTMLElement | null>) {
-  const setCoveredView = useAppStore((state) => state.setCoveredView);
-  useLayoutEffect(() => {
-    const element = intro.current;
-    if (element === null) return;
-    const measure = () => {
-      const rect = element.getBoundingClientRect();
-      const header = document.querySelector("header")?.getBoundingClientRect();
-      const top = header === undefined ? 0 : header.bottom / window.innerHeight;
-      setCoveredView(
-        isPageStacked()
-          ? { ...UNCOVERED, top, bottom: (window.innerHeight - rect.top) / window.innerHeight }
-          : { ...UNCOVERED, top, left: rect.right / window.innerWidth },
-      );
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(element);
-    window.addEventListener("resize", measure);
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("resize", measure);
-      setCoveredView(UNCOVERED);
-    };
-  }, [intro, setCoveredView]);
-}
 
 function NewTab({ label }: { readonly label: string }) {
   return <span className={styles.hidden}> {label}</span>;
