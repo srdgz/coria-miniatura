@@ -69,7 +69,13 @@ export function Fiesta({ squares, streets, buildings, walled, heightAt, datum }:
     <group name="fiesta">
       <Talanqueras runs={runs} heightAt={heightAt} />
       <StillFigures name="spectators" placed={spectators} layers={dress} colors={fiestaStyle.clothes} />
-      <Scarves streets={streets} buildings={buildings} walled={walled} heightAt={heightAt} />
+      <Scarves
+        streets={streets}
+        buildings={buildings}
+        squares={squares}
+        walled={walled}
+        heightAt={heightAt}
+      />
       <Toril heightAt={heightAt} toward={plaza === undefined ? [0, 0] : centroid(plaza.ring)} />
       <Encierro streets={streets} walled={walled} heightAt={heightAt} datum={datum} dress={dress} />
       {plaza !== undefined && <Capazo centre={centroid(plaza.ring)} heightAt={heightAt} dress={dress} />}
@@ -118,14 +124,15 @@ function Talanqueras({
 type ScarvesProps = {
   readonly streets: readonly Street[];
   readonly buildings: readonly Building[];
+  readonly squares: readonly Square[];
   readonly walled: Ring;
   readonly heightAt: HeightAt;
 };
 
-function Scarves({ streets, buildings, walled, heightAt }: ScarvesProps) {
+function Scarves({ streets, buildings, squares, walled, heightAt }: ScarvesProps) {
   const strings = useMemo(
-    () => scarfStrings(streets, walled).filter(({ at }) => shown(at)),
-    [streets, walled],
+    () => scarfStrings(streets, buildings, squares, walled).filter(({ at }) => shown(at)),
+    [streets, buildings, squares, walled],
   );
   const hanging = useMemo(
     () =>

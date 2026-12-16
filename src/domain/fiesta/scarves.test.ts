@@ -38,21 +38,65 @@ const road = street(
 );
 
 describe("scarfStrings", () => {
-  it("ties a string across every street inside the walls, every few metres", () => {
-    const strings = scarfStrings([inside], walled);
+  const block = (id: number, x0: number, z0: number, x1: number, z1: number): Building => ({
+    id,
+    footprint: [
+      [x0, z0],
+      [x1, z0],
+      [x1, z1],
+      [x0, z1],
+    ],
+    holes: [],
+    base: 0,
+    height: 8,
+    roof: "gabled",
+    zone: "intramuros",
+  });
+  const lane = street(1, [
+    [10, 50],
+    [40, 50],
+  ]);
+  const north = block(10, 0, 44, 60, 47);
+  const south = block(11, 0, 52, 30, 56);
+
+  it("ties a string from facade to facade, every few metres, only where there are houses on both sides", () => {
+    const strings = scarfStrings([lane], [north, south], [], walled);
     expect(strings.map(({ at }) => at)).toEqual([
-      [14.5, 50],
-      [23.5, 50],
-      [30, 52.5],
-      [30, 61.5],
+      [16, 49.5],
+      [28, 49.5],
     ]);
     expect(strings[0]?.across).toEqual([-0, 1]);
-    expect(strings[0]?.span).toBe(4 + SCARVES.reachM * 2);
+    expect(strings[0]?.span).toBeCloseTo(5);
+  });
+
+  it("leaves bare the squares and the open ground, and walls too far apart", () => {
+    const plaza = {
+      id: 7,
+      name: "Plaza",
+      ring: [
+        [20, 40],
+        [40, 40],
+        [40, 60],
+        [20, 60],
+      ] as Ring,
+    };
+    expect(scarfStrings([lane], [north, south], [plaza], walled).map(({ at }) => at)).toEqual([[16, 49.5]]);
+    expect(scarfStrings([lane], [north], [], walled)).toEqual([]);
+    const wide = block(12, 0, 58, 60, 60);
+    expect(scarfStrings([lane], [north, wide], [], walled)).toEqual([]);
+    const far = block(13, 200, 200, 210, 210);
+    expect(scarfStrings([lane], [north, far], [], walled)).toEqual([]);
+  });
+
+  it("ignores a wall the string would start inside", () => {
+    const hugging = block(14, 0, 49.8, 60, 52);
+    expect(scarfStrings([lane], [north, hugging], [], walled)).toEqual([]);
   });
 
   it("also dresses the avenida Sierra de Gata, but no other street outside the walls or main road", () => {
-    expect(scarfStrings([outside, road], walled)).toEqual([]);
-    expect(scarfStrings([avenue], walled)).toHaveLength(1);
+    const houses = [block(15, 100, 0, 220, 7), block(16, 100, 13, 220, 20), block(17, 0, 14, 80, 17)];
+    expect(scarfStrings([outside, road], houses, [], walled)).toEqual([]);
+    expect(scarfStrings([avenue], houses, [], walled)).toHaveLength(1);
   });
 });
 

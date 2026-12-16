@@ -71,7 +71,7 @@ describe("TopBar", () => {
 
   it("turns the Sanjuanes on and off from the menu, and remembers the choice", async () => {
     const screen = await inLocale("es", "/", <TopBar />);
-    const fiesta = screen.getByRole("button", { name: "Sanjuanes" });
+    const fiesta = screen.getByRole("button", { name: "San Juan", exact: true });
     await expect.element(fiesta).toHaveAttribute("aria-pressed", "false");
     await fiesta.click();
     await expect.element(fiesta).toHaveAttribute("aria-pressed", "true");

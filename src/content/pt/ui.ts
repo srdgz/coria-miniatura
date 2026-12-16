@@ -42,7 +42,7 @@ export const ui: UiMessages = {
     sources: { strike: "Badaladas", peal: "Repique", storks: "Cegonhas", river: "Rio" },
   },
   fiesta: {
-    label: "Festas de São João",
+    label: "São João",
     on: "Ver a maqueta nas festas de São João",
     off: "Voltar à maqueta do dia a dia",
     more: "O que são as festas de São João",

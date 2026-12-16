@@ -1,13 +1,14 @@
 import type { StreetKind } from "../city/classify.ts";
-import type { Building, Street } from "../city/schema.ts";
+import type { Building, Square, Street } from "../city/schema.ts";
 import { distance, distanceToSegment, pointInRing, type Ring, type Vec2 } from "../geo/polygon.ts";
 
 export const SCARVES = {
-  stepM: 9,
+  stepM: 12,
+  facadeM: 7,
+  nearestM: 0.5,
   heightM: 5,
   sizeM: 0.8,
   spacingM: 1.1,
-  reachM: 1.2,
   extraStreets: [438438336] as readonly number[],
   skipKinds: ["path", "primary", "secondary"] as readonly StreetKind[],
   balcony: { every: 4, minEdgeM: 4, liftM: 3.4, nearM: 2.5, outM: 0.12 },
@@ -22,9 +23,57 @@ function dressed(street: Street, walled: Ring, plan: typeof SCARVES): boolean {
   return plan.extraStreets.includes(street.id) || street.line.every((point) => pointInRing(point, walled));
 }
 
-export function scarfStrings(streets: readonly Street[], walled: Ring, plan = SCARVES): ScarfString[] {
+function rayHit(origin: Vec2, direction: Vec2, a: Vec2, b: Vec2): number | null {
+  const ex = b[0] - a[0];
+  const ez = b[1] - a[1];
+  const denominator = direction[0] * ez - direction[1] * ex;
+  if (Math.abs(denominator) < 1e-12) return null;
+  const ox = a[0] - origin[0];
+  const oz = a[1] - origin[1];
+  const along = (ox * ez - oz * ex) / denominator;
+  const on = (ox * direction[1] - oz * direction[0]) / denominator;
+  return along > 0 && on >= 0 && on <= 1 ? along : null;
+}
+
+function facadeAt(
+  origin: Vec2,
+  direction: Vec2,
+  rings: readonly Ring[],
+  plan: typeof SCARVES,
+): number | null {
+  let nearest = Infinity;
+  for (const ring of rings)
+    ring.forEach((corner, index) => {
+      const hit = rayHit(origin, direction, corner, ring[(index + 1) % ring.length] as Vec2);
+      if (hit !== null && hit < nearest) nearest = hit;
+    });
+  return nearest >= plan.nearestM && nearest <= plan.facadeM ? nearest : null;
+}
+
+function nearLine(line: readonly Vec2[], reach: number): (ring: Ring) => boolean {
+  const xs = line.map(([x]) => x);
+  const zs = line.map(([, z]) => z);
+  const [minX, maxX] = [Math.min(...xs) - reach, Math.max(...xs) + reach];
+  const [minZ, maxZ] = [Math.min(...zs) - reach, Math.max(...zs) + reach];
+  return (ring) => {
+    const rx = ring.map(([x]) => x);
+    const rz = ring.map(([, z]) => z);
+    return (
+      Math.max(...rx) >= minX && Math.min(...rx) <= maxX && Math.max(...rz) >= minZ && Math.min(...rz) <= maxZ
+    );
+  };
+}
+
+export function scarfStrings(
+  streets: readonly Street[],
+  buildings: readonly Building[],
+  squares: readonly Square[],
+  walled: Ring,
+  plan = SCARVES,
+): ScarfString[] {
   return streets.flatMap((street) => {
     if (!dressed(street, walled, plan)) return [];
+    const rings = buildings.map(({ footprint }) => footprint).filter(nearLine(street.line, plan.facadeM * 2));
     const strings: ScarfString[] = [];
     let start = 0;
     let next = plan.stepM / 2;
@@ -35,11 +84,18 @@ export function scarfStrings(streets: readonly Street[], walled: Ring, plan = SC
       const across: Vec2 = [-(b[1] - a[1]) / length, (b[0] - a[0]) / length];
       while (next <= start + length) {
         const t = (next - start) / length;
-        strings.push({
-          at: [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t],
-          across,
-          span: street.width + plan.reachM * 2,
-        });
+        const point: Vec2 = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+        const left = facadeAt(point, across, rings, plan);
+        const right = facadeAt(point, [-across[0], -across[1]], rings, plan);
+        const open = squares.some(({ ring }) => pointInRing(point, ring));
+        if (left !== null && right !== null && !open) {
+          const shift = (left - right) / 2;
+          strings.push({
+            at: [point[0] + across[0] * shift, point[1] + across[1] * shift],
+            across,
+            span: left + right,
+          });
+        }
         next += plan.stepM;
       }
       start += length;

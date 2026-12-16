@@ -28,7 +28,12 @@ export function FiestaSwitch({ onToggle }: FiestaSwitchProps) {
         onToggle?.();
       }}
     >
-      <svg className={styles.icon} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <svg
+        className={`${styles.icon} ${styles.scarfIcon}`}
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+        focusable="false"
+      >
         <path d={SCARF} />
       </svg>
       {ui.fiesta.label}

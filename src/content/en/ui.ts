@@ -42,7 +42,7 @@ export const ui: UiMessages = {
     sources: { strike: "Bell strokes", peal: "Peal", storks: "Storks", river: "River" },
   },
   fiesta: {
-    label: "San Juan festival",
+    label: "San Juan",
     on: "Show the model during the San Juan festival",
     off: "Back to the everyday model",
     more: "What the San Juan festival is",

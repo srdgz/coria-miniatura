@@ -97,9 +97,9 @@ test.describe("model page", () => {
   });
 
   for (const [path, label, more, title] of [
-    ["/", "Sanjuanes", "Qué son los Sanjuanes", "Los Sanjuanes"],
-    ["/en", "San Juan festival", "What the San Juan festival is", "The San Juan festival"],
-    ["/pt", "Festas de São João", "O que são as festas de São João", "As festas de São João"],
+    ["/", "San Juan", "Qué son los Sanjuanes", "Los Sanjuanes"],
+    ["/en", "San Juan", "What the San Juan festival is", "The San Juan festival"],
+    ["/pt", "São João", "O que são as festas de São João", "As festas de São João"],
   ] as const) {
     test(`dresses the town for the Sanjuanes and tells what they are, at ${path}`, async ({ page }) => {
       await openModel(page, path);

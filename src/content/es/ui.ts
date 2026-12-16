@@ -40,7 +40,7 @@ export const ui = {
     sources: { strike: "Campanadas", peal: "Repique", storks: "Cigüeñas", river: "Río" },
   },
   fiesta: {
-    label: "Sanjuanes",
+    label: "San Juan",
     on: "Ver la maqueta en Sanjuanes",
     off: "Volver a la maqueta de diario",
     more: "Qué son los Sanjuanes",
