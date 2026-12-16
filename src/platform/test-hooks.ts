@@ -1,3 +1,5 @@
+import { wantsFrameRate } from "./frameRate.ts";
+
 export type RenderStats = { calls: number; triangles: number; points: number; lines: number };
 
 export type Triple = [x: number, y: number, z: number];
@@ -32,6 +34,10 @@ declare global {
 export function isTestMode(): boolean {
   if (import.meta.env.MODE === "production") return false;
   return typeof window !== "undefined" && new URLSearchParams(window.location.search).has("prueba");
+}
+
+export function drawsOnDemand(): boolean {
+  return isTestMode() && !wantsFrameRate();
 }
 
 export function exposeTestHook<K extends keyof TestHooks>(key: K, value: NonNullable<TestHooks[K]>): void {

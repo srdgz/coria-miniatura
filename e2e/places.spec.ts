@@ -161,7 +161,6 @@ test.describe("places", () => {
   });
 
   test("loads the photos of the place, each with its credit, and cites the sources", async ({ page }) => {
-    test.slow();
     await page.emulateMedia({ reducedMotion: "reduce" });
     await openModel(page, "/pt/local/convento-madre-de-dios");
     const card = page.getByRole("article", { name: "Convento da Madre de Dios" });

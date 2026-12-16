@@ -29,9 +29,10 @@ export function ReadySignal() {
     };
   }, [gl, scene, setSceneStatus]);
 
-  useFrame(() => {
+  useFrame(({ invalidate }) => {
     if (frames.current > FRAMES_BEFORE_READY) return;
     frames.current += 1;
+    invalidate();
     if (frames.current === FRAMES_BEFORE_READY) {
       setSceneStatus("ready");
       markSceneReady(true);
