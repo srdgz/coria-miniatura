@@ -34,6 +34,13 @@ export const ui: UiMessages = {
   },
   lighting: { label: "Model lighting", day: "Day", night: "Night" },
   view: { label: "View", zoomIn: "Zoom in", zoomOut: "Zoom out", reset: "Back to the starting view" },
+  sound: {
+    label: "Ambient sound",
+    on: "Turn the sound on",
+    off: "Mute",
+    recordedBy: "Recording: {author}",
+    sources: { strike: "Bell strokes", peal: "Peal", storks: "Storks", river: "River" },
+  },
   tour: { start: "Explore the town" },
   clock: { label: "Time in Coria" },
   life: {
@@ -72,6 +79,7 @@ export const ui: UiMessages = {
       code: { label: "Code", holder: "© srdgz" },
       fonts: { label: "Typefaces", holder: "Newsreader, Atkinson Hyperlegible Next and IBM Plex Mono" },
       photos: "Photos from Wikimedia Commons",
+      sounds: "Sounds from Wikimedia Commons",
     },
     repository: "See the code on GitHub",
   },

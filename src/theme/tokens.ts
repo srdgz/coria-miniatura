@@ -59,7 +59,10 @@ export const nightStyle = {
   lampSizePx: 9,
   lampIron: "#2A2520",
   floodlight: "#FFF1DC",
-  floodlightStrength: 0.92,
+  floodlit: {
+    cathedral: { strength: 0.82, spots: 1 },
+    castle: { strength: 0.5, spots: 0.55 },
+  },
   floodSpots: "#FFE2B0",
   lanternDay: "#E9E1CB",
   fadeSeconds: 0.9,
@@ -72,6 +75,14 @@ export const treeStyle = {
   trunkM: 1.6,
   outlineScale: 1.08,
   outlineM: 0.12,
+} as const;
+
+export const soundStyle = {
+  bells: { level: 0.9, nearM: 90, rolloff: 0.6 },
+  storks: { level: 0.22, nearM: 40, rolloff: 1 },
+  river: { level: 0.0016, zone: { innerM: 60, outerM: 256 } },
+  panWidth: 0.7,
+  catchUpS: 5,
 } as const;
 
 export const lifeStyle = {

@@ -6,6 +6,10 @@ export const MODEL_BBOX: Bbox = { south: 39.9755, west: -6.541, north: 39.9855, 
 
 export const ALAGON_SOUTH_BANK_LAT = 39.9764;
 
+export const CORIA_TIME_ZONE = "Europe/Madrid";
+
+export const ALAGON_HEARD_AT = { x: -51, z: 450 } as const;
+
 export const ORIGIN = bboxCenter(WALLED_BBOX);
 
 export const projection = createProjection(ORIGIN);

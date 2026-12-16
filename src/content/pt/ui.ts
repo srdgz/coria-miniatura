@@ -34,6 +34,13 @@ export const ui: UiMessages = {
   },
   lighting: { label: "Luz da maqueta", day: "Dia", night: "Noite" },
   view: { label: "Vista", zoomIn: "Aproximar", zoomOut: "Afastar", reset: "Voltar à vista inicial" },
+  sound: {
+    label: "Som ambiente",
+    on: "Ligar o som",
+    off: "Silenciar",
+    recordedBy: "Gravação: {author}",
+    sources: { strike: "Badaladas", peal: "Repique", storks: "Cegonhas", river: "Rio" },
+  },
   tour: { start: "Explora a cidade" },
   clock: { label: "Hora em Coria" },
   life: {
@@ -72,6 +79,7 @@ export const ui: UiMessages = {
       code: { label: "Código", holder: "© srdgz" },
       fonts: { label: "Tipos de letra", holder: "Newsreader, Atkinson Hyperlegible Next e IBM Plex Mono" },
       photos: "Fotos da Wikimedia Commons",
+      sounds: "Sons da Wikimedia Commons",
     },
     repository: "Ver o código no GitHub",
   },

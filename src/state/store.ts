@@ -33,6 +33,8 @@ export type AppState = {
   requestFocus: (target: readonly [number, number, number], distance: number) => void;
   lifePaused: boolean;
   setLifePaused: (paused: boolean) => void;
+  sound: boolean;
+  setSound: (sound: boolean) => void;
   frameRate: FrameRate | null;
   setFrameRate: (frameRate: FrameRate) => void;
 };
@@ -116,6 +118,10 @@ export const useAppStore = create<AppState>()((set) => ({
   lifePaused: false,
   setLifePaused: (lifePaused) => {
     set({ lifePaused });
+  },
+  sound: false,
+  setSound: (sound) => {
+    set({ sound });
   },
   frameRate: null,
   setFrameRate: (frameRate) => {

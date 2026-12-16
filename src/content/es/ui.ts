@@ -32,6 +32,13 @@ export const ui = {
   },
   lighting: { label: "Luz de la maqueta", day: "Día", night: "Noche" },
   view: { label: "Vista", zoomIn: "Acercar", zoomOut: "Alejar", reset: "Volver a la vista inicial" },
+  sound: {
+    label: "Sonido ambiente",
+    on: "Activar el sonido",
+    off: "Silenciar",
+    recordedBy: "Grabación: {author}",
+    sources: { strike: "Campanadas", peal: "Repique", storks: "Cigüeñas", river: "Río" },
+  },
   tour: { start: "Explora la ciudad" },
   clock: { label: "Hora en Coria" },
   life: {
@@ -70,6 +77,7 @@ export const ui = {
       code: { label: "Código", holder: "© srdgz" },
       fonts: { label: "Tipografías", holder: "Newsreader, Atkinson Hyperlegible Next e IBM Plex Mono" },
       photos: "Fotos de Wikimedia Commons",
+      sounds: "Sonidos de Wikimedia Commons",
     },
     repository: "Ver el código en GitHub",
   },

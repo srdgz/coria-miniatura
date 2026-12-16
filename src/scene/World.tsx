@@ -2,7 +2,15 @@ import { use, useCallback, useEffect, useMemo } from "react";
 import { cropCity } from "../domain/city/crop.ts";
 import { LANDMARKS, createSite, replacedBuildings, replacedStreets } from "../domain/landmarks/catalogue.ts";
 import { modelBox } from "../domain/landmarks/shapes.ts";
-import { MODEL_DISC, discBounds, groundDatum, insideDisc, modelBase } from "../domain/model/area.ts";
+import {
+  ALAGON_HEARD_AT,
+  MODEL_DISC,
+  discBounds,
+  groundDatum,
+  insideDisc,
+  modelBase,
+} from "../domain/model/area.ts";
+import type { Point } from "../domain/sound/mix.ts";
 import { heightRange, sampleHeight } from "../domain/terrain/heightmap.ts";
 import type { ModelData } from "../data/model-data.ts";
 import { exposeTestHook } from "../platform/test-hooks.ts";
@@ -23,6 +31,7 @@ import { StreetLamps } from "./street/StreetLamps.tsx";
 import { Terrain } from "./nature/Terrain.tsx";
 import { Trees } from "./nature/Trees.tsx";
 import { Life } from "./life/Life.tsx";
+import { Soundscape } from "./sound/Soundscape.tsx";
 
 type WorldProps = { readonly data: Promise<ModelData> };
 
@@ -77,6 +86,16 @@ export function World({ data }: WorldProps) {
     }),
     [entries],
   );
+  const sounds = useMemo(() => {
+    const lowered = ([x, y, z]: Point): Point => [x, y - datum, z];
+    const tower = entries.find(({ landmark }) => landmark.id === "cathedral")?.model.nests[0] ?? [0, 0, 0];
+    const { x, z } = ALAGON_HEARD_AT;
+    return {
+      bells: lowered(tower),
+      nests: living.nests.map(lowered),
+      river: lowered([x, heightAt(x, z), z]),
+    };
+  }, [entries, living, heightAt, datum]);
   const placements = useMemo(
     () => markerPlacements(entries, heightAt, markerStyle.liftM),
     [entries, heightAt],
@@ -119,6 +138,7 @@ export function World({ data }: WorldProps) {
           cloudLevel={range.max}
         />
       </group>
+      <Soundscape bells={sounds.bells} nests={sounds.nests} river={sounds.river} />
       <CameraRig
         centerY={heightAt(base.centerX, base.centerZ) - datum}
         top={range.max - datum}

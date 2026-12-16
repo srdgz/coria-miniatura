@@ -9,6 +9,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { RouterProvider } from "react-router/dom";
 import { router } from "./router.tsx";
+import { storedSound } from "../platform/language.ts";
 import { prefersReducedMotion } from "../platform/media.ts";
 import { useAppStore } from "../state/store.ts";
 import { followTheSun } from "./lighting.ts";
@@ -16,6 +17,7 @@ import { applyThemeVariables } from "./theme.ts";
 
 followTheSun();
 useAppStore.getState().setLifePaused(prefersReducedMotion());
+useAppStore.getState().setSound(storedSound());
 applyThemeVariables(document.documentElement, useAppStore.getState().lighting);
 useAppStore.subscribe((state, previous) => {
   if (state.lighting !== previous.lighting) applyThemeVariables(document.documentElement, state.lighting);

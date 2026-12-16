@@ -22,10 +22,23 @@ type LandmarkMeshProps = {
   readonly heightAt: HeightAt;
   readonly washed: Material;
   readonly sketched: Material;
-  readonly flood?: { readonly light: Floodlight; readonly material: Material } | undefined;
+  readonly flood?: Flood | undefined;
 };
 
-const FLOODLIT = new Set(["cathedral"]);
+type Flood = { readonly light: Floodlight; readonly material: Material; readonly spots: number };
+
+type FloodlitId = keyof typeof nightStyle.floodlit;
+
+function isFloodlit(id: string): id is FloodlitId {
+  return Object.hasOwn(nightStyle.floodlit, id);
+}
+
+function useFloodlit(id: FloodlitId): Flood {
+  const { strength, spots } = nightStyle.floodlit[id];
+  const light = useMemo(() => createFloodlight(nightStyle.floodlight, strength), [strength]);
+  const material = useInkedMaterial({ vertexColors: true, flood: light });
+  return useMemo(() => ({ light, material, spots }), [light, material, spots]);
+}
 
 function LandmarkMesh({ entry: { landmark, model }, heightAt, washed, sketched, flood }: LandmarkMeshProps) {
   const geometry = useMemo(() => landmarkGeometry(model, heightAt), [model, heightAt]);
@@ -86,7 +99,9 @@ function LandmarkMesh({ entry: { landmark, model }, heightAt, washed, sketched, 
         color={pointed ? palette.rubric : inkStyle.color}
         opacity={dimmed ? sketchStyle.edgeOpacity : inkStyle.edgeOpacity}
       />
-      {bounds !== null && <FloodSpots bounds={bounds} heightAt={heightAt} />}
+      {bounds !== null && flood !== undefined && (
+        <FloodSpots bounds={bounds} heightAt={heightAt} strength={flood.spots} />
+      )}
     </group>
   );
 }
@@ -94,9 +109,9 @@ function LandmarkMesh({ entry: { landmark, model }, heightAt, washed, sketched, 
 export function Landmarks({ entries, heightAt }: LandmarksProps) {
   const washed = useInkedMaterial({ vertexColors: true });
   const sketched = useInkedMaterial({ color: sketchStyle.color });
-  const light = useMemo(() => createFloodlight(nightStyle.floodlight, nightStyle.floodlightStrength), []);
-  const floodlit = useInkedMaterial({ vertexColors: true, flood: light });
-  const flood = useMemo(() => ({ light, material: floodlit }), [light, floodlit]);
+  const cathedral = useFloodlit("cathedral");
+  const castle = useFloodlit("castle");
+  const floods = useMemo(() => ({ cathedral, castle }), [cathedral, castle]);
   const scene = useThree((state) => state.scene);
   useEffect(() => {
     exposeTestHook("landmarks", () =>
@@ -122,7 +137,7 @@ export function Landmarks({ entries, heightAt }: LandmarksProps) {
           heightAt={heightAt}
           washed={washed}
           sketched={sketched}
-          flood={FLOODLIT.has(entry.landmark.id) ? flood : undefined}
+          flood={isFloodlit(entry.landmark.id) ? floods[entry.landmark.id] : undefined}
         />
       ))}
     </group>

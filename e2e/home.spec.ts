@@ -67,6 +67,35 @@ test.describe("model page", () => {
     await expect(pause).toHaveAttribute("title", "Reanudar la vida");
   });
 
+  test("downloads the sounds only once turned on, and remembers the choice", async ({ page }) => {
+    const clips = new Set<string>();
+    page.on("request", (request) => {
+      const name = /\/(strike|peal|storks|river)[^/]*\.mp3$/.exec(request.url())?.[1];
+      if (name !== undefined) clips.add(name);
+    });
+    const sound = page.getByRole("button", { name: "Sonido ambiente" });
+    const reach = async () => {
+      if (await sound.isVisible()) return;
+      await page.getByRole("button", { name: "Menú" }).click();
+    };
+    await openModel(page);
+    await reach();
+    await expect(sound).toHaveAttribute("aria-pressed", "false");
+    expect([...clips]).toEqual([]);
+    await sound.click();
+    await expect(sound).toHaveAttribute("aria-pressed", "true");
+    await expect(sound).toHaveAttribute("title", "Silenciar");
+    const playable = await page.evaluate(() => typeof AudioContext !== "undefined");
+    await expect.poll(() => clips.size).toBe(playable ? 4 : 0);
+    const results = await new AxeBuilder({ page }).analyze();
+    expect(results.violations).toEqual([]);
+    await openModel(page);
+    await reach();
+    await expect(sound).toHaveAttribute("aria-pressed", "true");
+    await sound.click();
+    await expect(sound).toHaveAttribute("aria-pressed", "false");
+  });
+
   test("zooms in and out and goes back to the starting view", async ({ page }) => {
     await openModel(page);
     const span = async () => {

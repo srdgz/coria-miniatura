@@ -8,6 +8,7 @@ import { LandmarksMenu } from "./LandmarksMenu.tsx";
 import { LanguageMenu } from "./LanguageMenu.tsx";
 import { CoriaClock } from "./CoriaClock.tsx";
 import { LightingSwitch } from "./LightingSwitch.tsx";
+import { SoundSwitch } from "./SoundSwitch.tsx";
 import styles from "./TopBar.module.css";
 
 export function TopBar() {
@@ -74,12 +75,16 @@ export function TopBar() {
                 {ui.nav.about}
               </Link>
             </li>
+            <li className={styles.menuSoundItem}>
+              <SoundSwitch inMenu />
+            </li>
           </ul>
         </nav>
         <div className={controls.pill}>
           <LanguageMenu />
         </div>
         <LightingSwitch />
+        <SoundSwitch />
         <button
           type="button"
           className={`${controls.round} ${styles.reset}`}

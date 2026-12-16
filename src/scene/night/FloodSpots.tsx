@@ -14,13 +14,14 @@ type FloodSpotsProps = {
     readonly maxZ: number;
   };
   readonly heightAt: HeightAt;
+  readonly strength: number;
 };
 
 const SPOT_SPACING_M = 9;
 const SPOT_OUT_M = 2.5;
 const SPOT_LIFT_M = 0.4;
 
-export function FloodSpots({ bounds, heightAt }: FloodSpotsProps) {
+export function FloodSpots({ bounds, heightAt, strength }: FloodSpotsProps) {
   const material = useRef<PointsMaterial>(null);
   const geometry = useMemo(() => {
     const minX = bounds.minX - SPOT_OUT_M;
@@ -58,7 +59,7 @@ export function FloodSpots({ bounds, heightAt }: FloodSpotsProps) {
   useFrame(() => {
     const current = material.current;
     if (current === null) return;
-    current.opacity = nightUniform.value;
+    current.opacity = nightUniform.value * strength;
     current.visible = nightUniform.value > 0.01;
   });
   return (
