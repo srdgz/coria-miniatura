@@ -4,6 +4,7 @@ import {
   greenKind,
   isCityWall,
   isRiver,
+  isSquare,
   isWater,
   isWorship,
   roofShape,
@@ -118,11 +119,17 @@ export function buildCity(input: BuildCityInput): CityData {
   const buildings: Building[] = [];
   const water: Vec2[][] = [];
   const green: { kind: GreenKind; ring: Vec2[] }[] = [];
+  const squares: { id: number; name: string; ring: Vec2[] }[] = [];
 
   for (const { id, tags, outer, holes } of areas) {
     if (tags.building !== undefined) {
       const building = makeBuilding({ id, tags, outer, holes }, rect, walledArea, terrain);
       if (building !== null) buildings.push(building);
+      continue;
+    }
+    if (isSquare(tags)) {
+      const square = cleanRing(outer, rect, BUILDING_TOLERANCE_M);
+      if (square !== null) squares.push({ id, name: tags.name ?? "", ring: square });
       continue;
     }
     const ring = cleanRing(outer, rect, NATURE_TOLERANCE_M);
@@ -162,6 +169,7 @@ export function buildCity(input: BuildCityInput): CityData {
       nodes: streetGraph.nodes,
       edges: streetGraph.edges.map(([from, to, length, kind]) => [from, to, round(length), kind]),
     },
+    squares: squares.sort((a, b) => a.id - b.id),
     signals,
     viewpoints,
     nature: { trees, treeRows, green, water, river: rivers },

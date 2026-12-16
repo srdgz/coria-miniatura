@@ -52,6 +52,7 @@ export const cityDataSchema = z
       nodes: z.array(point),
       edges: z.array(z.tuple([z.number().int(), z.number().int(), z.number().nonnegative(), streetKind])),
     }),
+    squares: z.array(z.object({ id: z.number().int(), name: z.string(), ring })),
     signals: z.array(point),
     viewpoints: z.array(point),
     nature: z.object({
@@ -69,3 +70,4 @@ export type Building = CityData["buildings"][number];
 export type Wall = CityData["walls"][number];
 export type Street = CityData["streets"][number];
 export type GreenArea = CityData["nature"]["green"][number];
+export type Square = CityData["squares"][number];

@@ -149,6 +149,10 @@ export function isRiver(tags: Tags): boolean {
   return tags.waterway === "river";
 }
 
+export function isSquare(tags: Tags): boolean {
+  return tags.highway === "pedestrian" && tags.area === "yes" && tags.name !== undefined;
+}
+
 export function isWorship(tags: Tags): boolean {
   return tags.amenity === "place_of_worship" || (tags.building ?? "") in WORSHIP_HEIGHT_M;
 }
