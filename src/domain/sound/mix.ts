@@ -6,6 +6,18 @@ export function gainAt(distance: number, { level, nearM, rolloff }: Falloff): nu
   return (level * nearM) / (nearM + rolloff * Math.max(0, distance - nearM));
 }
 
+export type Zone = { readonly innerM: number; readonly outerM: number };
+
+export function zoneFade(distance: number, { innerM, outerM }: Zone): number {
+  if (distance <= innerM) return 1;
+  if (distance >= outerM) return 0;
+  return (outerM - distance) / (outerM - innerM);
+}
+
+export function groundDistance([ax, , az]: Point, [bx, , bz]: Point): number {
+  return Math.hypot(bx - ax, bz - az);
+}
+
 export function distanceBetween([ax, ay, az]: Point, [bx, by, bz]: Point): number {
   return Math.hypot(bx - ax, by - ay, bz - az);
 }

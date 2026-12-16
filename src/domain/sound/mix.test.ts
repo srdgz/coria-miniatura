@@ -1,7 +1,33 @@
 import { describe, expect, it } from "vitest";
-import { distanceBetween, gainAt, loudestOf, panTowards, type Falloff } from "./mix.ts";
+import {
+  distanceBetween,
+  gainAt,
+  groundDistance,
+  loudestOf,
+  panTowards,
+  zoneFade,
+  type Falloff,
+} from "./mix.ts";
 
 const BELL: Falloff = { level: 0.8, nearM: 50, rolloff: 1 };
+
+describe("zoneFade", () => {
+  const RIVERSIDE = { innerM: 100, outerM: 200 };
+
+  it("is whole inside the zone, silent outside it and fades in between", () => {
+    expect(zoneFade(0, RIVERSIDE)).toBe(1);
+    expect(zoneFade(100, RIVERSIDE)).toBe(1);
+    expect(zoneFade(150, RIVERSIDE)).toBeCloseTo(0.5);
+    expect(zoneFade(200, RIVERSIDE)).toBe(0);
+    expect(zoneFade(900, RIVERSIDE)).toBe(0);
+  });
+});
+
+describe("groundDistance", () => {
+  it("measures across the ground, whatever the heights", () => {
+    expect(groundDistance([0, 500, 0], [3, -20, 4])).toBe(5);
+  });
+});
 
 describe("gainAt", () => {
   it("keeps the full level close to the source and fades with distance", () => {

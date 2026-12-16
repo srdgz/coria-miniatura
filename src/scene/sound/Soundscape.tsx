@@ -3,7 +3,15 @@ import { useEffect, useMemo, useRef } from "react";
 import { Vector3 } from "three";
 import { clattersBetween, settleStorks } from "../../domain/life/storks.ts";
 import { chimesBetween } from "../../domain/sound/bells.ts";
-import { distanceBetween, gainAt, panTowards, type Falloff, type Point } from "../../domain/sound/mix.ts";
+import {
+  distanceBetween,
+  gainAt,
+  groundDistance,
+  panTowards,
+  zoneFade,
+  type Falloff,
+  type Point,
+} from "../../domain/sound/mix.ts";
 import { soundUrls } from "../../data/sounds.ts";
 import {
   closeSoundBank,
@@ -26,6 +34,14 @@ type SoundscapeProps = {
   readonly river: Point;
 };
 
+type Targeted = { readonly getTarget: (out: Vector3) => Vector3 };
+
+function lookedAt(controls: unknown, target: Vector3): Point | null {
+  if (typeof controls !== "object" || controls === null || !("getTarget" in controls)) return null;
+  (controls as Targeted).getTarget(target);
+  return [target.x, target.y, target.z];
+}
+
 export function Soundscape(props: SoundscapeProps) {
   const on = useAppStore((state) => state.sound);
   return on ? <LiveSound {...props} /> : null;
@@ -38,6 +54,7 @@ function LiveSound({ bells, nests, river }: SoundscapeProps) {
   const lastLife = useRef(lifeClock.seconds);
   const storks = useMemo(() => settleStorks(nests), [nests]);
   const right = useMemo(() => new Vector3(), []);
+  const target = useMemo(() => new Vector3(), []);
 
   useEffect(() => {
     let cancelled = false;
@@ -65,7 +82,7 @@ function LiveSound({ bells, nests, river }: SoundscapeProps) {
     };
   }, []);
 
-  useFrame(({ camera }) => {
+  useFrame(({ camera, controls }) => {
     const opened = bank.current;
     const wall = now();
     const life = lifeClock.seconds;
@@ -82,7 +99,8 @@ function LiveSound({ bells, nests, river }: SoundscapeProps) {
       pan: panTowards(listener, side, source, soundStyle.panWidth),
     });
     const water = heard(river, soundStyle.river);
-    flowing.current?.setGain(water.gain);
+    const looking = lookedAt(controls, target) ?? listener;
+    flowing.current?.setGain(water.gain * zoneFade(groundDistance(looking, river), soundStyle.river.zone));
     flowing.current?.setPan(water.pan);
     if (wall - fromWall <= soundStyle.catchUpS * 1000) {
       const bell = heard(bells, soundStyle.bells);
