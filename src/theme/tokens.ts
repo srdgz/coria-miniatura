@@ -59,7 +59,10 @@ export const nightStyle = {
   lampSizePx: 9,
   lampIron: "#2A2520",
   floodlight: "#FFF1DC",
-  floodlightStrength: 0.92,
+  floodlit: {
+    cathedral: { strength: 0.82, spots: 1 },
+    castle: { strength: 0.5, spots: 0.55 },
+  },
   floodSpots: "#FFE2B0",
   lanternDay: "#E9E1CB",
   fadeSeconds: 0.9,

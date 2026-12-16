@@ -5,6 +5,7 @@ import {
   cssVariables,
   graphicPairs,
   nightPigments,
+  nightStyle,
   textPairs,
   uiColors,
 } from "./tokens.ts";
@@ -32,5 +33,14 @@ describe("cssVariables", () => {
     const variables = cssVariables("night");
     expect(variables["--color-surface"]).toBe(uiColors.night.surface);
     expect(variables["--pigment-defensive"]).toBe(nightPigments.defensive);
+  });
+});
+
+describe("floodlights", () => {
+  it("always light the Catedral more than the castle", () => {
+    const { cathedral, castle } = nightStyle.floodlit;
+    expect(castle.strength).toBeGreaterThan(0);
+    expect(cathedral.strength).toBeGreaterThan(castle.strength);
+    expect(cathedral.spots).toBeGreaterThan(castle.spots);
   });
 });
