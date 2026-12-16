@@ -77,6 +77,14 @@ export const treeStyle = {
   outlineM: 0.12,
 } as const;
 
+export const soundStyle = {
+  bells: { level: 0.9, nearM: 90, rolloff: 0.6 },
+  storks: { level: 0.22, nearM: 40, rolloff: 1 },
+  river: { level: 0.05, nearM: 200, rolloff: 1 },
+  panWidth: 0.7,
+  catchUpS: 5,
+} as const;
+
 export const lifeStyle = {
   clothes: ["#A23E2B", "#3E4F6B", "#6B4E71", "#A8772B", "#5F7A4E", "#8A5A3C", "#4F6F78", "#C48A5A"],
   cars: ["#F6F3EC", "#E9DEC6", "#BCD3E0", "#8FB6CF", "#F6F3EC", "#D9C9A8", "#A9C4D4"],

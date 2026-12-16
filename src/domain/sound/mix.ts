@@ -1,0 +1,28 @@
+export type Point = readonly [x: number, y: number, z: number];
+
+export type Falloff = { readonly level: number; readonly nearM: number; readonly rolloff: number };
+
+export function gainAt(distance: number, { level, nearM, rolloff }: Falloff): number {
+  return (level * nearM) / (nearM + rolloff * Math.max(0, distance - nearM));
+}
+
+export function distanceBetween([ax, ay, az]: Point, [bx, by, bz]: Point): number {
+  return Math.hypot(bx - ax, by - ay, bz - az);
+}
+
+export function panTowards(listener: Point, right: Point, source: Point, width: number): number {
+  const length = distanceBetween(listener, source);
+  if (length === 0) return 0;
+  const [lx, ly, lz] = listener;
+  const [sx, sy, sz] = source;
+  const [rx, ry, rz] = right;
+  const side = ((sx - lx) * rx + (sy - ly) * ry + (sz - lz) * rz) / length;
+  return Math.min(1, Math.max(-1, side)) * width;
+}
+
+export function loudestOf(listener: Point, sources: readonly Point[], falloff: Falloff): number {
+  return sources.reduce(
+    (loudest, source) => Math.max(loudest, gainAt(distanceBetween(listener, source), falloff)),
+    0,
+  );
+}

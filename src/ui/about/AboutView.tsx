@@ -5,6 +5,7 @@ import { homePath } from "../../domain/i18n/locales.ts";
 import { LANDMARKS } from "../../domain/landmarks/catalogue.ts";
 import type { Photo } from "../../domain/landmarks/photos.ts";
 import type { LandmarkId } from "../../domain/landmarks/catalogue.ts";
+import type { Recording } from "../../domain/sound/credits.ts";
 import controls from "../controls/controls.module.css";
 import { fill } from "../i18n/format.ts";
 import { useMessages } from "../i18n/messages.ts";
@@ -14,9 +15,12 @@ import about from "./AboutView.module.css";
 
 const WORKS: readonly LicensedWork[] = ["map", "terrain", "code", "fonts"];
 
-type AboutViewProps = { readonly photosOf: (id: LandmarkId) => readonly Photo[] };
+type AboutViewProps = {
+  readonly photosOf: (id: LandmarkId) => readonly Photo[];
+  readonly recordings: readonly Recording[];
+};
 
-export function AboutView({ photosOf }: AboutViewProps) {
+export function AboutView({ photosOf, recordings }: AboutViewProps) {
   const { locale, ui } = useMessages();
   const navigate = useNavigate();
   const intro = useRef<HTMLDivElement>(null);
@@ -118,6 +122,28 @@ export function AboutView({ photosOf }: AboutViewProps) {
                 </li>
               )),
             )}
+          </ul>
+          <h4 className={about.photosTitle}>{ui.about.credits.sounds}</h4>
+          <ul className={`${styles.sources} ${about.photos}`}>
+            {recordings.map(({ credit, names }) => (
+              <li key={credit.file}>
+                <span className={about.place}>{names.map((name) => ui.sound.sources[name]).join(", ")}</span>{" "}
+                · {fill(ui.sound.recordedBy, { author: credit.author })} ·{" "}
+                {credit.licenceUrl === null ? (
+                  credit.licence
+                ) : (
+                  <a href={credit.licenceUrl} target="_blank" rel="noreferrer license">
+                    {credit.licence}
+                    {newTab}
+                  </a>
+                )}{" "}
+                ·{" "}
+                <a href={credit.page} target="_blank" rel="noreferrer">
+                  {ui.landmark.original}
+                  {newTab}
+                </a>
+              </li>
+            ))}
           </ul>
           <Link to={home} className={`${controls.item} ${styles.backHome}`}>
             <span aria-hidden="true">←</span> {ui.landmark.back}

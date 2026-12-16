@@ -37,3 +37,21 @@ export function storeLighting(lighting: string): void {
     return;
   }
 }
+
+const SOUND_KEY = "coria.sound";
+
+export function storedSound(): boolean {
+  try {
+    return window.localStorage.getItem(SOUND_KEY) === "on";
+  } catch {
+    return false;
+  }
+}
+
+export function storeSound(on: boolean): void {
+  try {
+    window.localStorage.setItem(SOUND_KEY, on ? "on" : "off");
+  } catch {
+    return;
+  }
+}

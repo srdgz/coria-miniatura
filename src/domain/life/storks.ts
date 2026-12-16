@@ -25,6 +25,9 @@ export const STORKS = { count: 8, seed: 905 } as const;
 export const FLAP_HZ = 2.2;
 export const FLAPPING_SHARE = 0.14;
 export const GLIDE_FLAP = 0.12;
+export const CLATTER_EVERY = 3;
+
+export type Clatter = { readonly at: number; readonly nest: Vec3 };
 
 export function settleStorks(nests: readonly Vec3[], count = STORKS.count, seed = STORKS.seed): Stork[] {
   if (nests.length === 0) return [];
@@ -86,4 +89,25 @@ export function storkAt(stork: Stork, time: number, nightfall: number | null = n
     flap: Math.sin(time * Math.PI * 2 * FLAP_HZ) * strength,
     flying: true,
   };
+}
+
+export function clattersBetween(
+  storks: readonly Stork[],
+  from: number,
+  to: number,
+  night: boolean,
+): Clatter[] {
+  if (night) return [];
+  return storks
+    .flatMap((stork) => {
+      const landings: Clatter[] = [];
+      for (let landing = Math.ceil((from + stork.offset) / stork.period); ; landing += 1) {
+        const at = landing * stork.period - stork.offset;
+        if (at > to) break;
+        if (at > from && landing % CLATTER_EVERY === stork.seed % CLATTER_EVERY)
+          landings.push({ at, nest: stork.nest });
+      }
+      return landings;
+    })
+    .sort((a, b) => a.at - b.at);
 }

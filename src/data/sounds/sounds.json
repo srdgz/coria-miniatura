@@ -1,0 +1,34 @@
+{
+  "strike": {
+    "file": "Rudziczka kościół Trójcy Świętej dzwon Anioł Pański.mp3",
+    "clip": "strike.mp3",
+    "author": "Gower",
+    "licence": "CC0",
+    "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "page": "https://commons.wikimedia.org/wiki/File:Rudziczka_ko%C5%9Bci%C3%B3%C5%82_Tr%C3%B3jcy_%C5%9Awi%C4%99tej_dzwon_Anio%C5%82_Pa%C5%84ski.mp3"
+  },
+  "peal": {
+    "file": "Toque de campanas en la Catedral de la Almudena.wav",
+    "clip": "peal.mp3",
+    "author": "Aike 1942",
+    "licence": "CC0",
+    "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "page": "https://commons.wikimedia.org/wiki/File:Toque_de_campanas_en_la_Catedral_de_la_Almudena.wav"
+  },
+  "storks": {
+    "file": "Ciconia ciconia bill-clattering.ogg",
+    "clip": "storks.mp3",
+    "author": "felix.blume",
+    "licence": "CC BY-SA 3.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Ciconia_ciconia_bill-clattering.ogg"
+  },
+  "river": {
+    "file": "Shallow small river with stony riverbed.ogg",
+    "clip": "river.mp3",
+    "author": "stephan",
+    "licence": "Public domain",
+    "licenceUrl": null,
+    "page": "https://commons.wikimedia.org/wiki/File:Shallow_small_river_with_stony_riverbed.ogg"
+  }
+}

@@ -12,14 +12,14 @@ export type CommonsImage = {
   readonly page: string;
 };
 
-export function imageInfoUrl(files: readonly string[]): string {
+export function imageInfoUrl(files: readonly string[], width: number | null = DOWNLOAD_WIDTH): string {
   const params = new URLSearchParams({
     action: "query",
     format: "json",
     formatversion: "2",
     prop: "imageinfo",
     iiprop: "url|extmetadata",
-    iiurlwidth: String(DOWNLOAD_WIDTH),
+    ...(width === null ? {} : { iiurlwidth: String(width) }),
     iiextmetadatafilter: "Artist|LicenseShortName|LicenseUrl",
     titles: files.map((file) => `File:${file}`).join("|"),
   });

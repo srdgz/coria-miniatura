@@ -176,12 +176,12 @@ El job de e2e ha pasado de unos 10 a 47 minutos. Con `?prueba` la escena está c
 
 **Sonido ambiente** (D-26)
 
-- Un botón con un altavoz en la barra superior. Empieza apagado, porque los navegadores no dejan sonar nada sin un gesto, y la elección se guarda.
+- Un botón con un altavoz en la barra superior; en pantallas de menos de 28rem (448 px) pasa al menú, porque en la barra ya no cabe. Empieza apagado, porque los navegadores no dejan sonar nada sin un gesto, y la elección se guarda. Si se guardó encendido, el sonido arranca con el primer toque o tecla.
 - **Campanas de la Catedral:** dan las horas según la hora de Coria (una campanada por hora, de 8:00 a 22:00) y un repique corto a las 12:00. Suenan desde la torre.
 - **Cigüeñas crotorando:** de día, de vez en cuando y a poco volumen, desde los nidos, sin llegar a molestar. De noche callan, como ya no vuelan.
 - **El río:** el Alagón queda fuera de la maqueta, a más de 100 m al sur del Puente Medieval. Se oye siempre muy bajo, porque queda lejos de la ciudad, y algo menos bajo con la cámara cerca del borde sur.
 - Cada sonido sale de su sitio. El volumen depende de la distancia entre la cámara y la fuente, así que al acercarse a la Catedral las campanas se oyen más.
-- Grabaciones reales con licencia libre (CC0 o CC BY) de Wikimedia Commons o Freesound, citadas en «Acerca de». Si tienes grabaciones tuyas de las campanas de la Catedral, mejor. Se descargan solo al activar el sonido, en Opus o MP3, y entre todas pesan menos de 1 MB.
+- Grabaciones reales con licencia libre de Wikimedia Commons, citadas en «Acerca de»: el repique de la Catedral de la Almudena (CC0), un golpe de la campana del Ángelus de la iglesia de la Trinidad de Rudziczka para cada campanada, con un eco corto para que se apague poco a poco (CC0), las cigüeñas blancas de felix.blume (CC BY-SA 3.0, la única grabación libre de cigüeñas encontrada; el recorte publicado queda bajo la misma licencia) y un arroyo sobre piedras (dominio público). `npm run data:sounds` las descarga, las recorta con ffmpeg, iguala su volumen y escribe los créditos. Se descargan en la web solo al activar el sonido, en MP3 mono, y entre todas pesan unos 300 KB.
 - Con `prefers-reduced-motion` no cambia nada. Con `?prueba` no suena nada.
 
 **Luz del castillo** (D-28)

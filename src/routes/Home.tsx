@@ -1,6 +1,8 @@
 import { lazy, Suspense, useEffect, useId, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { photosOf } from "../data/photos.ts";
+import { soundCredits } from "../data/sounds.ts";
+import { creditedRecordings } from "../domain/sound/credits.ts";
 import { DEFAULT_LOCALE, landmarkScreen, parsePath, pathFor } from "../domain/i18n/locales.ts";
 import { cameraCommand } from "../domain/view/keys.ts";
 import { hasWebGL } from "../platform/webgl.ts";
@@ -19,6 +21,8 @@ import { LanguageNotice } from "../ui/layout/LanguageNotice.tsx";
 import { TopBar } from "../ui/layout/TopBar.tsx";
 import styles from "./Home.module.css";
 import { NotFound } from "./NotFound.tsx";
+
+const RECORDINGS = creditedRecordings(soundCredits);
 
 const Experience = lazy(() => import("../scene/Experience.tsx"));
 
@@ -103,7 +107,7 @@ export function Home() {
           <NoWebGL />
         )}
         {screen.kind === "about" ? (
-          <AboutView photosOf={photosOf} />
+          <AboutView photosOf={photosOf} recordings={RECORDINGS} />
         ) : open === null ? (
           <CityControls />
         ) : (

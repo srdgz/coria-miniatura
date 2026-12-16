@@ -31,7 +31,8 @@
     "media": "npm run build:test && node scripts/media.ts",
     "data:fetch": "node scripts/data/fetch.ts",
     "data:build": "node scripts/data/build.ts",
-    "data:photos": "node scripts/data/photos.ts"
+    "data:photos": "node scripts/data/photos.ts",
+    "data:sounds": "node scripts/data/sounds.ts"
   },
   "dependencies": {
     "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.1",
