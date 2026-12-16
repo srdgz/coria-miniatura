@@ -109,8 +109,10 @@ test.describe("model page", () => {
       await fiesta.click();
       await expect(page.locator("button[aria-pressed='true']", { hasText: label })).toHaveCount(1);
       await page.getByRole("button", { name: more }).click();
-      const card = page.getByRole("region", { name: title });
-      await expect(card.locator("a[target='_blank']")).toHaveCount(3);
+      await expect(page.getByRole("heading", { name: title })).toBeVisible();
+      await expect(page.locator("a[target='_blank'][href^='https://turismocoria.es/sanjuan']")).toHaveCount(
+        3,
+      );
       const results = await new AxeBuilder({ page }).analyze();
       expect(results.violations).toEqual([]);
       await openModel(page, path);
