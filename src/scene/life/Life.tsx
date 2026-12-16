@@ -10,7 +10,9 @@ import { settleStorks } from "../../domain/life/storks.ts";
 import { DRIVING_PART_M, driveways, walkways } from "../../domain/life/ways.ts";
 import { BRIDGE_STREET } from "../../domain/landmarks/bridge.ts";
 import { MODEL_DISC } from "../../domain/model/area.ts";
-import { lifeStyle } from "../../theme/tokens.ts";
+import { useAppStore } from "../../state/store.ts";
+import { fiestaStyle, lifeStyle } from "../../theme/tokens.ts";
+import { trimGeometry } from "../fiesta/shapes.ts";
 import type { HeightAt } from "../geometry/builders.ts";
 import { Clouds } from "./Clouds.tsx";
 import { Crowd } from "./Crowd.tsx";
@@ -39,13 +41,19 @@ type LifeProps = {
 };
 
 export function Life({ streets, walled, signals, heightAt, nests, flags, datum, cloudLevel }: LifeProps) {
+  const fiesta = useAppStore((state) => state.fiesta);
   const walkers = useMemo(() => {
     const network = buildNetwork(walkways(streets, heightAt), heightAt);
+    const count = fiesta ? fiestaStyle.walkers : WALKERS.count;
     return [
-      ...populate(network, { ...WALKERS, favour: (point) => pointInRing(point, walled) }),
+      ...populate(network, { ...WALKERS, count, favour: (point) => pointInRing(point, walled) }),
       ...populate(network, { ...CROSSERS, through: BRIDGE_STREET }),
     ];
-  }, [streets, walled, heightAt]);
+  }, [streets, walled, heightAt, fiesta]);
+  const sash = useMemo(
+    () => (fiesta ? { geometry: trimGeometry(), color: fiestaStyle.red } : undefined),
+    [fiesta],
+  );
   const traffic = useMemo(() => {
     const network = buildNetwork(driveways(streets, walled), heightAt, DRIVING_PART_M);
     const lights = placeSignals(network, signals);
@@ -79,9 +87,11 @@ export function Life({ streets, walled, signals, heightAt, nests, flags, datum, 
         travellers={walkers}
         geometry={geometries.person}
         accent={accent}
-        colors={lifeStyle.clothes}
+        colors={fiesta ? fiestaStyle.clothes : lifeStyle.clothes}
         lane={0}
         datum={datum}
+        trim={sash}
+        dodges={fiesta}
       />
       <Crowd
         name="drivers"

@@ -1,7 +1,9 @@
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { BackSide, Color, MeshBasicMaterial, Object3D, type BufferGeometry, type InstancedMesh } from "three";
+import { refuge } from "../../domain/fiesta/encierro.ts";
 import { travellerAt, type Traveller } from "../../domain/life/inhabitants.ts";
+import { fiestaLive } from "../../state/fiestaLive.ts";
 import { lifeClock } from "../../state/lifeClock.ts";
 import { lifeStyle } from "../../theme/tokens.ts";
 import { lifeScale } from "./scale.ts";
@@ -16,7 +18,12 @@ type CrowdProps = {
   readonly datum: number;
   readonly accent?: { readonly geometry: BufferGeometry; readonly color: string } | undefined;
   readonly outline?: { readonly scale: number; readonly centre: number } | undefined;
+  readonly trim?: { readonly geometry: BufferGeometry; readonly color: string } | undefined;
+  readonly dodges?: boolean | undefined;
 };
+
+const REFUGE_SIDE_M = 2.2;
+const REFUGE_LIFT_M = 0.9;
 
 const dummy = new Object3D();
 
@@ -31,7 +38,12 @@ export function Crowd({
   datum,
   accent,
   outline: hullShape = FIGURE_OUTLINE,
+  trim,
+  dodges = false,
 }: CrowdProps) {
+  const trims = useRef<InstancedMesh>(null);
+  const trimMaterial = useMemo(() => new MeshBasicMaterial({ color: trim?.color ?? "#FFFFFF" }), [trim]);
+  const trimBase = useMemo(() => new Color(trim?.color ?? "#FFFFFF"), [trim]);
   const bodies = useRef<InstancedMesh>(null);
   const accents = useRef<InstancedMesh>(null);
   const outlines = useRef<InstancedMesh>(null);
@@ -46,11 +58,13 @@ export function Crowd({
     () => () => {
       geometry.dispose();
       accent?.geometry.dispose();
+      trim?.geometry.dispose();
+      trimMaterial.dispose();
       material.dispose();
       outline.dispose();
       accentMaterial.dispose();
     },
-    [geometry, material, outline, accent, accentMaterial],
+    [geometry, material, outline, accent, accentMaterial, trim, trimMaterial],
   );
   useLayoutEffect(() => {
     const mesh = bodies.current;
@@ -68,13 +82,18 @@ export function Crowd({
     if (mesh === null || hull === null) return;
     nightTint(material.color);
     nightTint(accentMaterial.color, accentBase);
+    nightTint(trimMaterial.color, trimBase);
     const heads = accents.current;
+    const sashes = trims.current;
+    const bull = dodges ? fiestaLive.bull : null;
     const time = lifeClock.seconds;
     travellers.forEach((traveller, index) => {
       const { position, heading } = travellerAt(traveller, time);
-      const x = position[0] - Math.cos(heading) * lane;
-      const z = position[2] + Math.sin(heading) * lane;
-      const y = position[1];
+      const away = bull === null ? 0 : refuge(Math.hypot(position[0] - bull[0], position[2] - bull[2]));
+      const side = lane + away * REFUGE_SIDE_M * (traveller.seed % 2 === 0 ? 1 : -1);
+      const x = position[0] - Math.cos(heading) * side;
+      const z = position[2] + Math.sin(heading) * side;
+      const y = position[1] + away * REFUGE_LIFT_M;
       const scale = lifeScale(
         camera.position.distanceTo(dummy.position.set(x, y - datum, z)),
         lifeStyle.scaleDistanceM,
@@ -86,6 +105,7 @@ export function Crowd({
       dummy.updateMatrix();
       mesh.setMatrixAt(index, dummy.matrix);
       heads?.setMatrixAt(index, dummy.matrix);
+      sashes?.setMatrixAt(index, dummy.matrix);
       dummy.position.y = y + hullShape.centre * scale * (1 - hullShape.scale);
       dummy.scale.setScalar(scale * hullShape.scale);
       dummy.updateMatrix();
@@ -94,6 +114,7 @@ export function Crowd({
     mesh.instanceMatrix.needsUpdate = true;
     hull.instanceMatrix.needsUpdate = true;
     if (heads !== null) heads.instanceMatrix.needsUpdate = true;
+    if (sashes !== null) sashes.instanceMatrix.needsUpdate = true;
     mesh.computeBoundingSphere();
   });
 
@@ -103,6 +124,14 @@ export function Crowd({
         <instancedMesh
           ref={accents}
           args={[accent.geometry, accentMaterial, travellers.length]}
+          frustumCulled={false}
+          raycast={() => null}
+        />
+      )}
+      {trim !== undefined && (
+        <instancedMesh
+          ref={trims}
+          args={[trim.geometry, trimMaterial, travellers.length]}
           frustumCulled={false}
           raycast={() => null}
         />
