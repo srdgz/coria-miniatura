@@ -159,11 +159,76 @@ Ya están: la publicación en Vercel con cada push a `main` (https://coria-minia
 
 **Criterio de hecho:** publicada en Vercel desde `main`, y el enlace a la portada y a una ficha se ve con su imagen y su título al compartirlo en WhatsApp y en LinkedIn (lo pruebas tú). También queda pendiente la prueba de la fase 5 en un móvil real.
 
-## Fase 7 · Opcionales
+## Fase 7 · Sonido, Sanjuanes y un CI más rápido
+
+De los opcionales eliges tres, más la luz del castillo. Van en tres ramas, en este orden, para que cada PR sea pequeña y las dos últimas ya pasen por el CI rápido.
+
+### 7a · CI más rápido (`ci/faster-e2e`)
+
+El job de e2e ha pasado de unos 10 a 47 minutos. Con `?prueba` la escena está congelada, pero se sigue dibujando en cada fotograma con WebGL por software, y cada paso de Playwright espera a un fotograma de varios segundos (D-29).
+
+- Con `?prueba`, el lienzo solo se redibuja cuando algo cambia: la cámara, la noche, la calidad, un lugar abierto o los ganchos de los tests.
+- Se mide antes y después: fotogramas dibujados en una carga y tiempo de una llamada de Playwright.
+- Se quita el `test.slow()` que se añadió en la fase 6 al test de las fotos.
+- **Hecho cuando** el job de e2e de la PR tarda menos de la mitad que en la fase 6 y sigue en verde.
+
+### 7b · Sonido y luz del castillo (`feat/sound`)
+
+**Sonido ambiente** (D-26)
+
+- Un botón con un altavoz en la barra superior. Empieza apagado, porque los navegadores no dejan sonar nada sin un gesto, y la elección se guarda.
+- **Campanas de la Catedral:** dan las horas según la hora de Coria (una campanada por hora, de 8:00 a 22:00) y un repique corto a las 12:00. Suenan desde la torre.
+- **Cigüeñas crotorando:** de día, de vez en cuando y a poco volumen, desde los nidos, sin llegar a molestar. De noche callan, como ya no vuelan.
+- **El río:** el Alagón queda fuera de la maqueta, a más de 100 m al sur del Puente Medieval. Se oye siempre muy bajo, porque queda lejos de la ciudad, y algo menos bajo con la cámara cerca del borde sur.
+- Cada sonido sale de su sitio. El volumen depende de la distancia entre la cámara y la fuente, así que al acercarse a la Catedral las campanas se oyen más.
+- Grabaciones reales con licencia libre (CC0 o CC BY) de Wikimedia Commons o Freesound, citadas en «Acerca de». Si tienes grabaciones tuyas de las campanas de la Catedral, mejor. Se descargan solo al activar el sonido, en Opus o MP3, y entre todas pesan menos de 1 MB.
+- Con `prefers-reduced-motion` no cambia nada. Con `?prueba` no suena nada.
+
+**Luz del castillo** (D-28)
+
+- De noche, el castillo se ilumina con el mismo foco y las mismas luces en el suelo que la Catedral, pero con menos intensidad.
+- La Catedral baja un poco su intensidad, y siempre queda más iluminada que el castillo, como en la realidad.
+
+**Tests**
+
+- Lógica: la hora de cada campanada en la hora de Coria, el volumen por distancia y el silencio de las cigüeñas por la noche.
+- Recorridos: el botón cambia de estado, se recuerda al recargar y pasa axe en los tres idiomas. Ningún audio se descarga hasta pulsarlo.
+- Captura de referencia nueva de la vista general de noche, con el castillo.
+
+### 7c · Modo Sanjuanes (`feat/sanjuanes`)
+
+Las fiestas de San Juan de Coria, del 23 al 29 de junio (D-27). Datos tomados del recorrido oficial del encierro en turismocoria.es.
+
+**Cómo se activa**
+
+- Solo del 23 al 29 de junio, en la hora de Coria. Fuera de esas fechas, un interruptor en el menú permite verlo igualmente, como el de día y noche.
+
+**Qué cambia en la maqueta**
+
+- **Pañuelos rojos:** grandes pañuelos rojos triangulares atados cruzando todas las calles de dentro de la muralla y la avenida Sierra de Gata, y colgados de los balcones.
+- **La gente:** vestida de blanco, con pañuelo rojo al cuello y fajín rojo en la cadera. Algunos grupos llevan la camiseta de color de su peña (fucsia, verde…), con el mismo pañuelo y fajín.
+- **Talanqueras:** barrotes de hierro granate de unos 2 m, con una franja de paneles blancos arriba (los anuncios, sin marcas) y unas cuatro filas de asientos encima. Van en:
+  - todo el perímetro de la plaza de España;
+  - la plaza de la Cava, delante del castillo;
+  - la plaza de San Pedro, delante del Ayuntamiento nuevo;
+  - la plaza de la Catedral, cortando el paso que llega desde la plazuela del Duque.
+- **El toril:** entre la iglesia de Santiago y la Escuela Municipal de Música.
+- **El encierro:** a las horas reales (3:30 y 13:30, con las excepciones del programa) recorre la avenida Sierra de Gata, la calle del Encierro, la plaza de la Cava, la rúa de los Paños y Cuatro Calles hasta el toril, con la gente corriendo delante. El toro va con tres cabestros blancos y negros. Al acabar, el toro sale suelto un rato por las calles de dentro de la muralla (media hora en la maqueta), con la gente apartándose y subida a las rejas. No se representa la lidia ni nada de lo que pasa en la plaza.
+- **La Quema del Capazo:** la hoguera de la noche del 23 en el centro de la plaza de España, rodeada de gente.
+- Una tarjeta corta, como la de un lugar, cuenta qué son los Sanjuanes, con las fuentes citadas.
+
+**Tests**
+
+- Lógica: las fechas en la hora de Coria, el recorrido unido de principio a fin sobre las calles del plano, la posición del toro en función del tiempo y las horas de cada encierro.
+- Escena: las talanqueras y los pañuelos aparecen solo en modo Sanjuanes.
+- Recorridos: el interruptor, la tarjeta y axe en los tres idiomas.
+- Captura de referencia nueva de la vista general en Sanjuanes.
+
+**Criterio de hecho de la fase:** las tres PR en `main`, el CI más rápido que antes, y lo pruebas tú: el sonido en el móvil y el ordenador, y el modo Sanjuanes comparado con tus fotos.
+
+## Fase 8 · Opcionales
 
 Cada uno por separado y solo si te apetece:
 
 - Modo paseo en primera persona por las calles.
-- Sonido ambiente: campanas de la Catedral, cigüeñas crotorando y el río.
-- Modo Sanjuanes, con la ciudad engalanada en junio.
 - Vídeo corto para LinkedIn grabado desde la web.

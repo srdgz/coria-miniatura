@@ -95,6 +95,5 @@ Con el disco del rediseño, el Alagón queda fuera de la maqueta (pasa a más de
 
 - Interiores de los edificios.
 - Datos en tiempo real de la ciudad (tráfico, eventos, tiempo).
-- Modo paseo en primera persona (queda como opcional en la Fase 7).
-- Sonido ambiente (opcional en la Fase 7).
+- Modo paseo en primera persona (queda como opcional en la Fase 8).
 - Realidad virtual.

@@ -181,3 +181,19 @@ OpenStreetMap tiene registrados 6 semáforos en la maqueta: cinco en el cruce de
 ### D-25 · Coches que paran en rojo, sin perder la posición en función del tiempo — Aprobada (15/12/2026)
 
 Hoy la posición de cada persona, coche y cigüeña es una función pura del tiempo de la vida, y eso permite congelar la escena con `?prueba` y comprobarla en los tests. Los semáforos siguen un ciclo fijo que también depende solo de ese tiempo, y cada coche calcula su avance con las paradas en rojo que le tocan por el camino. Así el mismo instante da siempre la misma escena, con o sin semáforos.
+
+### D-26 · Sonido con grabaciones reales y volumen por distancia — Aprobada (16/12/2026)
+
+El sonido usa la Web Audio API con grabaciones reales con licencia libre, no sonidos sintetizados: unas campanas o unas cigüeñas hechas por código suenan a juguete. Cada sonido tiene su sitio en la maqueta y su volumen depende de la distancia a la cámara. Las horas de las campanas y el silencio nocturno de las cigüeñas son funciones puras de la hora de Coria, en `domain`, con tests. El sonido empieza apagado y sus ficheros solo se descargan al encenderlo, así que no pesa en la primera carga.
+
+### D-27 · Modo Sanjuanes por fechas, con interruptor — Aprobada (16/12/2026)
+
+El modo Sanjuanes se enciende solo del 23 al 29 de junio en la hora de Coria, como la noche se enciende sola al ponerse el sol, y un interruptor permite verlo el resto del año. El recorrido del encierro se define como una lista de calles del plano de OpenStreetMap, y un test comprueba que forman un camino continuo. El toro sigue las mismas reglas que la gente y los coches: su posición es una función pura del tiempo, así que la escena congelada con `?prueba` sigue siendo comprobable.
+
+### D-28 · El castillo iluminado, menos que la Catedral — Aprobada (16/12/2026)
+
+El castillo usa el mismo foco y las mismas luces en el suelo que la Catedral, cada uno con su intensidad en los tokens. La Catedral baja un poco y el castillo queda por debajo de ella, como en la realidad. Un test comprueba que la Catedral siempre está más iluminada.
+
+### D-29 · Con `?prueba`, dibujar solo cuando algo cambia — Aprobada (16/12/2026)
+
+En modo prueba la vida está congelada, así que redibujar 60 veces por segundo no aporta nada y, con WebGL por software en el CI, hace que cada paso de Playwright tarde segundos. Con `?prueba` el lienzo pasa a `frameloop="demand"` y se pide un fotograma cuando cambian la cámara, la noche, la calidad, el lugar abierto o un gancho de test. Fuera de `?prueba` no cambia nada. Si algún efecto no se puede adaptar sin trucos, la alternativa es bajar en modo prueba el tamaño del mapa de sombras y la densidad de píxeles, comprobando que las capturas siguen siendo fieles.
