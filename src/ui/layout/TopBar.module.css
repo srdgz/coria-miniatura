@@ -190,6 +190,10 @@
   display: none;
 }
 
+.bar[data-away="true"] .exploreItem {
+  display: none;
+}
+
 .menuSound .icon.scarfIcon {
   fill: var(--color-fiesta);
   stroke: var(--color-fiesta);
@@ -204,6 +208,47 @@
   stroke-width: 1.6;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+@media (max-width: 74rem) {
+  .bar[data-away="true"] .exploreItem {
+    display: list-item;
+  }
+
+  .bar[data-away="true"] .menuToggle {
+    display: inline-grid;
+    order: -1;
+  }
+
+  .bar[data-away="true"] .nav {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    right: 0;
+    width: min(22rem, calc(100vw - 1.5rem));
+  }
+
+  .bar[data-away="true"] .nav[data-open="false"] {
+    display: none;
+  }
+
+  .bar[data-away="true"] .menuFooter {
+    display: none;
+  }
+
+  .bar[data-away="true"] .navList {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0.5rem;
+    border-radius: 1.25rem;
+  }
+
+  .bar[data-away="true"] .navList > li > a,
+  .bar[data-away="true"] .navList > li > button,
+  .bar[data-away="true"] .navList > li > div > button {
+    width: 100%;
+    justify-content: flex-start;
+    min-height: 2.75rem;
+  }
 }
 
 @media (max-width: 64rem) {

@@ -128,5 +128,6 @@ describe("TopBar", () => {
     await expect
       .element(screen.getByRole("link", { name: /Back to the town/ }))
       .toHaveAttribute("href", "/en");
+    await expect.element(screen.getByRole("link", { name: "Explore the town" })).not.toBeInTheDocument();
   });
 });
