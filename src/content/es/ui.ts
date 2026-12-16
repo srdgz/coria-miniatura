@@ -39,6 +39,21 @@ export const ui = {
     recordedBy: "Grabación: {author}",
     sources: { strike: "Campanadas", peal: "Repique", storks: "Cigüeñas", river: "Río" },
   },
+  fiesta: {
+    label: "San Juan",
+    on: "Ver la maqueta en Sanjuanes",
+    off: "Volver a la maqueta de diario",
+    more: "Qué son los Sanjuanes",
+    title: "Los Sanjuanes",
+    text: [
+      "Del 23 al 29 de junio Coria celebra sus fiestas de San Juan. La gente viste de blanco, con pañuelo rojo al cuello y fajín rojo; las peñas llevan camisetas de colores, y grandes pañuelos rojos cruzan las calles y cuelgan de los balcones.",
+      "Las plazas se cierran con talanqueras y, del 24 al 28, a las 3:30 y a las 13:30, el toro corre el encierro con cuatro cabestros: la avenida Sierra de Gata, la calle del Encierro, la plaza de la Cava, la rúa de los Paños y Cuatro Calles hasta el toril, unos 555 m en minuto y medio. Después queda suelto por las calles de dentro de la muralla.",
+      "La noche del 23, a las 22:00, la Quema del Capazo arde en el centro de la plaza de España.",
+    ],
+    note: "La maqueta muestra las calles en fiestas; no representa lo que ocurre en la plaza de toros.",
+    sources: "Fuentes",
+    close: "Cerrar",
+  },
   tour: { start: "Explora la ciudad" },
   clock: { label: "Hora en Coria" },
   life: {

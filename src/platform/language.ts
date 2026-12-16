@@ -55,3 +55,21 @@ export function storeSound(on: boolean): void {
     return;
   }
 }
+
+const FIESTA_KEY = "coria.fiesta";
+
+export function storedFiesta(): string | null {
+  try {
+    return window.localStorage.getItem(FIESTA_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function storeFiesta(choice: string): void {
+  try {
+    window.localStorage.setItem(FIESTA_KEY, choice);
+  } catch {
+    return;
+  }
+}

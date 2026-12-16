@@ -31,6 +31,7 @@ import { StreetLamps } from "./street/StreetLamps.tsx";
 import { Terrain } from "./nature/Terrain.tsx";
 import { Trees } from "./nature/Trees.tsx";
 import { Life } from "./life/Life.tsx";
+import { FiestaLayer } from "./fiesta/Fiesta.tsx";
 import { Soundscape } from "./sound/Soundscape.tsx";
 
 type WorldProps = { readonly data: Promise<ModelData> };
@@ -127,6 +128,14 @@ export function World({ data }: WorldProps) {
         <Bridges streets={ordinary.streets} heightAt={heightAt} />
         <Landmarks entries={entries} heightAt={heightAt} />
         <Markers placements={placements} />
+        <FiestaLayer
+          squares={city.squares}
+          streets={city.streets}
+          buildings={cropped.buildings}
+          walled={city.walledArea}
+          heightAt={heightAt}
+          datum={datum}
+        />
         <Life
           streets={cropped.streets}
           walled={city.walledArea}

@@ -43,7 +43,7 @@ export function removeDuplicates(points: readonly Vec2[], epsilon = 0.01): Vec2[
   return result;
 }
 
-function distanceToSegment(point: Vec2, start: Vec2, end: Vec2): number {
+export function distanceToSegment(point: Vec2, start: Vec2, end: Vec2): number {
   const dx = end[0] - start[0];
   const dz = end[1] - start[1];
   const lengthSquared = dx * dx + dz * dz;
@@ -241,4 +241,27 @@ export function bufferLine(line: Line, width: number): Vec2[] {
     right.push([point[0] - nx * half, point[1] - nz * half]);
   }
   return [...left, ...right.reverse()];
+}
+
+export function insetRing(ring: Ring, inset: number, miterLimit = 3): Vec2[] {
+  const inward = signedArea(ring) > 0 ? 1 : -1;
+  const count = ring.length;
+  const normalOf = (index: number): Vec2 => {
+    const [ax, az] = ring[index % count] as Vec2;
+    const [bx, bz] = ring[(index + 1) % count] as Vec2;
+    const length = Math.hypot(bx - ax, bz - az) || 1;
+    return [(-(bz - az) / length) * inward, ((bx - ax) / length) * inward];
+  };
+  return ring.map(([x, z], index) => {
+    const [n1x, n1z] = normalOf(index + count - 1);
+    const [n2x, n2z] = normalOf(index);
+    const bx = n1x + n2x;
+    const bz = n1z + n2z;
+    const cosine = (bx * n1x + bz * n1z) / (Math.hypot(bx, bz) || 1);
+    const reach = Math.min(inset / Math.max(cosine, 1e-6), inset * miterLimit);
+    const length = Math.hypot(bx, bz);
+    return length === 0
+      ? [x + n1x * inset, z + n1z * inset]
+      : [x + (bx / length) * reach, z + (bz / length) * reach];
+  });
 }

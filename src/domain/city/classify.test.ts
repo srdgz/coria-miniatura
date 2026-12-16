@@ -8,6 +8,7 @@ import {
   greenKind,
   isCityWall,
   isRiver,
+  isSquare,
   isWorship,
   isWater,
   roofShape,
@@ -133,6 +134,15 @@ describe("roofShape", () => {
         1,
       ),
     ).toBe("flat");
+  });
+});
+
+describe("isSquare", () => {
+  it("recognises named pedestrian squares drawn as areas", () => {
+    expect(isSquare({ highway: "pedestrian", area: "yes", name: "Plaza de España" })).toBe(true);
+    expect(isSquare({ highway: "pedestrian", area: "yes" })).toBe(false);
+    expect(isSquare({ highway: "pedestrian", name: "Rúa" })).toBe(false);
+    expect(isSquare({ highway: "living_street", area: "yes", name: "Patio" })).toBe(false);
   });
 });
 

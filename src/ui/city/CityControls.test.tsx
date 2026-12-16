@@ -4,7 +4,7 @@ import { inLocale } from "../i18n/inLocale.tsx";
 import { CityControls } from "./CityControls.tsx";
 
 afterEach(() => {
-  useAppStore.setState({ viewRequest: null, categoryFilter: null, lifePaused: false });
+  useAppStore.setState({ viewRequest: null, categoryFilter: null, lifePaused: false, fiesta: false });
 });
 
 describe("CityControls", () => {
@@ -13,6 +13,25 @@ describe("CityControls", () => {
     await expect
       .element(screen.getByRole("link", { name: /Explora la ciudad/ }))
       .toHaveAttribute("href", "/lugar/catedral");
+  });
+
+  it("tells what the Sanjuanes are, with sources, only while they are on", async () => {
+    const screen = await inLocale("es", "/", <CityControls />);
+    await expect
+      .element(screen.getByRole("button", { name: "Qué son los Sanjuanes" }))
+      .not.toBeInTheDocument();
+    useAppStore.setState({ fiesta: true });
+    const more = screen.getByRole("button", { name: "Qué son los Sanjuanes" });
+    await expect.element(more).toHaveAttribute("aria-expanded", "false");
+    await more.click();
+    const card = screen.getByRole("region", { name: "Los Sanjuanes" });
+    await expect.element(card).toBeVisible();
+    expect(card.element().textContent).toContain("cuatro cabestros");
+    expect(
+      card.element().querySelectorAll("a[target='_blank'][href^='https://turismocoria.es/sanjuan']"),
+    ).toHaveLength(3);
+    await card.getByRole("button", { name: "Cerrar" }).click();
+    await expect.element(card).not.toBeInTheDocument();
   });
 
   it("zooms the model in and out", async () => {

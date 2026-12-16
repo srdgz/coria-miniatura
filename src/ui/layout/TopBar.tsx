@@ -7,6 +7,7 @@ import { useMessages } from "../i18n/messages.ts";
 import { LandmarksMenu } from "./LandmarksMenu.tsx";
 import { LanguageMenu } from "./LanguageMenu.tsx";
 import { CoriaClock } from "./CoriaClock.tsx";
+import { FiestaSwitch } from "./FiestaSwitch.tsx";
 import { LightingSwitch } from "./LightingSwitch.tsx";
 import { SoundSwitch } from "./SoundSwitch.tsx";
 import styles from "./TopBar.module.css";
@@ -24,7 +25,7 @@ export function TopBar() {
   const home = homePath(locale);
 
   return (
-    <header className={styles.bar}>
+    <header className={styles.bar} data-away={away}>
       <div className={styles.brandArea}>
         {away && (
           <Link to={home} className={`${controls.item} ${styles.back}`}>
@@ -58,7 +59,7 @@ export function TopBar() {
         </button>
         <nav id={navId} aria-label={ui.nav.label} className={styles.nav} data-open={menuOpen}>
           <ul className={`${controls.pill} ${styles.navList}`}>
-            <li>
+            <li className={styles.exploreItem}>
               <Link to={home} className={controls.item} aria-current={kind === "home" ? "page" : undefined}>
                 {ui.nav.explore}
               </Link>
@@ -74,6 +75,13 @@ export function TopBar() {
               >
                 {ui.nav.about}
               </Link>
+            </li>
+            <li>
+              <FiestaSwitch
+                onToggle={() => {
+                  setMenuAt(null);
+                }}
+              />
             </li>
             <li className={styles.menuSoundItem}>
               <SoundSwitch inMenu />

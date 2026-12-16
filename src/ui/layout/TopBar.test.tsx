@@ -9,7 +9,8 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
-  useAppStore.setState({ lighting: "day", openLandmark: null, viewRequest: null });
+  useAppStore.setState({ lighting: "day", openLandmark: null, viewRequest: null, fiesta: false });
+  localStorage.removeItem("coria.fiesta");
 });
 
 describe("TopBar", () => {
@@ -68,6 +69,24 @@ describe("TopBar", () => {
     expect(useAppStore.getState().lighting).toBe("day");
   });
 
+  it("turns the Sanjuanes on and off from the menu, and remembers the choice", async () => {
+    const screen = await inLocale("es", "/", <TopBar />);
+    const fiesta = screen.getByRole("button", { name: "San Juan", exact: true });
+    await expect.element(fiesta).toHaveAttribute("aria-pressed", "false");
+    await fiesta.click();
+    await expect.element(fiesta).toHaveAttribute("aria-pressed", "true");
+    await expect.element(fiesta).toHaveAttribute("title", "Volver a la maqueta de diario");
+    expect(useAppStore.getState().fiesta).toBe(true);
+    const stored = JSON.parse(localStorage.getItem("coria.fiesta") ?? "null") as {
+      on: boolean;
+      until: number;
+    };
+    expect(stored.on).toBe(true);
+    expect(stored.until).toBeGreaterThan(Date.now());
+    await fiesta.click();
+    expect(useAppStore.getState().fiesta).toBe(false);
+  });
+
   it("shows the time in Coria beside the light switch", async () => {
     const screen = await inLocale("en", "/en", <TopBar />);
     const clocks = screen.getByText(/^\d{2}:\d{2}$/);
@@ -109,5 +128,6 @@ describe("TopBar", () => {
     await expect
       .element(screen.getByRole("link", { name: /Back to the town/ }))
       .toHaveAttribute("href", "/en");
+    await expect.element(screen.getByRole("link", { name: "Explore the town" })).not.toBeInTheDocument();
   });
 });

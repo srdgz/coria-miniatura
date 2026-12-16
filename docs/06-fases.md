@@ -197,11 +197,11 @@ El job de e2e ha pasado de unos 10 a 47 minutos. Con `?prueba` la escena está c
 
 ### 7c · Modo Sanjuanes (`feat/sanjuanes`)
 
-Las fiestas de San Juan de Coria, del 23 al 29 de junio (D-27). Datos tomados del recorrido oficial del encierro en turismocoria.es.
+Las fiestas de San Juan de Coria, del 23 al 29 de junio (D-27). Datos tomados del recorrido oficial del encierro y del programa de encierros en turismocoria.es, y de tus respuestas.
 
 **Cómo se activa**
 
-- Solo del 23 al 29 de junio, en la hora de Coria. Fuera de esas fechas, un interruptor en el menú permite verlo igualmente, como el de día y noche.
+- Solo del 23 al 29 de junio, en la hora de Coria. Fuera de esas fechas, un interruptor en el menú permite verlo igualmente, como el de día y noche; entonces la maqueta muestra un día de encierros, con sus horas, como si fuera el 24.
 
 **Qué cambia en la maqueta**
 
@@ -213,8 +213,9 @@ Las fiestas de San Juan de Coria, del 23 al 29 de junio (D-27). Datos tomados de
   - la plaza de San Pedro, delante del Ayuntamiento nuevo;
   - la plaza de la Catedral, cortando el paso que llega desde la plazuela del Duque.
 - **El toril:** entre la iglesia de Santiago y la Escuela Municipal de Música.
-- **El encierro:** a las horas reales (3:30 y 13:30, con las excepciones del programa) recorre la avenida Sierra de Gata, la calle del Encierro, la plaza de la Cava, la rúa de los Paños y Cuatro Calles hasta el toril, con la gente corriendo delante. El toro va con tres cabestros blancos y negros. Al acabar, el toro sale suelto un rato por las calles de dentro de la muralla (media hora en la maqueta), con la gente apartándose y subida a las rejas. No se representa la lidia ni nada de lo que pasa en la plaza.
-- **La Quema del Capazo:** la hoguera de la noche del 23 en el centro de la plaza de España, rodeada de gente.
+- **El encierro:** del 24 al 28 de junio, a las 3:30 y a las 13:30, una regla fija que vale para cualquier año (el 23 y el 29 no hay). Recorre en minuto y medio la avenida Sierra de Gata, la calle del Encierro, la plaza de la Cava, la rúa de los Paños y Cuatro Calles hasta el toril, unos 555 m, con la gente corriendo delante. El toro va con una parada de cuatro cabestros blancos y negros.
+- **El toro suelto:** como en el programa, sale a las calles de dentro de la muralla de 4:30 a 6:00 de madrugada y, a mediodía, desde que acaba el encierro hasta las 14:30, con la gente apartándose y subida a las rejas. No se representa la lidia ni nada de lo que pasa en la plaza.
+- **La Quema del Capazo:** la hoguera del 23 a las 22:00 en el centro de la plaza de España, rodeada de gente; arde media hora.
 - Una tarjeta corta, como la de un lugar, cuenta qué son los Sanjuanes, con las fuentes citadas.
 
 **Tests**

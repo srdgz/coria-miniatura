@@ -35,6 +35,8 @@ export type AppState = {
   setLifePaused: (paused: boolean) => void;
   sound: boolean;
   setSound: (sound: boolean) => void;
+  fiesta: boolean;
+  setFiesta: (fiesta: boolean) => void;
   frameRate: FrameRate | null;
   setFrameRate: (frameRate: FrameRate) => void;
 };
@@ -122,6 +124,10 @@ export const useAppStore = create<AppState>()((set) => ({
   sound: false,
   setSound: (sound) => {
     set({ sound });
+  },
+  fiesta: false,
+  setFiesta: (fiesta) => {
+    set({ fiesta });
   },
   frameRate: null,
   setFrameRate: (frameRate) => {

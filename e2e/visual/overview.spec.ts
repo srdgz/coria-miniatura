@@ -33,6 +33,16 @@ test("overview of the model at night", async ({ page }) => {
   });
 });
 
+test("overview of the model in the Sanjuanes", async ({ page }) => {
+  await openModel(page);
+  await page.getByRole("button", { name: "San Juan", exact: true }).click();
+  await transitionsSettled(page);
+  await expect(page).toHaveScreenshot("overview-sanjuanes.png", {
+    maxDiffPixelRatio: 0.01,
+    timeout: SCREENSHOT_TIMEOUT_MS,
+  });
+});
+
 test("Catedral open beside the model", async ({ page }) => {
   await openModel(page, "/lugar/catedral");
   await transitionsSettled(page);

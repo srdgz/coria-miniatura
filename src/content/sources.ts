@@ -103,3 +103,24 @@ export const SOURCES: Readonly<Record<LandmarkId, readonly Source[]>> = {
     SENDITUR,
   ],
 };
+
+export const FIESTA_SOURCES: readonly Source[] = [
+  {
+    title: "Fiestas de San Juan",
+    language: "es",
+    publisher: "Ayuntamiento de Coria",
+    url: "https://turismocoria.es/sanjuan",
+  },
+  {
+    title: "Recorrido del encierro",
+    language: "es",
+    publisher: "Ayuntamiento de Coria",
+    url: "https://turismocoria.es/sanjuan/recorrido-del-encierro/",
+  },
+  {
+    title: "Encierros",
+    language: "es",
+    publisher: "Ayuntamiento de Coria",
+    url: "https://turismocoria.es/sanjuan/encierros/",
+  },
+];

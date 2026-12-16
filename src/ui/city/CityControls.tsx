@@ -4,6 +4,7 @@ import { landmarkScreen, pathFor } from "../../domain/i18n/locales.ts";
 import { useAppStore } from "../../state/store.ts";
 import controls from "../controls/controls.module.css";
 import { useMessages } from "../i18n/messages.ts";
+import { FiestaCard } from "../fiesta/FiestaCard.tsx";
 import { Legend } from "../legend/Legend.tsx";
 import styles from "./CityControls.module.css";
 
@@ -16,6 +17,7 @@ export function CityControls() {
 
   return (
     <>
+      <FiestaCard />
       <div className={styles.legend}>
         <Legend />
       </div>

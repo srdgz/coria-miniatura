@@ -42,6 +42,12 @@ describe("buildCity on the Plaza de San Pedro", () => {
     expect(city.streetGraph.edges.length).toBeGreaterThan(0);
   });
 
+  it("keeps the square's outline", () => {
+    const square = city.squares.find(({ id }) => id === 50547714);
+    expect(square?.name).toBe("Plaza de San Pedro");
+    expect(area(square?.ring ?? [])).toBeGreaterThan(100);
+  });
+
   it("drops footprints too small to draw", () => {
     expect(city.buildings.every((building) => area(building.footprint) >= 6)).toBe(true);
   });
