@@ -2,9 +2,11 @@ import { Canvas } from "@react-three/fiber";
 import { Suspense, useState } from "react";
 import { loadModelData } from "../data/model-data.ts";
 import { wantsFrameRate } from "../platform/frameRate.ts";
+import { drawsOnDemand } from "../platform/test-hooks.ts";
 import { useAppStore } from "../state/store.ts";
 import { camera, lighting, nightStyle } from "../theme/tokens.ts";
 import { ContextGuard } from "./ContextGuard.tsx";
+import { DemandFrames } from "./DemandFrames.tsx";
 import { FrameMeter } from "./FrameMeter.tsx";
 import { NightFade } from "./night/NightFade.tsx";
 import { QualityMonitor } from "./QualityMonitor.tsx";
@@ -17,8 +19,10 @@ export default function Experience() {
   const dim = useAppStore((state) => state.lighting === "night" && state.quality === "flat");
   const scale = dim ? nightStyle.flatLight : 1;
   const [metered] = useState(wantsFrameRate);
+  const [onDemand] = useState(drawsOnDemand);
   return (
     <Canvas
+      frameloop={onDemand ? "demand" : "always"}
       shadows
       flat
       dpr={[1, 2]}
@@ -45,6 +49,7 @@ export default function Experience() {
         <ReadySignal />
         <ContextGuard />
         {metered && <FrameMeter />}
+        {onDemand && <DemandFrames />}
         <NightFade />
         <QualityMonitor />
       </Suspense>

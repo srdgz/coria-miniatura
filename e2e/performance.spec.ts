@@ -34,7 +34,7 @@ test("falls back to flat shading without hatching when the device is slow", asyn
 
 test("records how long a frame of the Catedral takes on a phone", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "pixel", "Measured once, on the Pixel 7");
-  await openModel(page, "/lugar/catedral");
+  await openModel(page, "/lugar/catedral?fps");
   const frames = await page.evaluate(async (count) => {
     const times: number[] = [];
     await new Promise<void>((resolve) => {

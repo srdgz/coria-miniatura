@@ -50,6 +50,7 @@ export function CameraRig({ centerY, top, places }: CameraRigProps) {
   const viewer = useThree((state) => state.camera);
   const raycaster = useThree((state) => state.raycaster);
   const height = useThree((state) => state.size.height);
+  const invalidate = useThree((state) => state.invalidate);
   const open = useAppStore((state) => state.openLandmark);
   const exploring = useAppStore((state) => state.exploring);
   const chapter = useAppStore((state) => state.placeChapter);
@@ -94,13 +95,14 @@ export function CameraRig({ centerY, top, places }: CameraRigProps) {
     current.setBoundary(new Box3(new Vector3(...limits.boundary.min), new Vector3(...limits.boundary.max)));
     exposeTestHook("lookAt", async (position, target) => {
       await current.setLookAt(...position, ...target, false);
+      invalidate();
     });
     exposeTestHook("camera", () => ({
       position: triple(current.getPosition(new Vector3())),
       target: triple(current.getTarget(new Vector3())),
       focal: triple(current.getFocalOffset(new Vector3()).multiply(SCREEN_UP)),
     }));
-  }, [limits]);
+  }, [limits, invalidate]);
 
   useEffect(() => {
     const current = controls.current;

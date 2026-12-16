@@ -8,6 +8,7 @@ const FRAMES_AFTER_RESTORE = 3;
 
 export function ContextGuard() {
   const element = useThree((state) => state.gl.domElement);
+  const invalidate = useThree((state) => state.invalidate);
   const setSceneStatus = useAppStore((state) => state.setSceneStatus);
   const restoring = useRef<number | null>(null);
 
@@ -25,6 +26,7 @@ export function ContextGuard() {
     const onRestored = () => {
       window.clearTimeout(timer);
       restoring.current = 0;
+      invalidate();
     };
     element.addEventListener("webglcontextlost", onLost);
     element.addEventListener("webglcontextrestored", onRestored);
@@ -33,11 +35,12 @@ export function ContextGuard() {
       element.removeEventListener("webglcontextlost", onLost);
       element.removeEventListener("webglcontextrestored", onRestored);
     };
-  }, [element, setSceneStatus]);
+  }, [element, setSceneStatus, invalidate]);
 
   useFrame(() => {
     if (restoring.current === null) return;
     restoring.current += 1;
+    invalidate();
     if (restoring.current < FRAMES_AFTER_RESTORE) return;
     restoring.current = null;
     setSceneStatus("ready");
