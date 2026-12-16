@@ -98,10 +98,10 @@ function LiveSound({ bells, nests, river }: SoundscapeProps) {
       gain: gainAt(distanceBetween(listener, source), falloff),
       pan: panTowards(listener, side, source, soundStyle.panWidth),
     });
-    const water = heard(river, soundStyle.river);
     const looking = lookedAt(controls, target) ?? listener;
-    flowing.current?.setGain(water.gain * zoneFade(groundDistance(looking, river), soundStyle.river.zone));
-    flowing.current?.setPan(water.pan);
+    const nearest = Math.min(groundDistance(looking, river), distanceBetween(listener, river));
+    flowing.current?.setGain(soundStyle.river.level * zoneFade(nearest, soundStyle.river.zone));
+    flowing.current?.setPan(panTowards(listener, side, river, soundStyle.panWidth));
     if (wall - fromWall <= soundStyle.catchUpS * 1000) {
       const bell = heard(bells, soundStyle.bells);
       for (const chime of chimesBetween(fromWall, wall)) playSound(opened, chime.kind, bell.gain, bell.pan);

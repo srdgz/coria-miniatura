@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { AA_GRAPHICS, AA_TEXT, contrastRatio } from "../domain/color/contrast.ts";
+import { zoneFade } from "../domain/sound/mix.ts";
 import {
   categoryPigments,
   cssVariables,
@@ -8,6 +9,7 @@ import {
   nightStyle,
   textPairs,
   uiColors,
+  soundStyle,
 } from "./tokens.ts";
 
 describe("theme contrast", () => {
@@ -42,5 +44,19 @@ describe("floodlights", () => {
     expect(castle.strength).toBeGreaterThan(0);
     expect(cathedral.strength).toBeGreaterThan(castle.strength);
     expect(cathedral.spots).toBeGreaterThan(castle.spots);
+  });
+});
+
+describe("river", () => {
+  const { zone } = soundStyle.river;
+
+  it("plays at its whole low level on the riverside edge and at half of it from the Puente Medieval's page", () => {
+    expect(zoneFade(40, zone)).toBe(1);
+    expect(zoneFade(158, zone)).toBeCloseTo(0.5);
+  });
+
+  it("is silent from the overview and from the other places", () => {
+    expect(zoneFade(329, zone)).toBe(0);
+    expect(zoneFade(300, zone)).toBe(0);
   });
 });
