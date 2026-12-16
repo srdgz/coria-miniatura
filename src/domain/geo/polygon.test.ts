@@ -17,6 +17,8 @@ import {
   simplifyRing,
   withOrientation,
   type Vec2,
+  distanceToSegment,
+  insetRing,
 } from "./polygon.ts";
 
 const square: Vec2[] = [
@@ -280,5 +282,62 @@ describe("bufferLine", () => {
       [3, 3],
       [3, 3],
     ]);
+  });
+});
+
+describe("insetRing", () => {
+  const square: Vec2[] = [
+    [0, 0],
+    [10, 0],
+    [10, 10],
+    [0, 10],
+  ];
+
+  it("moves every edge inwards by the same distance, whichever way the ring turns", () => {
+    expect(insetRing(square, 1).map(([x, z]) => [Number(x.toFixed(6)), Number(z.toFixed(6))])).toEqual([
+      [1, 1],
+      [9, 1],
+      [9, 9],
+      [1, 9],
+    ]);
+    expect(insetRing([...square].reverse(), 1)[0]?.map((value) => Number(value.toFixed(6)))).toEqual([1, 9]);
+  });
+
+  it("does not shoot far out of sharp corners", () => {
+    const spike: Vec2[] = [
+      [0, 0],
+      [100, 1],
+      [0, 2],
+    ];
+    const [, tip] = insetRing(spike, 1, 3);
+    expect(distance(tip as Vec2, [100, 1])).toBeLessThanOrEqual(3.0001);
+  });
+
+  it("copes with an edge that turns straight back", () => {
+    const back: Vec2[] = [
+      [0, 0],
+      [10, 0],
+      [0, 0],
+      [0, 10],
+    ];
+    expect(insetRing(back, 1)).toHaveLength(4);
+  });
+
+  it("copes with a corner drawn twice", () => {
+    const twice: Vec2[] = [
+      [0, 0],
+      [10, 0],
+      [10, 0],
+      [10, 10],
+      [0, 10],
+    ];
+    expect(insetRing(twice, 1)).toHaveLength(5);
+  });
+});
+
+describe("distanceToSegment", () => {
+  it("measures to the nearest point of the segment", () => {
+    expect(distanceToSegment([5, 3], [0, 0], [10, 0])).toBe(3);
+    expect(distanceToSegment([-3, 4], [0, 0], [10, 0])).toBe(5);
   });
 });

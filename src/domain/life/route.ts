@@ -83,6 +83,10 @@ export function pathOf(network: Network, steps: readonly Step[]): Path {
     points.push(...(points.length === 0 ? oriented : oriented.slice(1)));
     if (streets.at(-1) !== link.street) streets.push(link.street);
   }
+  return measurePath(points, streets);
+}
+
+export function measurePath(points: readonly Vec3[], streets: readonly number[]): Path {
   const distances = [0];
   for (let index = 1; index < points.length; index += 1) {
     const [x0, , z0] = points[index - 1] as Vec3;

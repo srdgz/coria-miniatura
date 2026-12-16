@@ -1,0 +1,155 @@
+import type { Square } from "../city/schema.ts";
+import { centroid, densify, distance, insetRing, type Vec2 } from "../geo/polygon.ts";
+import { seeded } from "../random.ts";
+
+export type TalanqueraStyle = {
+  readonly barsM: number;
+  readonly panelM: number;
+  readonly rows: number;
+  readonly rowRiseM: number;
+  readonly rowDepthM: number;
+  readonly firstRowM: number;
+  readonly insetM: number;
+  readonly gateM: number;
+  readonly stepM: number;
+  readonly seatGapM: number;
+  readonly filled: number;
+  readonly seed: number;
+};
+
+export const TALANQUERA: TalanqueraStyle = {
+  barsM: 2,
+  panelM: 0.5,
+  rows: 4,
+  rowRiseM: 0.42,
+  rowDepthM: 0.6,
+  firstRowM: 0.45,
+  insetM: 2.5,
+  gateM: 5,
+  stepM: 0.5,
+  seatGapM: 0.62,
+  filled: 0.6,
+  seed: 2306,
+};
+
+export type TalanqueraPlan =
+  | { readonly kind: "around"; readonly square: number; readonly gates: readonly Vec2[] }
+  | { readonly kind: "line"; readonly line: readonly Vec2[]; readonly arena: Vec2 };
+
+export const TALANQUERAS: readonly TalanqueraPlan[] = [
+  {
+    kind: "around",
+    square: 84764898,
+    gates: [
+      [-36, -2.5],
+      [-4.5, -40.5],
+    ],
+  },
+  {
+    kind: "line",
+    line: [
+      [-26, -134.4],
+      [16, -133.6],
+    ],
+    arena: [-5, -125],
+  },
+  {
+    kind: "line",
+    line: [
+      [101.4, -48.1],
+      [116.9, -29.6],
+    ],
+    arena: [113, -48],
+  },
+  {
+    kind: "line",
+    line: [
+      [-88, 65],
+      [-89, 82],
+    ],
+    arena: [-75, 70],
+  },
+];
+
+export type Run = { readonly line: readonly Vec2[]; readonly arena: Vec2 };
+
+export type Seat = {
+  readonly at: Vec2;
+  readonly lift: number;
+  readonly heading: number;
+  readonly seed: number;
+};
+
+function gatedRuns(ring: readonly Vec2[], gates: readonly Vec2[], gateM: number, stepM: number): Vec2[][] {
+  const closed = densify([...ring, ring[0] as Vec2], stepM).slice(0, -1);
+  const open = (point: Vec2) => gates.some((gate) => distance(point, gate) < gateM / 2);
+  const first = closed.findIndex(open);
+  if (first < 0) return [[...closed, closed[0] as Vec2]];
+  const turned = [...closed.slice(first), ...closed.slice(0, first)];
+  const runs: Vec2[][] = [];
+  let current: Vec2[] = [];
+  for (const point of turned) {
+    if (open(point)) {
+      if (current.length > 1) runs.push(current);
+      current = [];
+    } else current.push(point);
+  }
+  if (current.length > 1) runs.push(current);
+  return runs;
+}
+
+export function talanqueraRuns(
+  squares: readonly Square[],
+  plans: readonly TalanqueraPlan[] = TALANQUERAS,
+  style = TALANQUERA,
+): Run[] {
+  return plans.flatMap((plan): Run[] => {
+    if (plan.kind === "line") return [{ line: plan.line, arena: plan.arena }];
+    const square = squares.find(({ id }) => id === plan.square);
+    if (square === undefined) return [];
+    const arena = centroid(square.ring);
+    return gatedRuns(insetRing(square.ring, style.insetM), plan.gates, style.gateM, style.stepM).map(
+      (line) => ({
+        line,
+        arena,
+      }),
+    );
+  });
+}
+
+export function arenaSide([ax, az]: Vec2, [bx, bz]: Vec2, [px, pz]: Vec2): 1 | -1 {
+  return (bx - ax) * (pz - az) - (bz - az) * (px - ax) >= 0 ? 1 : -1;
+}
+
+export function towardArena(a: Vec2, b: Vec2, arena: Vec2): Vec2 {
+  const length = distance(a, b) || 1;
+  const side = arenaSide(a, b, arena);
+  return [(-(b[1] - a[1]) / length) * side, ((b[0] - a[0]) / length) * side];
+}
+
+export function seatsOf(runs: readonly Run[], style = TALANQUERA): Seat[] {
+  const random = seeded(style.seed);
+  const seats: Seat[] = [];
+  for (const { line, arena } of runs) {
+    for (let index = 1; index < line.length; index += 1) {
+      const a = line[index - 1] as Vec2;
+      const b = line[index] as Vec2;
+      const [nx, nz] = towardArena(a, b, arena);
+      const heading = Math.atan2(nx, nz);
+      const places = densify([a, b], style.seatGapM).slice(0, -1);
+      for (let row = 0; row < style.rows; row += 1) {
+        const back = style.firstRowM + row * style.rowDepthM;
+        for (const [x, z] of places) {
+          if (random() > style.filled) continue;
+          seats.push({
+            at: [x - nx * back, z - nz * back],
+            lift: style.barsM + row * style.rowRiseM,
+            heading,
+            seed: Math.floor(random() * 1_000_000),
+          });
+        }
+      }
+    }
+  }
+  return seats;
+}
