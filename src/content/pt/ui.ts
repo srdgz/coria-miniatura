@@ -41,6 +41,21 @@ export const ui: UiMessages = {
     recordedBy: "Gravação: {author}",
     sources: { strike: "Badaladas", peal: "Repique", storks: "Cegonhas", river: "Rio" },
   },
+  fiesta: {
+    label: "Festas de São João",
+    on: "Ver a maqueta nas festas de São João",
+    off: "Voltar à maqueta do dia a dia",
+    more: "O que são as festas de São João",
+    title: "As festas de São João",
+    text: [
+      "De 23 a 29 de junho Coria celebra as suas festas de São João. As pessoas vestem de branco, com lenço vermelho ao pescoço e faixa vermelha; as peñas, grupos de amigos, usam camisolas de cores, e grandes lenços vermelhos atravessam as ruas e pendem das varandas.",
+      "As praças fecham-se com talanqueras, barreiras de ferro com bancadas, e de 24 a 28, às 3:30 e às 13:30, o touro corre o encierro com quatro cabrestos: a avenida Sierra de Gata, a calle del Encierro, a plaza de la Cava, a rúa de los Paños e Cuatro Calles até ao curro, uns 555 m em minuto e meio. Depois fica solto pelas ruas dentro da muralha.",
+      "Na noite de 23, às 22:00, a Quema del Capazo arde no centro da plaza de España.",
+    ],
+    note: "A maqueta mostra as ruas em festa; não representa o que acontece na praça de touros.",
+    sources: "Fontes",
+    close: "Fechar",
+  },
   tour: { start: "Explora a cidade" },
   clock: { label: "Hora em Coria" },
   life: {

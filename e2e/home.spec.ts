@@ -96,6 +96,28 @@ test.describe("model page", () => {
     await expect(sound).toHaveAttribute("aria-pressed", "false");
   });
 
+  for (const [path, label, more, title] of [
+    ["/", "Sanjuanes", "Qué son los Sanjuanes", "Los Sanjuanes"],
+    ["/en", "San Juan festival", "What the San Juan festival is", "The San Juan festival"],
+    ["/pt", "Festas de São João", "O que são as festas de São João", "As festas de São João"],
+  ] as const) {
+    test(`dresses the town for the Sanjuanes and tells what they are, at ${path}`, async ({ page }) => {
+      await openModel(page, path);
+      const fiesta = page.getByRole("button", { name: label, exact: true });
+      if (!(await fiesta.isVisible())) await page.getByRole("button", { name: /^(Menú|Menu)$/ }).click();
+      await expect(fiesta).toHaveAttribute("aria-pressed", "false");
+      await fiesta.click();
+      await expect(page.locator("button[aria-pressed='true']", { hasText: label })).toHaveCount(1);
+      await page.getByRole("button", { name: more }).click();
+      const card = page.getByRole("region", { name: title });
+      await expect(card.locator("a[target='_blank']")).toHaveCount(3);
+      const results = await new AxeBuilder({ page }).analyze();
+      expect(results.violations).toEqual([]);
+      await openModel(page, path);
+      await expect(page.getByRole("button", { name: more })).toBeVisible();
+    });
+  }
+
   test("zooms in and out and goes back to the starting view", async ({ page }) => {
     await openModel(page);
     const span = async () => {

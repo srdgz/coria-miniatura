@@ -7,6 +7,7 @@ import { useMessages } from "../i18n/messages.ts";
 import { LandmarksMenu } from "./LandmarksMenu.tsx";
 import { LanguageMenu } from "./LanguageMenu.tsx";
 import { CoriaClock } from "./CoriaClock.tsx";
+import { FiestaSwitch } from "./FiestaSwitch.tsx";
 import { LightingSwitch } from "./LightingSwitch.tsx";
 import { SoundSwitch } from "./SoundSwitch.tsx";
 import styles from "./TopBar.module.css";
@@ -74,6 +75,13 @@ export function TopBar() {
               >
                 {ui.nav.about}
               </Link>
+            </li>
+            <li>
+              <FiestaSwitch
+                onToggle={() => {
+                  setMenuAt(null);
+                }}
+              />
             </li>
             <li className={styles.menuSoundItem}>
               <SoundSwitch inMenu />

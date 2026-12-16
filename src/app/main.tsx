@@ -12,10 +12,12 @@ import { router } from "./router.tsx";
 import { storedSound } from "../platform/language.ts";
 import { prefersReducedMotion } from "../platform/media.ts";
 import { useAppStore } from "../state/store.ts";
+import { followTheFiesta } from "./fiesta.ts";
 import { followTheSun } from "./lighting.ts";
 import { applyThemeVariables } from "./theme.ts";
 
 followTheSun();
+followTheFiesta();
 useAppStore.getState().setLifePaused(prefersReducedMotion());
 useAppStore.getState().setSound(storedSound());
 applyThemeVariables(document.documentElement, useAppStore.getState().lighting);

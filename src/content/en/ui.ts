@@ -41,6 +41,21 @@ export const ui: UiMessages = {
     recordedBy: "Recording: {author}",
     sources: { strike: "Bell strokes", peal: "Peal", storks: "Storks", river: "River" },
   },
+  fiesta: {
+    label: "San Juan festival",
+    on: "Show the model during the San Juan festival",
+    off: "Back to the everyday model",
+    more: "What the San Juan festival is",
+    title: "The San Juan festival",
+    text: [
+      "From 23 to 29 June Coria holds its San Juan festival. People dress in white, with a red scarf at the neck and a red sash; the peñas, groups of friends, wear coloured shirts, and big red scarves are tied across the streets and hang from the balconies.",
+      "The squares are closed off with talanqueras, wooden-seated iron barriers, and from the 24th to the 28th, at 3:30 and 13:30, the bull runs the encierro with four steers: avenida Sierra de Gata, calle del Encierro, plaza de la Cava, rúa de los Paños and Cuatro Calles to the bull pen, some 555 m in a minute and a half. Then it is let loose in the streets inside the walls.",
+      "On the night of the 23rd, at 22:00, the Quema del Capazo bonfire burns in the middle of plaza de España.",
+    ],
+    note: "The model shows the streets during the festival; it does not show what happens in the bullring.",
+    sources: "Sources",
+    close: "Close",
+  },
   tour: { start: "Explore the town" },
   clock: { label: "Time in Coria" },
   life: {

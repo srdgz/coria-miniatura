@@ -1,0 +1,112 @@
+.place {
+  position: absolute;
+  top: 5.75rem;
+  left: 1.5rem;
+  z-index: 4;
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+  max-width: min(24rem, calc(100vw - 3rem));
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.5rem;
+  padding: 0 1rem;
+  font-size: 0.75rem;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.1);
+  cursor: pointer;
+}
+
+.scarf {
+  width: 0;
+  height: 0;
+  border-top: 0.6rem solid var(--color-fiesta);
+  border-right: 0.45rem solid transparent;
+  border-left: 0.45rem solid transparent;
+}
+
+.card {
+  max-height: calc(100dvh - 10rem);
+  padding: 1.25rem 1.4rem;
+  overflow-y: auto;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: 1rem;
+  box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 0.14);
+}
+
+.title {
+  margin: 0 0 0.75rem;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 400;
+}
+
+.text {
+  margin: 0 0 0.75rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.note {
+  margin: 0 0 1rem;
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+.kicker {
+  margin: 0 0 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.sources {
+  margin: 0 0 1rem;
+  padding-left: 1.1rem;
+  font-size: 0.875rem;
+}
+
+.sources li {
+  margin-bottom: 0.35rem;
+}
+
+.sources a {
+  color: var(--color-ink);
+  text-underline-offset: 0.18em;
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.close {
+  min-height: 2.25rem;
+  padding: 0 0.9rem;
+  font-size: 0.75rem;
+  color: var(--color-ink);
+  background: transparent;
+  border: 1px solid var(--color-muted);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+@media (max-width: 52rem) {
+  .place {
+    top: 4.75rem;
+    left: 0.75rem;
+    max-width: calc(100vw - 1.5rem);
+  }
+}
