@@ -79,7 +79,7 @@ export const treeStyle = {
 
 export const soundStyle = {
   bells: { level: 0.9, nearM: 90, rolloff: 0.6 },
-  storks: { level: 0.22, nearM: 40, rolloff: 1 },
+  storks: { level: 0.14, nearM: 40, rolloff: 1 },
   river: { level: 0.0016, zone: { innerM: 60, outerM: 256 } },
   panWidth: 0.7,
   catchUpS: 5,
