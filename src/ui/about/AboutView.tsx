@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { LICENCES, REPOSITORY_URL, type LicensedWork } from "../../content/licences.ts";
 import { homePath } from "../../domain/i18n/locales.ts";
@@ -13,6 +13,8 @@ import styles from "../landmark-view/LandmarkView.module.css";
 import { useCoveredView } from "../landmark-view/useCoveredView.ts";
 import about from "./AboutView.module.css";
 
+const HINT_HIDE_PX = 24;
+
 const WORKS: readonly LicensedWork[] = ["map", "terrain", "code", "fonts"];
 
 type AboutViewProps = {
@@ -25,6 +27,7 @@ export function AboutView({ photosOf, recordings }: AboutViewProps) {
   const navigate = useNavigate();
   const intro = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const [hinting, setHinting] = useState(true);
   const home = homePath(locale);
   const newTab = <span className={styles.hidden}> {ui.landmark.newTab}</span>;
   useCoveredView(intro);
@@ -44,7 +47,13 @@ export function AboutView({ photosOf, recordings }: AboutViewProps) {
   }, [navigate, home]);
 
   return (
-    <article className={styles.view} aria-label={ui.about.title}>
+    <article
+      className={styles.view}
+      aria-label={ui.about.title}
+      onScroll={(event) => {
+        setHinting(event.currentTarget.scrollTop < HINT_HIDE_PX);
+      }}
+    >
       <section className={styles.intro}>
         <div ref={intro} className={styles.introText}>
           <p className={`${controls.mono} ${styles.kicker}`}>{ui.about.kicker}</p>
@@ -64,27 +73,29 @@ export function AboutView({ photosOf, recordings }: AboutViewProps) {
             </a>
           </div>
         </div>
-        <p className={`${controls.mono} ${styles.scrollHint}`} aria-hidden="true">
+        <p className={`${controls.mono} ${styles.scrollHint}`} data-hidden={!hinting} aria-hidden="true">
           {ui.landmark.scroll} ↓
         </p>
       </section>
 
-      <div className={styles.sheet}>
-        {ui.about.sections.map((section, index) => (
-          <section key={section.title} className={styles.block} aria-label={section.title}>
+      {ui.about.sections.map((section, index) => (
+        <section key={section.title} className={styles.chapter} aria-label={section.title}>
+          <div className={styles.card}>
             <p className={`${controls.mono} ${styles.chapterKicker}`}>
               {String(index + 1).padStart(2, "0")} · {section.title}
             </p>
-            <h3 className={styles.blockTitle}>{section.title}</h3>
-            <p className={`${styles.text} ${about.text}`}>{section.text}</p>
-          </section>
-        ))}
+            <h3 className={styles.cardTitle}>{section.title}</h3>
+            <p className={styles.text}>{section.text}</p>
+          </div>
+        </section>
+      ))}
 
-        <section className={styles.block} aria-label={ui.about.credits.title}>
+      <section className={styles.chapter} aria-label={ui.about.credits.title}>
+        <div className={`${styles.card} ${about.wide}`}>
           <p className={`${controls.mono} ${styles.chapterKicker}`}>
             {String(ui.about.sections.length + 1).padStart(2, "0")} · {ui.about.credits.title}
           </p>
-          <h3 className={styles.blockTitle}>{ui.about.credits.title}</h3>
+          <h3 className={styles.cardTitle}>{ui.about.credits.title}</h3>
           <dl className={about.licences}>
             {WORKS.map((work) => (
               <div key={work} className={about.licence}>
@@ -148,8 +159,8 @@ export function AboutView({ photosOf, recordings }: AboutViewProps) {
           <Link to={home} className={`${controls.item} ${styles.backHome}`}>
             <span aria-hidden="true">←</span> {ui.landmark.back}
           </Link>
-        </section>
-      </div>
+        </div>
+      </section>
     </article>
   );
 }
