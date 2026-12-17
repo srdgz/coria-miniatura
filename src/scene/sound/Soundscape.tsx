@@ -7,7 +7,9 @@ import {
   distanceBetween,
   gainAt,
   groundDistance,
+  nearestOf,
   panTowards,
+  swellAt,
   zoneFade,
   type Falloff,
   type Point,
@@ -107,20 +109,12 @@ function LiveSound({ bells, nests, river, crowds }: SoundscapeProps) {
     const nearest = Math.min(groundDistance(looking, river), distanceBetween(listener, river));
     flowing.current?.setGain(soundStyle.river.level * zoneFade(nearest, soundStyle.river.zone));
     flowing.current?.setPan(panTowards(listener, side, river, soundStyle.panWidth));
-    const nearestCrowd = crowds.reduce<Point | null>(
-      (best, spot) =>
-        best === null || groundDistance(looking, spot) < groundDistance(looking, best) ? spot : best,
-      null,
-    );
-    const fiesta = useAppStore.getState().fiesta;
-    const crowdFade =
-      nearestCrowd === null || !fiesta
+    const nearestCrowd = nearestOf(listener, crowds);
+    chatting.current?.setGain(
+      nearestCrowd === null || !useAppStore.getState().fiesta
         ? 0
-        : zoneFade(
-            Math.min(groundDistance(looking, nearestCrowd), distanceBetween(listener, nearestCrowd)),
-            soundStyle.crowd.zone,
-          );
-    chatting.current?.setGain(soundStyle.crowd.level * crowdFade);
+        : swellAt(distanceBetween(listener, nearestCrowd), soundStyle.crowd),
+    );
     if (nearestCrowd !== null)
       chatting.current?.setPan(panTowards(listener, side, nearestCrowd, soundStyle.panWidth));
     if (wall - fromWall <= soundStyle.catchUpS * 1000) {
