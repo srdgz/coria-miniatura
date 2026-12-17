@@ -337,13 +337,14 @@
 
   .narrowClock {
     display: block;
-    margin-top: 0.3rem;
+    margin-top: 0.15rem;
     padding: 0;
     font-size: 0.6875rem;
+    line-height: 1;
   }
 
-  .brand[data-compact="true"] .narrowClock {
-    display: none;
+  .bar[data-away="true"] .brandArea {
+    align-items: center;
   }
 
   .backLabel {
