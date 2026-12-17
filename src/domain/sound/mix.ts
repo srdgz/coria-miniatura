@@ -38,3 +38,17 @@ export function loudestOf(listener: Point, sources: readonly Point[], falloff: F
     0,
   );
 }
+
+export function nearestOf(listener: Point, sources: readonly Point[]): Point | null {
+  return sources.reduce<Point | null>(
+    (best, source) =>
+      best === null || distanceBetween(listener, source) < distanceBetween(listener, best) ? source : best,
+    null,
+  );
+}
+
+export type Swell = { readonly hush: number; readonly level: number; readonly zone: Zone };
+
+export function swellAt(distance: number, { hush, level, zone }: Swell): number {
+  return hush + (level - hush) * zoneFade(distance, zone);
+}

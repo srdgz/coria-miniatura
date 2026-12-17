@@ -37,7 +37,13 @@ export const ui = {
     on: "Activar el sonido",
     off: "Silenciar",
     recordedBy: "Grabación: {author}",
-    sources: { strike: "Campanadas", peal: "Repique", storks: "Cigüeñas", river: "Río" },
+    sources: {
+      strike: "Campanadas",
+      peal: "Repique",
+      storks: "Cigüeñas",
+      river: "Río",
+      crowd: "Gente en fiestas",
+    },
   },
   fiesta: {
     label: "San Juan",

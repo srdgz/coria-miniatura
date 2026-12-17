@@ -25,7 +25,7 @@ export const STORKS = { count: 8, seed: 905 } as const;
 export const FLAP_HZ = 2.2;
 export const FLAPPING_SHARE = 0.14;
 export const GLIDE_FLAP = 0.12;
-export const CLATTER_EVERY = 3;
+export const CLATTER_EVERY = 6;
 
 export type Clatter = { readonly at: number; readonly nest: Vec3 };
 

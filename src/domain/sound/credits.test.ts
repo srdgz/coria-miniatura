@@ -21,11 +21,18 @@ const credits = {
   peal: credit("Bells.wav", "peal.mp3"),
   storks: credit("Storks.ogg", "storks.mp3"),
   river: credit("River.ogg", "river.mp3"),
+  crowd: credit("Crowd.wav", "crowd.mp3"),
 };
 
 describe("sound credits", () => {
   it("names one clip per sound", () => {
-    expect(SOUND_NAMES.map(soundClipName)).toEqual(["strike.mp3", "peal.mp3", "storks.mp3", "river.mp3"]);
+    expect(SOUND_NAMES.map(soundClipName)).toEqual([
+      "strike.mp3",
+      "peal.mp3",
+      "storks.mp3",
+      "river.mp3",
+      "crowd.mp3",
+    ]);
   });
 
   it("accepts every sound with a reusable licence and refuses a missing one or a closed licence", () => {
@@ -44,6 +51,7 @@ describe("sound credits", () => {
       ["Bells.wav", ["strike", "peal"]],
       ["Storks.ogg", ["storks"]],
       ["River.ogg", ["river"]],
+      ["Crowd.wav", ["crowd"]],
     ]);
   });
 });

@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { ABOUT, homePath, parsePath, pathFor } from "../../domain/i18n/locales.ts";
 import { useAppStore } from "../../state/store.ts";
@@ -14,15 +14,37 @@ import styles from "./TopBar.module.css";
 
 export function TopBar() {
   const { locale, ui } = useMessages();
-  const { pathname } = useLocation();
+  const { pathname, key } = useLocation();
   const navigate = useNavigate();
   const kind = parsePath(pathname).screen?.kind ?? "home";
   const away = kind !== "home";
   const requestView = useAppStore((state) => state.requestView);
   const [menuAt, setMenuAt] = useState<string | null>(null);
-  const menuOpen = menuAt === pathname;
+  const menuOpen = menuAt === key;
+  const controlsRef = useRef<HTMLDivElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
   const navId = useId();
   const home = homePath(locale);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const outside = (event: PointerEvent) => {
+      if (!(event.target instanceof Node) || controlsRef.current?.contains(event.target) !== true)
+        setMenuAt(null);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      event.preventDefault();
+      setMenuAt(null);
+      toggleRef.current?.focus();
+    };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [menuOpen]);
 
   return (
     <header className={styles.bar} data-away={away}>
@@ -42,15 +64,16 @@ export function TopBar() {
           <CoriaClock className={styles.narrowClock} />
         </div>
       </div>
-      <div className={styles.controls}>
+      <div ref={controlsRef} className={styles.controls}>
         <button
+          ref={toggleRef}
           type="button"
           className={`${controls.round} ${styles.menuToggle}`}
           aria-expanded={menuOpen}
           aria-controls={navId}
           aria-label={ui.nav.menu}
           onClick={() => {
-            setMenuAt(menuOpen ? null : pathname);
+            setMenuAt(menuOpen ? null : key);
           }}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">

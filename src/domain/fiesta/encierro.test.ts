@@ -115,6 +115,13 @@ describe("encierroRoute", () => {
     expect(route.points.at(-1)).toEqual([104, 0, 300]);
   });
 
+  it("can walk the last stretch straight through given points, off the streets", () => {
+    const route = encierroRoute(network, routeWaypoints(streets, plan), flat, [[102, 280]]);
+    expect(route.streets).toEqual([1, 2, 3]);
+    expect(route.points.some(([x, , z]) => x === 102 && z === 280)).toBe(true);
+    expect(route.points.at(-1)).toEqual([104, 0, 300]);
+  });
+
   it("crosses straight where the streets make a long detour, and stops at a toril on a node", () => {
     const u = [
       street(5, [

@@ -122,6 +122,25 @@ describe("TopBar", () => {
     await expect.element(screen.getByRole("navigation", { name: "Principal" })).toBeVisible();
   });
 
+  it("closes the menu on a tap outside it, with Escape, and on leaving the page", async () => {
+    await page.viewport(390, 800);
+    const screen = await inLocale("es", "/", <TopBar />);
+    const menu = screen.getByRole("button", { name: "Menú" });
+    await menu.click();
+    await expect.element(menu).toHaveAttribute("aria-expanded", "true");
+    document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+    await expect.element(menu).toHaveAttribute("aria-expanded", "false");
+    await menu.click();
+    await userEvent.keyboard("{Escape}");
+    await expect.element(menu).toHaveAttribute("aria-expanded", "false");
+    await expect.element(menu).toHaveFocus();
+    await menu.click();
+    await screen.getByRole("link", { name: "Acerca de" }).click();
+    await expect.element(menu).toHaveAttribute("aria-expanded", "false");
+    await screen.getByRole("link", { name: /Volver a la ciudad/ }).click();
+    await expect.element(menu).toHaveAttribute("aria-expanded", "false");
+  });
+
   it("offers a way back to the town while a place is open", async () => {
     useAppStore.setState({ openLandmark: "castle" });
     const screen = await inLocale("en", "/en/place/castle", <TopBar />);

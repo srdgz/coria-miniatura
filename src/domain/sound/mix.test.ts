@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  nearestOf,
+  swellAt,
   distanceBetween,
   gainAt,
   groundDistance,
@@ -71,5 +73,31 @@ describe("loudestOf", () => {
       ),
     ).toBe(0.8);
     expect(loudestOf([0, 0, 0], [], BELL)).toBe(0);
+  });
+});
+
+describe("nearestOf", () => {
+  it("finds the source closest to the listener, counting height", () => {
+    expect(
+      nearestOf(
+        [0, 100, 0],
+        [
+          [90, 100, 0],
+          [0, 0, 10],
+          [50, 60, 0],
+        ],
+      ),
+    ).toEqual([50, 60, 0]);
+    expect(nearestOf([0, 0, 0], [])).toBeNull();
+  });
+});
+
+describe("swellAt", () => {
+  const swell = { hush: 0.01, level: 0.1, zone: { innerM: 100, outerM: 400 } };
+
+  it("stays at a hush from far away and swells to its level close by", () => {
+    expect(swellAt(2000, swell)).toBeCloseTo(0.01);
+    expect(swellAt(250, swell)).toBeCloseTo(0.055);
+    expect(swellAt(60, swell)).toBeCloseTo(0.1);
   });
 });

@@ -92,9 +92,9 @@ describe("clattersBetween", () => {
 
   it("clatters on landing at its nest, only on some of its landings", () => {
     const clatters = clattersBetween([stork], 0, 1000, false);
-    expect(clatters.map(({ at }) => at)).toEqual([80, 380, 680, 980]);
+    expect(clatters.map(({ at }) => at)).toEqual([380, 980]);
     expect(clatters.every(({ nest }) => nest === stork.nest)).toBe(true);
-    expect(stork.seed % CLATTER_EVERY).toBe(1);
+    expect(stork.seed % CLATTER_EVERY).toBe(4);
   });
 
   it("leaves out a landing at the very start of the window and keeps one at its end", () => {
@@ -105,7 +105,7 @@ describe("clattersBetween", () => {
     const other = { ...stork, offset: 0, seed: 0 };
     const times = clattersBetween([stork, other], 0, 700, false).map(({ at }) => at);
     expect(times).toEqual([...times].sort((a, b) => a - b));
-    expect(times).toContain(300);
+    expect(times).toEqual([380, 600]);
   });
 
   it("keeps quiet at night", () => {

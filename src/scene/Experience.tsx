@@ -23,7 +23,7 @@ export default function Experience() {
   return (
     <Canvas
       frameloop={onDemand ? "demand" : "always"}
-      shadows
+      shadows="percentage"
       flat
       dpr={[1, 2]}
       gl={{ antialias: true, alpha: true }}

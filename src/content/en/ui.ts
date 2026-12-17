@@ -39,7 +39,13 @@ export const ui: UiMessages = {
     on: "Turn the sound on",
     off: "Mute",
     recordedBy: "Recording: {author}",
-    sources: { strike: "Bell strokes", peal: "Peal", storks: "Storks", river: "River" },
+    sources: {
+      strike: "Bell strokes",
+      peal: "Peal",
+      storks: "Storks",
+      river: "River",
+      crowd: "Festival crowd",
+    },
   },
   fiesta: {
     label: "San Juan",

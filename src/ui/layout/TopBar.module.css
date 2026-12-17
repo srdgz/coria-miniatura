@@ -303,7 +303,12 @@
 
 @media (max-width: 52rem) {
   .bar {
+    align-items: center;
     padding: 0.75rem;
+  }
+
+  .brandArea {
+    align-items: center;
   }
 
   .town {
@@ -337,13 +342,10 @@
 
   .narrowClock {
     display: block;
-    margin-top: 0.3rem;
+    margin-top: 0.15rem;
     padding: 0;
     font-size: 0.6875rem;
-  }
-
-  .brand[data-compact="true"] .narrowClock {
-    display: none;
+    line-height: 1;
   }
 
   .backLabel {

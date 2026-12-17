@@ -37,4 +37,12 @@ export const SOUNDS: Readonly<Record<SoundName, SoundClip>> = {
     loop: true,
     tailS: 0,
   },
+  crowd: {
+    file: "360703 eguobyte large-crowd-medium-distance-stereo.wav",
+    startS: 8,
+    lengthS: 14,
+    fadeS: 2,
+    loop: true,
+    tailS: 0,
+  },
 };

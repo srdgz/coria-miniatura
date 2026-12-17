@@ -48,7 +48,7 @@ export function Encierro({ streets, walled, heightAt, datum, dress }: EncierroPr
       heightAt,
     );
     return {
-      run: encierroRoute(all, routeWaypoints(streets, ENCIERRO), heightAt),
+      run: encierroRoute(all, routeWaypoints(streets, ENCIERRO), heightAt, ENCIERRO.approach),
       loose: looseRoute(inner),
     };
   }, [streets, walled, heightAt]);

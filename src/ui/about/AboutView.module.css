@@ -1,5 +1,6 @@
-.text {
-  max-width: 42rem;
+.wide {
+  width: min(46rem, 58vw);
+  font-size: 0.9375rem;
 }
 
 .licences {
@@ -47,5 +48,11 @@
   .licence {
     grid-template-columns: 1fr;
     gap: 0.15rem;
+  }
+}
+
+@media (max-width: 52rem) and (orientation: portrait) {
+  .wide {
+    width: 100%;
   }
 }

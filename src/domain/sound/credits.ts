@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { isReusableLicence } from "../landmarks/photos.ts";
 
-export const SOUND_NAMES = ["strike", "peal", "storks", "river"] as const;
+export const SOUND_NAMES = ["strike", "peal", "storks", "river", "crowd"] as const;
 
 export type SoundName = (typeof SOUND_NAMES)[number];
 
