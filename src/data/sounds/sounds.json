@@ -30,5 +30,13 @@
     "licence": "Public domain",
     "licenceUrl": null,
     "page": "https://commons.wikimedia.org/wiki/File:Shallow_small_river_with_stony_riverbed.ogg"
+  },
+  "crowd": {
+    "file": "360703 eguobyte large-crowd-medium-distance-stereo.wav",
+    "clip": "crowd.mp3",
+    "author": "eguobyte",
+    "licence": "CC0",
+    "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "page": "https://commons.wikimedia.org/wiki/File:360703_eguobyte_large-crowd-medium-distance-stereo.wav"
   }
 }

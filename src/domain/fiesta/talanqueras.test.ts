@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Square } from "../city/schema.ts";
 import { distance, type Vec2 } from "../geo/polygon.ts";
 import {
+  crowdSpots,
   TALANQUERA,
   arenaSide,
   seatsOf,
@@ -104,5 +105,32 @@ describe("seatsOf", () => {
     const seats = seatsOf([run]);
     expect(seats.length).toBeLessThan(seatsOf([run], { ...TALANQUERA, filled: 1 }).length);
     expect(seatsOf([run])).toEqual(seats);
+  });
+});
+
+describe("crowdSpots", () => {
+  it("puts the sound of each crowd in the middle of its talanquera", () => {
+    expect(
+      crowdSpots([
+        {
+          line: [
+            [0, 0],
+            [10, 0],
+          ],
+          arena: [5, 5],
+        },
+        {
+          line: [
+            [0, 0],
+            [6, 0],
+            [6, 6],
+          ],
+          arena: [0, 6],
+        },
+      ]),
+    ).toEqual([
+      [5, 0],
+      [4, 2],
+    ]);
   });
 });

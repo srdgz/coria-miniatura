@@ -70,7 +70,7 @@ test.describe("model page", () => {
   test("downloads the sounds only once turned on, and remembers the choice", async ({ page }) => {
     const clips = new Set<string>();
     page.on("request", (request) => {
-      const name = /\/(strike|peal|storks|river)[^/]*\.mp3$/.exec(request.url())?.[1];
+      const name = /\/(strike|peal|storks|river|crowd)[^/]*\.mp3$/.exec(request.url())?.[1];
       if (name !== undefined) clips.add(name);
     });
     const sound = page.getByRole("button", { name: "Sonido ambiente" });
@@ -86,7 +86,7 @@ test.describe("model page", () => {
     await expect(sound).toHaveAttribute("aria-pressed", "true");
     await expect(sound).toHaveAttribute("title", "Silenciar");
     const playable = await page.evaluate(() => typeof AudioContext !== "undefined");
-    await expect.poll(() => clips.size).toBe(playable ? 4 : 0);
+    await expect.poll(() => clips.size).toBe(playable ? 5 : 0);
     const results = await new AxeBuilder({ page }).analyze();
     expect(results.violations).toEqual([]);
     await openModel(page);

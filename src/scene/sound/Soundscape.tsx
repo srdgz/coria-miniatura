@@ -32,6 +32,7 @@ type SoundscapeProps = {
   readonly bells: Point;
   readonly nests: readonly Point[];
   readonly river: Point;
+  readonly crowds: readonly Point[];
 };
 
 type Targeted = { readonly getTarget: (out: Vector3) => Vector3 };
@@ -47,9 +48,10 @@ export function Soundscape(props: SoundscapeProps) {
   return on ? <LiveSound {...props} /> : null;
 }
 
-function LiveSound({ bells, nests, river }: SoundscapeProps) {
+function LiveSound({ bells, nests, river, crowds }: SoundscapeProps) {
   const bank = useRef<SoundBank | null>(null);
   const flowing = useRef<Voice | null>(null);
+  const chatting = useRef<Voice | null>(null);
   const lastWall = useRef(now());
   const lastLife = useRef(lifeClock.seconds);
   const storks = useMemo(() => settleStorks(nests), [nests]);
@@ -68,6 +70,7 @@ function LiveSound({ bells, nests, river }: SoundscapeProps) {
         }
         bank.current = opened;
         flowing.current = loopSound(opened, "river");
+        chatting.current = loopSound(opened, "crowd");
       })
       .catch(() => {
         bank.current = null;
@@ -77,6 +80,8 @@ function LiveSound({ bells, nests, river }: SoundscapeProps) {
       stopResuming();
       flowing.current?.stop();
       flowing.current = null;
+      chatting.current?.stop();
+      chatting.current = null;
       if (bank.current !== null) closeSoundBank(bank.current);
       bank.current = null;
     };
@@ -102,6 +107,22 @@ function LiveSound({ bells, nests, river }: SoundscapeProps) {
     const nearest = Math.min(groundDistance(looking, river), distanceBetween(listener, river));
     flowing.current?.setGain(soundStyle.river.level * zoneFade(nearest, soundStyle.river.zone));
     flowing.current?.setPan(panTowards(listener, side, river, soundStyle.panWidth));
+    const nearestCrowd = crowds.reduce<Point | null>(
+      (best, spot) =>
+        best === null || groundDistance(looking, spot) < groundDistance(looking, best) ? spot : best,
+      null,
+    );
+    const fiesta = useAppStore.getState().fiesta;
+    const crowdFade =
+      nearestCrowd === null || !fiesta
+        ? 0
+        : zoneFade(
+            Math.min(groundDistance(looking, nearestCrowd), distanceBetween(listener, nearestCrowd)),
+            soundStyle.crowd.zone,
+          );
+    chatting.current?.setGain(soundStyle.crowd.level * crowdFade);
+    if (nearestCrowd !== null)
+      chatting.current?.setPan(panTowards(listener, side, nearestCrowd, soundStyle.panWidth));
     if (wall - fromWall <= soundStyle.catchUpS * 1000) {
       const bell = heard(bells, soundStyle.bells);
       for (const chime of chimesBetween(fromWall, wall)) playSound(opened, chime.kind, bell.gain, bell.pan);

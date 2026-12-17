@@ -32,6 +32,7 @@ import { Terrain } from "./nature/Terrain.tsx";
 import { Trees } from "./nature/Trees.tsx";
 import { Life } from "./life/Life.tsx";
 import { FiestaLayer } from "./fiesta/Fiesta.tsx";
+import { crowdSpots, talanqueraRuns } from "../domain/fiesta/talanqueras.ts";
 import { Soundscape } from "./sound/Soundscape.tsx";
 
 type WorldProps = { readonly data: Promise<ModelData> };
@@ -95,8 +96,9 @@ export function World({ data }: WorldProps) {
       bells: lowered(tower),
       nests: living.nests.map(lowered),
       river: lowered([x, heightAt(x, z), z]),
+      crowds: crowdSpots(talanqueraRuns(city.squares)).map(([cx, cz]) => lowered([cx, heightAt(cx, cz), cz])),
     };
-  }, [entries, living, heightAt, datum]);
+  }, [entries, living, heightAt, datum, city.squares]);
   const placements = useMemo(
     () => markerPlacements(entries, heightAt, markerStyle.liftM),
     [entries, heightAt],
@@ -147,7 +149,7 @@ export function World({ data }: WorldProps) {
           cloudLevel={range.max}
         />
       </group>
-      <Soundscape bells={sounds.bells} nests={sounds.nests} river={sounds.river} />
+      <Soundscape bells={sounds.bells} nests={sounds.nests} river={sounds.river} crowds={sounds.crowds} />
       <CameraRig
         centerY={heightAt(base.centerX, base.centerZ) - datum}
         top={range.max - datum}

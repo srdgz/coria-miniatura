@@ -153,3 +153,10 @@ export function seatsOf(runs: readonly Run[], style = TALANQUERA): Seat[] {
   }
   return seats;
 }
+
+export function crowdSpots(runs: readonly Run[]): Vec2[] {
+  return runs.map(({ line }) => {
+    const [x, z] = line.reduce<Vec2>(([sx, sz], [px, pz]) => [sx + px, sz + pz], [0, 0]);
+    return [x / line.length, z / line.length];
+  });
+}
