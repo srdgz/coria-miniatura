@@ -10,6 +10,10 @@ export type RoutePlan = { readonly streets: readonly number[]; readonly toril: V
 export const ENCIERRO = {
   streets: [438438336, 253684967, 84662168, 84887709] as readonly number[],
   toril: [1, -44] as Vec2,
+  approach: [
+    [-38.65, -8.05],
+    [-7.85, -36.3],
+  ] as readonly Vec2[],
   officialM: 555,
   cabestros: [
     { back: -2.5, side: 1.1 },
@@ -76,9 +80,16 @@ function walked(network: Network, from: number, to: number): Path | null {
   }
 }
 
-export function encierroRoute(network: Network, waypoints: readonly Vec2[], ground: Ground): Path {
+export function encierroRoute(
+  network: Network,
+  waypoints: readonly Vec2[],
+  ground: Ground,
+  approach: readonly Vec2[] = [],
+): Path {
   const { ratio, slackM } = ENCIERRO.detour;
-  const nodes = waypoints.map((point) => nearestNode(network, point));
+  const nodes = (approach.length === 0 ? waypoints : waypoints.slice(0, -1)).map((point) =>
+    nearestNode(network, point),
+  );
   const points: Vec3[] = [];
   const streets: number[] = [];
   const add = (more: readonly Vec3[], ids: readonly number[]) => {
@@ -95,9 +106,21 @@ export function encierroRoute(network: Network, waypoints: readonly Vec2[], grou
     if (path !== null && path.length <= ratio * distance(a, b) + slackM) add(path.points, path.streets);
     else add(straight(a, b, ground), []);
   }
-  const last = network.nodes[nodes.at(-1) as number] as Vec2;
-  const toril = waypoints.at(-1) as Vec2;
-  if (distance(last, toril) > 0) add(straight(last, toril, ground), []);
+  const [joint] = approach;
+  if (joint !== undefined) {
+    const away = ([x, , z]: Vec3) => distance([x, z], joint);
+    let cut = 0;
+    points.forEach((point, index) => {
+      if (away(point) < away(points[cut] as Vec3)) cut = index;
+    });
+    points.splice(cut + 1);
+  }
+  const [lastX, , lastZ] = points.at(-1) as Vec3;
+  let from: Vec2 = [lastX, lastZ];
+  for (const point of [...approach, waypoints.at(-1) as Vec2]) {
+    if (distance(from, point) > 0) add(straight(from, point, ground), []);
+    from = point;
+  }
   return measurePath(points, streets);
 }
 

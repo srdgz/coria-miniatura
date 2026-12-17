@@ -7,6 +7,7 @@ import { connectedComponents } from "../../src/domain/city/graph.ts";
 import { cityDataSchema } from "../../src/domain/city/schema.ts";
 import { densify, distance, pointInRing, type Vec2 } from "../../src/domain/geo/polygon.ts";
 import { ENCIERRO, encierroRoute, routeWaypoints } from "../../src/domain/fiesta/encierro.ts";
+import { standing, talanqueraRuns } from "../../src/domain/fiesta/talanqueras.ts";
 import { buildNetwork, NETWORK_STEP_M } from "../../src/domain/life/network.ts";
 import { walkways } from "../../src/domain/life/ways.ts";
 import { MODEL_BBOX, modelBase, projection } from "../../src/domain/model/area.ts";
@@ -97,6 +98,7 @@ describe("the encierro", () => {
     buildNetwork(walkways(city.streets, flat), flat),
     routeWaypoints(city.streets, ENCIERRO),
     flat,
+    ENCIERRO.approach,
   );
 
   it("runs Sierra de Gata, Encierro, Paños and Cuatro Calles in that order, without gaps", () => {
@@ -132,6 +134,23 @@ describe("the encierro", () => {
     };
     expect(near(645338990)).toBeLessThan(4);
     expect(near(645338989)).toBeLessThan(4);
+  });
+
+  it("crosses the plaza by its doors to the toril without running into a stand", () => {
+    const crosses = ([a, b]: [Vec2, Vec2], [c, d]: [Vec2, Vec2]) => {
+      const side = (p: Vec2, q: Vec2, r: Vec2) =>
+        (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+      return side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0;
+    };
+    const fences = standing(talanqueraRuns(city.squares)).flatMap(({ line }) =>
+      line.slice(1).map((point, index): [Vec2, Vec2] => [line[index] as Vec2, point]),
+    );
+    const end = route.points
+      .filter(([x, , z]) => distance([x, z], ENCIERRO.toril) < 45)
+      .map(([x, , z]): Vec2 => [x, z]);
+    const steps = end.slice(1).map((point, index): [Vec2, Vec2] => [end[index] as Vec2, point]);
+    expect(steps.length).toBeGreaterThan(5);
+    for (const step of steps) for (const fence of fences) expect(crosses(step, fence)).toBe(false);
   });
 });
 

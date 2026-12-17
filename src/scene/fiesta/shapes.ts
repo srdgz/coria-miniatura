@@ -33,7 +33,7 @@ export type TalanqueraColors = {
 };
 
 export function talanqueraGeometry(
-  { line, arena }: Run,
+  { line, arena, bare }: Run,
   ground: (x: number, z: number) => number,
   style: TalanqueraStyle,
   colors: TalanqueraColors,
@@ -68,7 +68,7 @@ export function talanqueraGeometry(
       place(mx + nx * 0.05, base + panelTop - style.panelM / 2, mz + nz * 0.05, turn),
       colors.panel,
     );
-    for (let row = 0; row < style.rows; row += 1) {
+    for (let row = 0; row < (bare === true ? 0 : style.rows); row += 1) {
       const back = style.firstRowM + row * style.rowDepthM;
       const seatAt = style.barsM + row * style.rowRiseM;
       const x = mx - nx * back;

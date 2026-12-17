@@ -10,7 +10,6 @@ export type TalanqueraStyle = {
   readonly rowDepthM: number;
   readonly firstRowM: number;
   readonly insetM: number;
-  readonly gateM: number;
   readonly stepM: number;
   readonly seatGapM: number;
   readonly filled: number;
@@ -25,25 +24,35 @@ export const TALANQUERA: TalanqueraStyle = {
   rowDepthM: 0.6,
   firstRowM: 0.45,
   insetM: 2.5,
-  gateM: 5,
   stepM: 0.5,
   seatGapM: 0.62,
   filled: 0.6,
   seed: 2306,
 };
 
+export type Door = { readonly at: Vec2; readonly widthM: number };
+
+export const PLAZA_DOORS = {
+  north: { at: [-29.6, 1.1], widthM: 6 },
+  west: { at: [-39.85, -8.4], widthM: 8 },
+  south: { at: [-8.5, -38.5], widthM: 7 },
+  east: { at: [1.1, -23.15], widthM: 6 },
+} as const satisfies Record<string, Door>;
+
 export type TalanqueraPlan =
-  | { readonly kind: "around"; readonly square: number; readonly gates: readonly Vec2[] }
-  | { readonly kind: "line"; readonly line: readonly Vec2[]; readonly arena: Vec2 };
+  | { readonly kind: "around"; readonly square: number; readonly doors: readonly Door[] }
+  | {
+      readonly kind: "line";
+      readonly line: readonly Vec2[];
+      readonly arena: Vec2;
+      readonly bare?: true;
+    };
 
 export const TALANQUERAS: readonly TalanqueraPlan[] = [
   {
     kind: "around",
     square: 84764898,
-    gates: [
-      [-36, -2.5],
-      [-4.5, -40.5],
-    ],
+    doors: Object.values(PLAZA_DOORS),
   },
   {
     kind: "line",
@@ -71,7 +80,7 @@ export const TALANQUERAS: readonly TalanqueraPlan[] = [
   },
 ];
 
-export type Run = { readonly line: readonly Vec2[]; readonly arena: Vec2 };
+export type Run = { readonly line: readonly Vec2[]; readonly arena: Vec2; readonly bare?: true };
 
 export type Seat = {
   readonly at: Vec2;
@@ -80,22 +89,26 @@ export type Seat = {
   readonly seed: number;
 };
 
-function gatedRuns(ring: readonly Vec2[], gates: readonly Vec2[], gateM: number, stepM: number): Vec2[][] {
+function aroundRuns(ring: readonly Vec2[], doors: readonly Door[], arena: Vec2, stepM: number): Run[] {
   const closed = densify([...ring, ring[0] as Vec2], stepM).slice(0, -1);
-  const open = (point: Vec2) => gates.some((gate) => distance(point, gate) < gateM / 2);
-  const first = closed.findIndex(open);
-  if (first < 0) return [[...closed, closed[0] as Vec2]];
+  const atDoor = (point: Vec2) => doors.some(({ at, widthM }) => distance(point, at) < widthM / 2);
+  const first = closed.findIndex(atDoor);
+  if (first < 0) return [{ line: [...closed, closed[0] as Vec2], arena }];
   const turned = [...closed.slice(first), ...closed.slice(0, first)];
-  const runs: Vec2[][] = [];
+  const stands: Vec2[][] = [];
   let current: Vec2[] = [];
-  for (const point of turned) {
-    if (open(point)) {
-      if (current.length > 1) runs.push(current);
+  for (const point of [...turned, turned[0] as Vec2]) {
+    if (atDoor(point)) {
+      if (current.length > 1) stands.push(current);
       current = [];
     } else current.push(point);
   }
-  if (current.length > 1) runs.push(current);
-  return runs;
+  const closings = stands.map((stand, index): Run => ({
+    line: [stand.at(-1) as Vec2, (stands[(index + 1) % stands.length] as Vec2[])[0] as Vec2],
+    arena,
+    bare: true,
+  }));
+  return [...stands.map((line): Run => ({ line, arena })), ...closings];
 }
 
 export function talanqueraRuns(
@@ -104,16 +117,15 @@ export function talanqueraRuns(
   style = TALANQUERA,
 ): Run[] {
   return plans.flatMap((plan): Run[] => {
-    if (plan.kind === "line") return [{ line: plan.line, arena: plan.arena }];
+    if (plan.kind === "line")
+      return [
+        plan.bare === true
+          ? { line: plan.line, arena: plan.arena, bare: true }
+          : { line: plan.line, arena: plan.arena },
+      ];
     const square = squares.find(({ id }) => id === plan.square);
     if (square === undefined) return [];
-    const arena = centroid(square.ring);
-    return gatedRuns(insetRing(square.ring, style.insetM), plan.gates, style.gateM, style.stepM).map(
-      (line) => ({
-        line,
-        arena,
-      }),
-    );
+    return aroundRuns(insetRing(square.ring, style.insetM), plan.doors, centroid(square.ring), style.stepM);
   });
 }
 
@@ -130,7 +142,7 @@ export function towardArena(a: Vec2, b: Vec2, arena: Vec2): Vec2 {
 export function seatsOf(runs: readonly Run[], style = TALANQUERA): Seat[] {
   const random = seeded(style.seed);
   const seats: Seat[] = [];
-  for (const { line, arena } of runs) {
+  for (const { line, arena } of standing(runs)) {
     for (let index = 1; index < line.length; index += 1) {
       const a = line[index - 1] as Vec2;
       const b = line[index] as Vec2;
@@ -154,8 +166,12 @@ export function seatsOf(runs: readonly Run[], style = TALANQUERA): Seat[] {
   return seats;
 }
 
+export function standing(runs: readonly Run[]): Run[] {
+  return runs.filter(({ bare }) => bare !== true);
+}
+
 export function crowdSpots(runs: readonly Run[]): Vec2[] {
-  return runs.map(({ line }) => {
+  return standing(runs).map(({ line }) => {
     const [x, z] = line.reduce<Vec2>(([sx, sz], [px, pz]) => [sx + px, sz + pz], [0, 0]);
     return [x / line.length, z / line.length];
   });
