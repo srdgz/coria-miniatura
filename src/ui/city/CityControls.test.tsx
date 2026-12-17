@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
+import { userEvent } from "vitest/browser";
 import { useAppStore } from "../../state/store.ts";
 import { inLocale } from "../i18n/inLocale.tsx";
 import { CityControls } from "./CityControls.tsx";
@@ -31,6 +32,14 @@ describe("CityControls", () => {
       card.element().querySelectorAll("a[target='_blank'][href^='https://turismocoria.es/sanjuan']"),
     ).toHaveLength(3);
     await card.getByRole("button", { name: "Cerrar" }).click();
+    await expect.element(card).not.toBeInTheDocument();
+    await expect.element(more).toHaveFocus();
+    await more.click();
+    await expect.element(card).toBeVisible();
+    document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+    await expect.element(card).not.toBeInTheDocument();
+    await more.click();
+    await userEvent.keyboard("{Escape}");
     await expect.element(card).not.toBeInTheDocument();
   });
 
