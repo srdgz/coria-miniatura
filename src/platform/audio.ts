@@ -37,10 +37,24 @@ export function resumeOnGesture(): () => void {
   };
 }
 
+function afterGesture(): Promise<void> {
+  if (!("userActivation" in navigator) || navigator.userActivation.hasBeenActive) return Promise.resolve();
+  return new Promise((resolve) => {
+    const go = () => {
+      window.removeEventListener("pointerdown", go);
+      window.removeEventListener("keydown", go);
+      resolve();
+    };
+    window.addEventListener("pointerdown", go);
+    window.addEventListener("keydown", go);
+  });
+}
+
 export async function openSoundBank(
   urls: Readonly<Record<string, string>>,
   muted: boolean,
 ): Promise<SoundBank | null> {
+  await afterGesture();
   const context = audioContext();
   if (context === null) return null;
   const entries = await Promise.all(
