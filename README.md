@@ -1,39 +1,44 @@
-# Coria, la ciudad amurallada, en miniatura
+# Coria, the walled city, in miniature
 
-![La maqueta de Coria girando](docs/media/turn.gif)
+**English** | [Español](README.es.md)
 
-Maqueta 3D interactiva del recinto amurallado de Coria (Cáceres), dibujada como un plano antiguo y levantada en volumen con el plano real de OpenStreetMap y el relieve del Instituto Geográfico Nacional.
+![The Coria model turning](docs/media/turn.gif)
 
-**[Ver la maqueta](https://coria-miniatura.vercel.app)** · en español, [English](https://coria-miniatura.vercel.app/en) y [português](https://coria-miniatura.vercel.app/pt).
+An interactive 3D model of the walled town of Coria (Cáceres, Spain), drawn like an old engraved map and raised into volume from the real OpenStreetMap street plan and the terrain of Spain's National Geographic Institute (IGN).
 
-| De día                                               | De noche                                        |
-| ---------------------------------------------------- | ----------------------------------------------- |
-| ![La maqueta de día](docs/media/day.jpg)             | ![La maqueta de noche](docs/media/night.jpg)    |
-| ![La ficha de la Catedral](docs/media/cathedral.jpg) | ![La maqueta en el móvil](docs/media/phone.jpg) |
+**[Open the model](https://coria-miniatura.vercel.app/en)** · in English, [español](https://coria-miniatura.vercel.app) and [português](https://coria-miniatura.vercel.app/pt).
 
-## Qué se puede hacer
+| By day                                             | By night                                      |
+| -------------------------------------------------- | --------------------------------------------- |
+| ![The model by day](docs/media/day.jpg)            | ![The model by night](docs/media/night.jpg)   |
+| ![The Cathedral's sheet](docs/media/cathedral.jpg) | ![The model on a phone](docs/media/phone.jpg) |
 
-- Girar, acercar y recorrer la maqueta con el ratón, con los dedos o con el teclado.
-- Abrir los diez lugares (la Catedral, el Castillo, la muralla, el Puente Medieval…) en una ficha con su historia, sus datos, fotos, su ubicación y sus fuentes.
-- Ver la ciudad de día o de noche. Cambia sola con el amanecer y el anochecer reales de Coria.
-- Mirar la vida de la ciudad: gente paseando, coches, cigüeñas y nubes, con un botón para pausarla.
-- Usarla en español, inglés o portugués, en el móvil o en el ordenador, y con lector de pantalla (WCAG 2.2 AA).
+## What you can do
 
-## Cómo se hizo
+- Turn, zoom and travel around the model with a mouse, your fingers or the keyboard.
+- Open ten places (the Cathedral, the Castle, the walls, the Medieval Bridge…) in a sheet with their history, key facts, photos, location and sources.
+- See the town by day or by night. It switches on its own with Coria's real sunrise and sunset, and the streetlights and monuments light up after dark.
+- Watch the town's life: people walking, cars, storks and clouds, with a button to pause it.
+- Listen to it: the Cathedral bells strike the hours from 8:00 to 22:00 and ring a full peal at noon, the river sounds along the southern edge and the storks clatter on their nests.
+- Live the San Juan festival (23–29 June): red scarves across the streets, the stands and barriers of the Plaza de España with their crowd, and the bull run following its real route to the bullpen twice a day, at 3:30 and 13:30. It turns on by itself on those dates and can be switched on any other day.
+- Use it in Spanish, English or Portuguese, on a phone or a computer, and with a screen reader (WCAG 2.2 AA).
 
-- **Plano y relieve**: las calles, los edificios y la muralla salen de OpenStreetMap, y el relieve, del MDT05 del IGN. Se descargan y se procesan con los scripts de `scripts/data/`, así que la web no depende de ningún servicio externo.
-- **Lugares**: los diez están modelados a mano en código, a partir de fotografías y planos.
-- **Estilo**: papel, tinta sepia y un rayado que sigue la luz, hechos con shaders propios sobre los materiales de Three.js y sin posprocesado.
-- **Arquitectura por capas**: `domain` (TypeScript puro, con el 100 % de cobertura), `scene` (React Three Fiber), `ui`, `content` y `routes`, con las dependencias entre ellas vigiladas por ESLint.
-- **Especificación**: las decisiones, el alcance, la arquitectura, el estilo, los tests y las fases están en [`docs/`](docs/00-decisiones.md).
+## How it was made
+
+- **Map and terrain**: streets, buildings and walls come from OpenStreetMap, and the terrain from the IGN's MDT05 elevation model. The scripts in `scripts/data/` download and process them, so the site depends on no external service.
+- **Places**: all ten are modelled by hand in code, from photographs and plans.
+- **Style**: paper, sepia ink and hatching that follows the light, made with custom shaders on top of Three.js materials and no post-processing.
+- **Sound**: short recordings from Wikimedia Commons, mixed in the browser with the Web Audio API. Their volume follows where you look: the river grows near the bridge and the San Juan crowd near the stands.
+- **Layered architecture**: `domain` (pure TypeScript, 100 % covered), `scene` (React Three Fiber), `ui`, `content` and `routes`, with the dependencies between them enforced by ESLint.
+- **Specification**: decisions, scope, architecture, style, tests and phases are documented (in Spanish) in [`docs/`](docs/00-decisiones.md).
 
 ## Stack
 
-Vite, React 19, React Three Fiber y drei, React Router, Zustand, Zod y TypeScript estricto. Tests con Vitest (Node y modo navegador), @react-three/test-renderer, Playwright con axe y Lighthouse CI.
+Vite, React 19, React Three Fiber and drei, React Router, Zustand, Zod and strict TypeScript. Tests with Vitest (Node and browser mode), @react-three/test-renderer, Playwright with axe, and Lighthouse CI.
 
-## Puesta en marcha
+## Running it locally
 
-Requiere Node 24.
+Requires Node 24.
 
 ```bash
 npm install
@@ -41,42 +46,43 @@ npm run e2e:install
 npm run dev
 ```
 
-La web se abre en http://localhost:5190.
+The site opens at http://localhost:5190.
 
-## Comandos
+## Scripts
 
-| Comando                   | Qué hace                                                              |
+| Script                    | What it does                                                          |
 | ------------------------- | --------------------------------------------------------------------- |
-| `npm run dev`             | Servidor de desarrollo                                                |
-| `npm run build`           | Build de producción en `dist/`                                        |
-| `npm run check`           | Tipos, ESLint, Prettier y tests de lógica y escena                    |
-| `npm test`                | Tests de lógica, datos y escena 3D                                    |
-| `npm run test:coverage`   | Cobertura de `src/domain`, que debe ser del 100 %                     |
-| `npm run test:ui`         | Tests de interfaz en Chromium real                                    |
-| `npm run test:e2e`        | Recorridos en Chromium, Firefox, WebKit, Pixel 7 e iPhone 15          |
-| `npm run test:visual`     | Capturas de referencia (las válidas son las generadas en el CI)       |
-| `npm run size`            | Peso del build con gzip frente al presupuesto de 1,5 MB               |
-| `npm run test:lighthouse` | Lighthouse CI sobre `dist/`                                           |
-| `npm run data:fetch`      | Descarga el plano de OpenStreetMap y el relieve del IGN a `data/raw/` |
-| `npm run data:build`      | Genera `src/data/` a partir de `data/raw/`, sin conexión              |
-| `npm run media`           | Imágenes para compartir de `public/og/` y capturas del README         |
+| `npm run dev`             | Development server                                                    |
+| `npm run build`           | Production build in `dist/`                                           |
+| `npm run check`           | Types, ESLint, Prettier and the logic and scene tests                 |
+| `npm test`                | Logic, data and 3D scene tests                                        |
+| `npm run test:coverage`   | Coverage of `src/domain`, which must be 100 %                         |
+| `npm run test:ui`         | Interface tests in real Chromium                                      |
+| `npm run test:e2e`        | User journeys in Chromium, Firefox, WebKit, Pixel 7 and iPhone 15     |
+| `npm run test:visual`     | Reference screenshots (the valid ones are those generated in CI)      |
+| `npm run size`            | Gzipped build size against the 1.5 MB budget                          |
+| `npm run test:lighthouse` | Lighthouse CI on `dist/`                                              |
+| `npm run data:fetch`      | Downloads the OpenStreetMap plan and the IGN terrain into `data/raw/` |
+| `npm run data:build`      | Builds `src/data/` from `data/raw/`, offline                          |
+| `npm run media`           | Share images in `public/og/` and the screenshots in this README       |
 
-Añadir `?prueba` a la URL en un build de desarrollo o de test congela la escena y expone `window.__coria` para los tests. Añadir `?sinwebgl` muestra la versión sin WebGL.
+Adding `?prueba` to the URL in a development or test build freezes the scene and exposes `window.__coria` for the tests. Adding `?sinwebgl` shows the version without WebGL.
 
-### Capturas de referencia
+### Reference screenshots
 
-Las capturas solo se comparan en Linux, en el CI. La primera ejecución las crea y las sube como artefacto `visual-references`; para fijarlas, se descargan y se guardan en `e2e/__screenshots__/`. Para regenerarlas todas, se lanza el workflow a mano con `update_snapshots`.
+Screenshots are only compared on Linux, in CI. The first run creates them and uploads them as the `visual-references` artifact; to pin them, download them and save them in `e2e/__screenshots__/`. To regenerate all of them, run the workflow by hand with `update_snapshots`.
 
-## Publicación
+## Deployment
 
-Vercel publica `main` en https://coria-miniatura.vercel.app. Tras el build, `scripts/prerender.ts` escribe un HTML por ruta (tres idiomas × la maqueta, «Acerca de» y los diez lugares) con su título, descripción, enlaces `hreflang` y etiquetas Open Graph, para que el enlace se vea bien al compartirlo. También genera `sitemap.xml` y `robots.txt`.
+Vercel publishes `main` at https://coria-miniatura.vercel.app. After the build, `scripts/prerender.ts` writes one HTML file per route (three languages × the model, "About" and the ten places) with its own title, description, `hreflang` links and Open Graph tags, so links look right when shared. It also generates `sitemap.xml` and `robots.txt`.
 
-Las imágenes para compartir y las capturas de este README se generan a mano con `npm run media` cuando cambia la maqueta, y se guardan en el repositorio.
+The share images and the screenshots in this README are generated by hand with `npm run media` when the model changes, and are kept in the repository.
 
-## Licencias
+## Licences
 
-- Código: [MIT](LICENSE).
-- Datos del mapa: © colaboradores de OpenStreetMap, bajo ODbL (detalle en [src/data/LICENSE.md](src/data/LICENSE.md)).
-- Relieve: MDT05 © Instituto Geográfico Nacional, bajo CC BY 4.0.
-- Fotos: de Wikimedia Commons, con su autor y su licencia en cada ficha y en «Acerca de».
-- Tipografías: Newsreader, Atkinson Hyperlegible Next e IBM Plex Mono, bajo SIL Open Font License.
+- Code: [MIT](LICENSE).
+- Map data: © OpenStreetMap contributors, under the ODbL (details in [src/data/LICENSE.md](src/data/LICENSE.md)).
+- Terrain: MDT05 © Instituto Geográfico Nacional, under CC BY 4.0.
+- Photos: from Wikimedia Commons, with their author and licence in each sheet and in "About".
+- Sounds: from Wikimedia Commons, under CC0, public domain or CC BY-SA 3.0, listed with their authors in [src/data/sounds/sounds.json](src/data/sounds/sounds.json).
+- Fonts: Newsreader, Atkinson Hyperlegible Next and IBM Plex Mono, under the SIL Open Font License.
