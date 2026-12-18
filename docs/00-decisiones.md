@@ -197,3 +197,14 @@ El castillo usa el mismo foco y las mismas luces en el suelo que la Catedral, ca
 ### D-29 · Con `?prueba`, dibujar solo cuando algo cambia — Aprobada (16/12/2026)
 
 En modo prueba la vida está congelada, así que redibujar 60 veces por segundo no aporta nada y, con WebGL por software en el CI, hace que cada paso de Playwright tarde segundos. Con `?prueba` el lienzo pasa a `frameloop="demand"` y se pide un fotograma cuando cambian la cámara, la noche, la calidad, el lugar abierto o un gancho de test. Fuera de `?prueba` no cambia nada. Si algún efecto no se puede adaptar sin trucos, la alternativa es bajar en modo prueba el tamaño del mapa de sombras y la densidad de píxeles, comprobando que las capturas siguen siendo fieles.
+
+### D-30 · Tráfico con carriles y filas, y peatones por las aceras — Aprobada (18/12/2026)
+
+Los coches eran demasiado grandes, se metían unos dentro de otros en las calles de doble sentido y en los semáforos, y los paseantes cruzaban por mitad de la calzada. Ahora:
+
+- **Coches a escala real** (4,2 m) de cerca, y como mucho 1,5 veces más grandes de lejos.
+- **Sentido de las calles**: `data:build` guarda `oneway` de OpenStreetMap. Los coches respetan el sentido único, van por su carril derecho en las calles de doble sentido y por el centro en las de sentido único. La red de coches usa todas las calles de fuera de la muralla, también las de fuera del disco, para que los circuitos se cierren; los coches que salen del disco se ocultan. Se quitan los fondos de saco y, donde a un coche solo le quedaría dar la vuelta, el tramo pasa a ser de salida.
+- **Filas y cruces**: el avance de los coches se simula en pasos de 0,1 s. Cada coche frena ante el que tiene delante, ante un semáforo en rojo, ante el ámbar si aún puede parar y ante un paso de peatones ocupado. En los cruces pasa primero quien llega antes. Si varios coches se bloquean en círculo, pasa uno: primero el que solo está cediendo el paso, y si no hay ninguno, el de menor número.
+- **Aceras y pasos de peatones**: los paseantes van por aceras a cada lado de las calles con tráfico y solo las cruzan por los pasos de peatones. Los pasos son los 6 semáforos de OpenStreetMap y 24 pasos de cebra situados a mano sobre la ortofoto PNOA del IGN, que se dibujan en el plano. En los semáforos los peatones esperan su verde, que es el rojo de los coches.
+
+La escena sigue siendo la misma para el mismo instante: la simulación arranca 20 s antes, desde la posición que tendría cada coche con la calle libre, y de ahí avanza siempre igual. Por eso `?prueba` y los tests siguen funcionando.

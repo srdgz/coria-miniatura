@@ -28,6 +28,8 @@ Cobertura mínima del **100 %** en `domain`, exigida por Vitest. Ejemplos:
 - `life`: un paseante nunca sale del grafo de calles; un coche nunca entra en una calle peatonal, en el Puente Medieval ni intramuros; misma semilla, mismo recorrido; cada circuito vuelve a su inicio.
 - `life`: hay coches en la avenida de Extremadura, la carretera de Casillas, la calle del Hospital, la calle Lagares y la calle del Encierro; alguna persona cruza el Puente Medieval.
 - `life`: un coche que llega a un semáforo en rojo se queda parado hasta el verde y luego sigue; en verde no para; la posición sigue siendo la misma para el mismo instante.
+- `life`: un coche hace fila detrás del que está parado, se cruza con los que vienen de frente por su carril, cede en los cruces y espera en un paso de peatones ocupado; si dos coches se bloquean, uno pasa primero. Las calles de sentido único solo se recorren en su sentido.
+- `life`: las aceras van a cada lado de las calles con tráfico, se unen en las esquinas y cruzan la calle solo en los pasos de peatones.
 - `life`: de noche ninguna cigüeña despega, y la que volaba al anochecer acaba en su nido.
 - `city`: las farolas de pared quedan pegadas a una fachada y las de pie, dentro de la calle o la plaza, sin tocar edificios; la barandilla de cada mirador une los dos extremos del corte de la muralla.
 - `landmarks`: los arcos de las cuatro puertas quedan fuera de la muralla real por las dos caras.

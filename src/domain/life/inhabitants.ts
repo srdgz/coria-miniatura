@@ -1,8 +1,8 @@
 import type { Vec2 } from "../geo/polygon.ts";
 import { between, seeded, type Random } from "../random.ts";
 import type { Network } from "./network.ts";
-import { pathOf, sampleAt, wander, type Path, type Pose } from "./route.ts";
-import { stopsOn, travelledAt, type Signal, type Stop } from "./signals.ts";
+import { pathOf, sampleAt, wander, type Path, type Pose, type Step } from "./route.ts";
+import { travelledAt, type Stop } from "./signals.ts";
 
 export type Traveller = {
   readonly path: Path;
@@ -38,14 +38,14 @@ export const CROSSERS: Omit<Crowd, "favour" | "through"> = {
 };
 
 export const VANS: Omit<Crowd, "favour"> = {
-  count: 2,
+  count: 4,
   seed: 5120,
   loop: [600, 1400],
   speed: [5, 7],
 };
 
 export const DRIVERS: Omit<Crowd, "favour"> = {
-  count: 14,
+  count: 24,
   seed: 2412,
   loop: [600, 1400],
   speed: [6, 9],
@@ -64,7 +64,14 @@ function crossings(network: Network, street: number | undefined): number[] {
   return network.links.flatMap((link, index) => (link.street === street ? [index] : []));
 }
 
-export function populate(network: Network, crowd: Crowd, signals: readonly Signal[] = []): Traveller[] {
+export type Journey = {
+  readonly steps: readonly Step[];
+  readonly speed: number;
+  readonly start: number;
+  readonly seed: number;
+};
+
+export function journeys(network: Network, crowd: Crowd): Journey[] {
   if (network.nodes.length === 0) return [];
   const random = seeded(crowd.seed);
   const through = crossings(network, crowd.through);
@@ -80,14 +87,23 @@ export function populate(network: Network, crowd: Crowd, signals: readonly Signa
             random,
             loop,
           );
-    const path = pathOf(network, steps);
     return {
-      path,
+      steps,
       speed: between(random, ...crowd.speed),
-      offset: random() * path.length,
+      start: random(),
       seed: Math.floor(random() * 1_000_000),
-      stops: stopsOn(network, steps, signals),
     };
+  });
+}
+
+export function populate(
+  network: Network,
+  crowd: Crowd,
+  stopsFor: (steps: readonly Step[]) => Stop[] = () => [],
+): Traveller[] {
+  return journeys(network, crowd).map(({ steps, speed, start, seed }) => {
+    const path = pathOf(network, steps);
+    return { path, speed, offset: start * path.length, seed, stops: stopsFor(steps) };
   });
 }
 

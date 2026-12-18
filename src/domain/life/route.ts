@@ -14,7 +14,13 @@ export function otherEnd(link: Link, node: number): number {
   return link.from === node ? link.to : link.from;
 }
 
-export function shortestPath(network: Network, from: number, to: number): Step[] {
+export function opensFrom(link: Link, node: number): boolean {
+  return link.oneway === undefined || link.from === node;
+}
+
+export type Avoid = { readonly leave?: number | undefined; readonly reach?: number | undefined };
+
+export function shortestPath(network: Network, from: number, to: number, avoid: Avoid = {}): Step[] {
   const best = network.nodes.map(() => Infinity);
   const via: (Step | undefined)[] = network.nodes.map(() => undefined);
   const done = new Set<number>();
@@ -30,6 +36,9 @@ export function shortestPath(network: Network, from: number, to: number): Step[]
     for (const linkIndex of network.around[node] as number[]) {
       const link = network.links[linkIndex] as Link;
       const next = otherEnd(link, node);
+      if (!opensFrom(link, node)) continue;
+      if ((node === from && linkIndex === avoid.leave) || (next === to && linkIndex === avoid.reach))
+        continue;
       const cost = (best[node] as number) + link.length;
       if (cost < (best[next] as number)) {
         best[next] = cost;
@@ -48,6 +57,19 @@ export function shortestPath(network: Network, from: number, to: number): Step[]
   return steps;
 }
 
+export const WANDER_DETOURS = 40;
+
+function homeFrom(network: Network, node: number, start: number, steps: readonly Step[]): Step[] | undefined {
+  const leave = (steps.at(-1) as Step).link;
+  const reach = (steps[0] as Step).link;
+  if (node === start) return leave === reach ? undefined : [];
+  try {
+    return shortestPath(network, node, start, { leave, reach });
+  } catch {
+    return undefined;
+  }
+}
+
 export function wander(
   network: Network,
   start: number,
@@ -59,19 +81,25 @@ export function wander(
   let node = start;
   let previous = -1;
   let walked = 0;
-  while (walked < target) {
-    const choices = (network.around[node] as number[]).filter((link) => link !== previous);
+  for (let detours = 0; ;) {
+    if (walked >= target) {
+      const home = homeFrom(network, node, start, steps);
+      if (home !== undefined) return [...steps, ...home];
+      if (detours >= WANDER_DETOURS) return [...steps, ...shortestPath(network, node, start)];
+      detours += 1;
+    }
+    const open = (network.around[node] as number[]).filter((link) =>
+      opensFrom(network.links[link] as Link, node),
+    );
+    const choices = open.filter((link) => link !== previous);
     const linkIndex =
-      steps.length === 0 && first !== undefined
-        ? first
-        : pick(random, choices.length > 0 ? choices : (network.around[node] as number[]));
+      steps.length === 0 && first !== undefined ? first : pick(random, choices.length > 0 ? choices : open);
     const link = network.links[linkIndex] as Link;
     steps.push({ link: linkIndex, forward: link.from === node });
     walked += link.length;
     node = otherEnd(link, node);
     previous = linkIndex;
   }
-  return [...steps, ...shortestPath(network, node, start)];
 }
 
 export function pathOf(network: Network, steps: readonly Step[]): Path {
@@ -84,6 +112,36 @@ export function pathOf(network: Network, steps: readonly Step[]): Path {
     if (streets.at(-1) !== link.street) streets.push(link.street);
   }
   return measurePath(points, streets);
+}
+
+export function stepStarts(network: Network, steps: readonly Step[]): number[] {
+  const starts: number[] = [];
+  let index = 0;
+  for (const { link } of steps) {
+    starts.push(index);
+    index += (network.links[link] as Link).points.length - 1;
+  }
+  return starts;
+}
+
+export function shiftPath(path: Path, starts: readonly number[], sides: readonly number[]): Path {
+  const last = path.points.length - 1;
+  const [fx, , fz] = path.points[0] as Vec3;
+  const [lx, , lz] = path.points[last] as Vec3;
+  const closed = last > 1 && fx === lx && fz === lz;
+  const before = (index: number) => (index > 0 ? index - 1 : closed ? last - 1 : 0);
+  const after = (index: number) => (index < last ? index + 1 : closed ? 1 : last);
+  const points = path.points.map((point, index): Vec3 => {
+    let step = 0;
+    while (step + 1 < starts.length && (starts[step + 1] as number) <= index) step += 1;
+    const side = sides[step] as number;
+    const [x0, , z0] = path.points[before(index)] as Vec3;
+    const [x1, , z1] = path.points[after(index)] as Vec3;
+    const length = Math.hypot(x1 - x0, z1 - z0);
+    if (side === 0 || length === 0) return point;
+    return [point[0] - ((z1 - z0) / length) * side, point[1], point[2] + ((x1 - x0) / length) * side];
+  });
+  return measurePath(points, path.streets);
 }
 
 export function measurePath(points: readonly Vec3[], streets: readonly number[]): Path {

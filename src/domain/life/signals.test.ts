@@ -3,10 +3,19 @@ import city from "../../data/city/coria.city.json";
 import { cropCity } from "../city/crop.ts";
 import { cityDataSchema } from "../city/schema.ts";
 import { MODEL_DISC } from "../model/area.ts";
-import { DRIVERS, populate, travellerAt } from "./inhabitants.ts";
+import { WALKERS, populate, travellerAt } from "./inhabitants.ts";
 import { buildNetwork, type Walkway } from "./network.ts";
 import { sampleAt } from "./route.ts";
-import { SIGNAL_CYCLE, STOP_GAP_M, lightAt, placeSignals, stopsOn, travelledAt, waitAt } from "./signals.ts";
+import {
+  SIGNAL_CYCLE,
+  WALK_PHASE_S,
+  entryStops,
+  lightAt,
+  placeOn,
+  placeSignals,
+  travelledAt,
+  waitAt,
+} from "./signals.ts";
 import { DRIVING_PART_M, driveways } from "./ways.ts";
 
 const flat = () => 0;
@@ -73,27 +82,35 @@ describe("placeSignals", () => {
   });
 });
 
-describe("stopsOn", () => {
+describe("placeOn", () => {
   const network = buildNetwork(crossing, flat);
-  const [signal] = placeSignals(network, [[0, -10]]);
-  const link = signal?.link ?? -1;
-  const length = network.links[link]?.length ?? 0;
 
-  it("stops a little before the light, whichever way the car comes", () => {
-    const along = signal?.along ?? 0;
-    expect(stopsOn(network, [{ link, forward: true }], signal === undefined ? [] : [signal])).toEqual([
-      { at: along - STOP_GAP_M, offset: signal?.offset },
-    ]);
-    const back = stopsOn(network, [{ link, forward: false }], signal === undefined ? [] : [signal]);
-    expect(back[0]?.at).toBeCloseTo(length - along - STOP_GAP_M);
+  it("finds the nearest point of a street and how far along it lies", () => {
+    const place = placeOn(network, [1, -20]);
+    expect(network.links[place?.link ?? -1]?.street).toBe(1);
+    expect(place?.position).toEqual([0, 0, -20]);
+    expect(place?.heading).toBeCloseTo(0);
   });
 
-  it("never stops before the start of the street", () => {
-    const near = {
-      ...(signal ?? { link, along: 0, position: [0, 0, 0] as const, heading: 0, offset: 0 }),
-      along: 1,
-    };
-    expect(stopsOn(network, [{ link, forward: true }], [near])[0]?.at).toBe(0);
+  it("finds nothing far from every street", () => {
+    expect(placeOn(network, [30, 30])).toBeUndefined();
+  });
+});
+
+describe("entryStops", () => {
+  const network = buildNetwork(crossing, flat);
+
+  it("waits at the start of each street that has a light", () => {
+    const steps = [
+      { link: 1, forward: false },
+      { link: 2, forward: false },
+      { link: 3, forward: true },
+    ];
+    expect(entryStops(network, steps, new Map([[2, 5]]))).toEqual([
+      { at: 40, offset: 5 },
+      { at: 80, offset: 5 },
+    ]);
+    expect(entryStops(network, steps, new Map())).toEqual([]);
   });
 });
 
@@ -121,20 +138,18 @@ describe("travelledAt", () => {
   });
 });
 
-describe("drivers at the lights", () => {
-  const data = cityDataSchema.parse(city);
-  const { streets } = cropCity(data, MODEL_DISC);
-  const network = buildNetwork(driveways(streets, data.walledArea), flat, DRIVING_PART_M);
-  const signals = placeSignals(network, data.signals);
-  const drivers = populate(network, DRIVERS, signals);
+describe("walkers at a crossing with lights", () => {
+  const network = buildNetwork(crossing, flat);
+  const offsets = new Map([[1, WALK_PHASE_S]]);
+  const walkers = populate(network, { ...WALKERS, count: 6 }, (steps) => entryStops(network, steps, offsets));
 
-  it("some meet a light on their circuit", () => {
-    expect(drivers.some((driver) => driver.stops.length > 0)).toBe(true);
+  it("some wait for the light on their circuit", () => {
+    expect(walkers.some((walker) => walker.stops.length > 0)).toBe(true);
   });
 
   it("are where they were for the same moment, asked in any order", () => {
-    const stopping = drivers.find((driver) => driver.stops.length > 0);
-    if (stopping === undefined) throw new Error("No driver meets a light");
+    const stopping = walkers.find((walker) => walker.stops.length > 0);
+    if (stopping === undefined) throw new Error("No walker meets a light");
     const late = travellerAt(stopping, 500);
     const early = travellerAt(stopping, 20);
     expect(travellerAt(stopping, 500)).toEqual(late);

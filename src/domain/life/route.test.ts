@@ -2,7 +2,16 @@ import { describe, expect, it } from "vitest";
 import type { Vec2 } from "../geo/polygon.ts";
 import { seeded } from "../random.ts";
 import { buildNetwork, type Network, type Walkway } from "./network.ts";
-import { pathOf, sampleAt, shortestPath, wander } from "./route.ts";
+import {
+  WANDER_DETOURS,
+  opensFrom,
+  pathOf,
+  sampleAt,
+  shiftPath,
+  shortestPath,
+  stepStarts,
+  wander,
+} from "./route.ts";
 
 const way = (id: number, line: Vec2[]): Walkway => ({ id, kind: "pedestrian", line });
 
@@ -84,7 +93,8 @@ describe("wander", () => {
       () => 0,
     );
     const steps = wander(lane, 0, seeded(4), 25);
-    expect(steps.map((step) => step.forward)).toEqual([true, false, true, false]);
+    expect(steps).toHaveLength(4 + WANDER_DETOURS);
+    expect(steps.every((step, index) => step.forward === (index % 2 === 0))).toBe(true);
     const fromEnd = wander(grid, node(90, 0), seeded(4), 60);
     expect(fromEnd[0]?.link).not.toBe(fromEnd[1]?.link);
   });
@@ -119,5 +129,102 @@ describe("sampleAt", () => {
       streets: [],
     };
     expect(sampleAt(still, 0.5).position).toEqual([1, 2, 3]);
+  });
+});
+
+describe("one-way streets", () => {
+  const ring = buildNetwork(
+    [
+      {
+        ...way(1, [
+          [0, 0],
+          [40, 0],
+        ]),
+        oneway: true,
+      },
+      {
+        ...way(2, [
+          [40, 0],
+          [40, 40],
+        ]),
+        oneway: true,
+      },
+      {
+        ...way(3, [
+          [40, 40],
+          [0, 40],
+        ]),
+        oneway: true,
+      },
+      {
+        ...way(4, [
+          [0, 40],
+          [0, 0],
+        ]),
+        oneway: true,
+      },
+    ],
+    () => 0,
+    undefined,
+    true,
+  );
+  const at = (x: number, z: number) => ring.nodes.findIndex(([nx, nz]) => nx === x && nz === z);
+
+  it("open only from their first end", () => {
+    const first = ring.links[0] as (typeof ring.links)[number];
+    expect(opensFrom(first, first.from)).toBe(true);
+    expect(opensFrom(first, first.to)).toBe(false);
+    expect(opensFrom(grid.links[0] as (typeof grid.links)[number], grid.links[0]?.to ?? -1)).toBe(true);
+  });
+
+  it("are driven the long way round rather than against the traffic", () => {
+    const steps = shortestPath(ring, at(40, 0), at(0, 0));
+    expect(steps).toHaveLength(3);
+    expect(steps.every((step) => step.forward)).toBe(true);
+    for (let seed = 1; seed <= 10; seed += 1)
+      expect(wander(ring, at(0, 0), seeded(seed), 100).every((step) => step.forward)).toBe(true);
+  });
+});
+
+describe("stepStarts and shiftPath", () => {
+  const steps = shortestPath(grid, node(0, 0), node(40, 40));
+  const path = pathOf(grid, steps);
+  const starts = stepStarts(grid, steps);
+
+  it("know where each step begins on the path", () => {
+    expect(starts[0]).toBe(0);
+    const corner = path.points[starts[1] as number];
+    expect(corner?.[0]).toBeCloseTo(40);
+    expect(corner?.[2]).toBeCloseTo(0);
+  });
+
+  it("move each step to its right-hand side, or leave it where it is", () => {
+    const shifted = shiftPath(path, starts, [2, 0]);
+    expect(shifted.points[1]?.[2]).toBeCloseTo(2);
+    expect(shifted.points.at(-2)).toEqual(path.points.at(-2));
+    expect(shifted.streets).toEqual(path.streets);
+  });
+
+  it("turns the corner where a round trip starts and ends", () => {
+    const round = [1, 2, 3, 4].map((street) => ({
+      link: grid.links.findIndex((link) => link.street === street),
+      forward: true,
+    }));
+    const shifted = shiftPath(pathOf(grid, round), stepStarts(grid, round), [1, 1, 1, 1]);
+    expect(shifted.points[0]).toEqual(shifted.points.at(-1));
+    expect(shifted.points[0]?.[0]).toBeCloseTo(Math.SQRT1_2);
+    expect(shifted.points[0]?.[2]).toBeCloseTo(Math.SQRT1_2);
+  });
+
+  it("leaves a point alone where the way turns right back", () => {
+    const back = {
+      ...path,
+      points: [
+        [0, 0, 0],
+        [5, 0, 0],
+        [0, 0, 0],
+      ] as const,
+    };
+    expect(shiftPath(back, [0], [2]).points[1]).toEqual([5, 0, 0]);
   });
 });

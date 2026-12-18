@@ -76,7 +76,7 @@ export const ui = {
     sections: [
       {
         title: "El plano y el relieve",
-        text: "Las calles, los edificios y la muralla salen del plano de OpenStreetMap, y el relieve, del Modelo Digital del Terreno MDT05 del Instituto Geográfico Nacional. Se procesan al construir la web, así que la maqueta no depende de ningún servicio externo.",
+        text: "Las calles, los edificios y la muralla salen del plano de OpenStreetMap, y el relieve, del Modelo Digital del Terreno MDT05 del Instituto Geográfico Nacional. Los pasos de peatones se han situado sobre la ortofoto PNOA del mismo instituto. Todo se procesa al construir la web, así que la maqueta no depende de ningún servicio externo.",
       },
       {
         title: "Los diez lugares",
@@ -94,7 +94,7 @@ export const ui = {
     credits: {
       title: "Créditos y licencias",
       map: { label: "Plano", holder: "© colaboradores de OpenStreetMap" },
-      terrain: { label: "Relieve", holder: "MDT05 © Instituto Geográfico Nacional" },
+      terrain: { label: "Relieve y ortofoto", holder: "MDT05 y PNOA © Instituto Geográfico Nacional" },
       code: { label: "Código", holder: "© srdgz" },
       fonts: { label: "Tipografías", holder: "Newsreader, Atkinson Hyperlegible Next e IBM Plex Mono" },
       photos: "Fotos de Wikimedia Commons",
@@ -167,7 +167,7 @@ export const ui = {
     era: "Época",
   },
   sheets,
-  credits: "Datos del mapa © colaboradores de OpenStreetMap · MDT05 © Instituto Geográfico Nacional",
+  credits: "Datos del mapa © colaboradores de OpenStreetMap · MDT05 y PNOA © Instituto Geográfico Nacional",
   creditsShort: "© OpenStreetMap · IGN",
   creditsMore: "ver los créditos completos",
   frameRate: { label: "Fotogramas por segundo", flat: "sin rayado" },

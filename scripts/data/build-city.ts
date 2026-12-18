@@ -227,12 +227,21 @@ function makeBuilding(
   };
 }
 
+function isOneway(tags: Tags): boolean {
+  return (
+    tags.oneway === "yes" || tags.oneway === "1" || tags.oneway === "-1" || tags.junction === "roundabout"
+  );
+}
+
 function buildStreets(
   ways: { id: number; tags: Tags; kind: StreetKind; points: Vec2[] }[],
   rect: Bounds,
 ): Street[] {
   const clipped = ways.flatMap((way) =>
-    clipLine(removeDuplicates(way.points, 0), rect).map((line) => ({ ...way, line: roundAll(line) })),
+    clipLine(
+      removeDuplicates(way.tags.oneway === "-1" ? [...way.points].reverse() : way.points, 0),
+      rect,
+    ).map((line) => ({ ...way, line: roundAll(line) })),
   );
   const pieces = splitAtJunctions(clipped.map(({ line }) => line));
   return clipped.flatMap((way, index) =>
@@ -243,6 +252,7 @@ function buildStreets(
       line: roundAll(simplifyLine(piece, BUILDING_TOLERANCE_M)),
       width: streetWidth(way.kind, way.tags),
       ...(way.tags.bridge === "yes" ? { bridge: true as const } : {}),
+      ...(isOneway(way.tags) ? { oneway: true as const } : {}),
     })),
   );
 }
