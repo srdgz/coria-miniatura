@@ -1,7 +1,8 @@
 import type { Vec2 } from "../geo/polygon.ts";
+import { facadeIndex, type Facades } from "./facades.ts";
 import { journeys, type Crowd } from "./inhabitants.ts";
 import type { Link, Network, Vec3 } from "./network.ts";
-import { pathOf, sampleAt, shiftPath, stepStarts, type Path, type Step } from "./route.ts";
+import { measurePath, pathOf, sampleAt, shiftPath, stepStarts, type Path, type Step } from "./route.ts";
 import { lightAt, type Place, type Signal } from "./signals.ts";
 
 export const TRAFFIC = {
@@ -19,6 +20,8 @@ export const TRAFFIC = {
   accel: 2.5,
   brake: 6,
   laneM: 1.7,
+  facadeM: 1.9,
+  laneStepM: 0.25,
   stopM: 7,
   yieldM: 6,
   amberM: 2,
@@ -81,14 +84,30 @@ export function drive(
   lights: readonly Signal[],
   zebras: readonly (Place | undefined)[],
   sideOf: (link: Link) => number,
+  facades: Facades = facadeIndex([]),
 ): Vehicle[] {
+  const clear = (centre: Vec3, shifted: Vec3): Vec3 => {
+    const dx = shifted[0] - centre[0];
+    const dz = shifted[2] - centre[2];
+    const span = Math.hypot(dx, dz);
+    for (let reach = span; reach > 0; reach -= TRAFFIC.laneStepM) {
+      const point: Vec3 = [centre[0] + (dx * reach) / span, shifted[1], centre[2] + (dz * reach) / span];
+      if (facades.clear([point[0], point[2]], TRAFFIC.facadeM)) return point;
+    }
+    return centre;
+  };
   return fleets.flatMap(({ crowd, length }) =>
     journeys(network, crowd).map(({ steps, speed, start, seed }): Vehicle => {
       const starts = stepStarts(network, steps);
-      const path = shiftPath(
-        pathOf(network, steps),
+      const centre = pathOf(network, steps);
+      const shifted = shiftPath(
+        centre,
         starts,
         steps.map(({ link }) => sideOf(network.links[link] as Link)),
+      );
+      const path = measurePath(
+        shifted.points.map((point, index) => clear(centre.points[index] as Vec3, point)),
+        shifted.streets,
       );
       return {
         path,

@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vitest";
 import city from "../../data/city/coria.city.json";
 import { cropCity } from "../city/crop.ts";
+import { BRIDGE_STREET } from "../landmarks/bridge.ts";
 import { cityDataSchema, type Street } from "../city/schema.ts";
 import type { Ring, Vec2 } from "../geo/polygon.ts";
 import { MODEL_DISC } from "../model/area.ts";
 import { ZEBRAS, crossingsWith } from "./crossings.ts";
+import { facadeIndex } from "./facades.ts";
 import { buildNetwork } from "./network.ts";
-import { WALKING_PART_M, crossingSpots, crossingStreet, sidewalks } from "./sidewalks.ts";
+import { SIDEWALK, WALKING_PART_M, crossingSpots, crossingStreet, sidewalks } from "./sidewalks.ts";
 
 const flat = () => 0;
 const walled: Ring = [
@@ -15,12 +17,19 @@ const walled: Ring = [
   [1100, 1100],
   [1000, 1100],
 ];
-const street = (id: number, kind: Street["kind"], line: Vec2[], width = 6): Street => ({
+const street = (id: number, kind: Street["kind"], line: Vec2[], width = 6, bridge?: true): Street => ({
   id,
   kind,
   line,
   width,
+  ...(bridge === undefined ? {} : { bridge }),
 });
+const block = (x0: number, z0: number, x1: number, z1: number): Ring => [
+  [x0, z0],
+  [x1, z0],
+  [x1, z1],
+  [x0, z1],
+];
 
 const streets: Street[] = [
   street(1, "residential", [
@@ -169,5 +178,54 @@ describe("sidewalks", () => {
     );
     expect(network.nodes.length).toBeGreaterThan(150);
     expect(network.links.some((link) => link.street < 0)).toBe(true);
+  });
+});
+
+describe("sidewalks beside buildings", () => {
+  const houses = [
+    block(-40, 3, -20, 20),
+    block(10, -30, 30, 30),
+    block(60, -2, 70, 2),
+    block(-70, -2, -60, 2),
+  ];
+  const facades = facadeIndex(houses);
+  const ways = sidewalks(
+    [
+      street(1, "residential", [
+        [-50, 0],
+        [50, 0],
+      ]),
+      street(2, "footway", [
+        [50, 0],
+        [80, 0],
+      ]),
+      street(
+        BRIDGE_STREET,
+        "footway",
+        [
+          [-50, 0],
+          [-80, 0],
+        ],
+        3,
+        true,
+      ),
+    ],
+    walled,
+    [],
+    flat,
+    facades,
+  );
+  const of = (id: number) => ways.filter((way) => way.id === id).flatMap((way) => way.line);
+
+  it("keeps the pavement off the walls of the houses along it", () => {
+    const front = of(1).filter(([x, z]) => x > -40 && x < -20 && z > 0);
+    expect(front.length).toBeGreaterThan(0);
+    for (const point of front) expect(facades.clear(point, SIDEWALK.facadeM - 1e-9)).toBe(true);
+    for (const point of of(2)) expect(facades.clear(point, SIDEWALK.facadeM - 1e-9)).toBe(true);
+  });
+
+  it("leaves a pavement deep inside a building, and a bridge, where they are", () => {
+    expect(of(1).some(([x, z]) => x === 20 && Math.abs(z) === 4)).toBe(true);
+    expect(ways.find((way) => way.id === BRIDGE_STREET)?.line).toHaveLength(2);
   });
 });

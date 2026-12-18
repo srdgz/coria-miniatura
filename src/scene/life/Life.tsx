@@ -4,6 +4,7 @@ import type { Vec2 } from "../../domain/geo/polygon.ts";
 import { pointInRing, type Ring } from "../../domain/geo/polygon.ts";
 import type { Spot } from "../../domain/landmarks/shapes.ts";
 import { SAME_CROSSING_M, crossingsWith } from "../../domain/life/crossings.ts";
+import { facadeIndex } from "../../domain/life/facades.ts";
 import { CROSSERS, DRIVERS, WALKERS, populate } from "../../domain/life/inhabitants.ts";
 import { buildNetwork } from "../../domain/life/network.ts";
 import { WALKING_PART_M, crossingSpots, crossingStreet, sidewalks } from "../../domain/life/sidewalks.ts";
@@ -36,6 +37,7 @@ import { carGeometry, carGlassGeometry, headGeometry, personGeometry } from "./f
 type LifeProps = {
   readonly streets: readonly Street[];
   readonly roads: readonly Street[];
+  readonly footprints: readonly { readonly footprint: Ring }[];
   readonly walled: Ring;
   readonly signals: readonly Vec2[];
   readonly heightAt: HeightAt;
@@ -52,6 +54,7 @@ const onModel = (point: Vec2) => insideDisc(MODEL_DISC, point, EDGE_INSET_M);
 export function Life({
   streets,
   roads: allRoads,
+  footprints,
   walled,
   signals,
   heightAt,
@@ -61,6 +64,7 @@ export function Life({
   cloudLevel,
 }: LifeProps) {
   const fiesta = useAppStore((state) => state.fiesta);
+  const facades = useMemo(() => facadeIndex(footprints.map(({ footprint }) => footprint)), [footprints]);
   const roads = useMemo(() => {
     const network = buildNetwork(driveways(allRoads, walled), heightAt, DRIVING_PART_M, true);
     const lights = placeSignals(network, signals);
@@ -75,6 +79,7 @@ export function Life({
       lights,
       zebras,
       (link) => laneOffset(widths.get(link.street) ?? 0, link.oneway === true),
+      facades,
     );
     const zones = crossings.map(({ point }, index) => ({
       point,
@@ -82,10 +87,10 @@ export function Life({
     }));
     const shown = lights.filter(({ position }) => onModel([position[0], position[2]]));
     return { lights, shown, crossings, vehicles, zones };
-  }, [allRoads, walled, signals, heightAt]);
+  }, [allRoads, walled, signals, heightAt, facades]);
   const walkers = useMemo(() => {
     const network = buildNetwork(
-      sidewalks(streets, walled, roads.crossings, heightAt),
+      sidewalks(streets, walled, roads.crossings, heightAt, facades),
       heightAt,
       WALKING_PART_M,
     );
@@ -105,7 +110,7 @@ export function Life({
       ...populate(network, { ...WALKERS, count, favour: (point) => pointInRing(point, walled) }, stopsFor),
       ...populate(network, { ...CROSSERS, through: BRIDGE_STREET }, stopsFor),
     ];
-  }, [streets, walled, heightAt, fiesta, roads]);
+  }, [streets, walled, heightAt, fiesta, roads, facades]);
   const spots = useMemo(() => crossingSpots(streets, walled, roads.crossings), [streets, walled, roads]);
   const motion = useMemo(
     () => createMotion(walkers, roads.vehicles, roads.lights, roads.zones),

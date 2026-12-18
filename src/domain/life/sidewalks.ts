@@ -2,6 +2,7 @@ import { pointKey, splitAtJunctions } from "../city/graph.ts";
 import type { Street } from "../city/schema.ts";
 import type { Ring, Vec2 } from "../geo/polygon.ts";
 import type { Crossing } from "./crossings.ts";
+import type { Facades } from "./facades.ts";
 import type { Walkway } from "./network.ts";
 import { isDriven, walkways } from "./ways.ts";
 
@@ -11,6 +12,11 @@ export const SIDEWALK = {
   straight: 0.2,
   crossingReachM: 8,
   crossingGapM: 8,
+  facadeM: 0.5,
+  settleM: 0.25,
+  settleReachM: 5,
+  settleTurns: 16,
+  stepM: 2,
 } as const;
 
 export const WALKING_PART_M = 150;
@@ -103,6 +109,22 @@ function withCuts(line: readonly Vec2[], cuts: readonly Cut[]): Vec2[] {
   return result;
 }
 
+function densify(line: readonly Vec2[]): Vec2[] {
+  const dense: Vec2[] = [line[0] as Vec2];
+  for (let index = 1; index < line.length; index += 1) {
+    const from = line[index - 1] as Vec2;
+    const to = line[index] as Vec2;
+    const parts = Math.ceil(Math.hypot(to[0] - from[0], to[1] - from[1]) / SIDEWALK.stepM);
+    for (let part = 1; part <= parts; part += 1)
+      dense.push(
+        part === parts
+          ? to
+          : [from[0] + ((to[0] - from[0]) * part) / parts, from[1] + ((to[1] - from[1]) * part) / parts],
+      );
+  }
+  return dense;
+}
+
 function layout(streets: readonly Street[], walled: Ring) {
   const driven = streets.filter((street) => isDriven(street, walled));
   const others = streets.filter((street) => !isDriven(street, walled));
@@ -153,8 +175,21 @@ export function sidewalks(
   walled: Ring,
   crossings: readonly Crossing[],
   ground: (x: number, z: number) => number,
+  facades?: Facades,
 ): Walkway[] {
   const { driven, others, split, pieces } = layout(streets, walled);
+  const settle = (point: Vec2): Vec2 => {
+    if (facades === undefined || facades.clear(point, SIDEWALK.facadeM)) return point;
+    for (let reach: number = SIDEWALK.settleM; reach <= SIDEWALK.settleReachM; reach += SIDEWALK.settleM)
+      for (let turn = 0; turn < SIDEWALK.settleTurns; turn += 1) {
+        const angle = (turn / SIDEWALK.settleTurns) * Math.PI * 2;
+        const moved: Vec2 = [point[0] + Math.cos(angle) * reach, point[1] + Math.sin(angle) * reach];
+        if (facades.clear(moved, SIDEWALK.facadeM)) return moved;
+      }
+    return point;
+  };
+  const fit = (line: readonly Vec2[]): Vec2[] =>
+    facades === undefined ? [...line] : densify(line).map(settle);
 
   const ends = new Map<string, End[]>();
   pieces.forEach(({ line }, piece) => {
@@ -193,7 +228,7 @@ export function sidewalks(
       const cut = cuts[piece] as { left: Cut[]; right: Cut[] };
       cut.left.push({ point: onLeft, segment, t });
       cut.right.push({ point: onRight, segment, t });
-      return { id: crossingStreet(index), kind: "footway", line: [onLeft, onRight] };
+      return { id: crossingStreet(index), kind: "footway", line: [settle(onLeft), settle(onRight)] };
     },
   );
 
@@ -212,8 +247,8 @@ export function sidewalks(
       sideAt(last, piece, false, true),
     ];
     return [
-      { id, kind: "footway", line: withCuts(leftLine, pieceCuts.left) },
-      { id, kind: "footway", line: withCuts(rightLine, pieceCuts.right) },
+      { id, kind: "footway", line: fit(withCuts(leftLine, pieceCuts.left)) },
+      { id, kind: "footway", line: fit(withCuts(rightLine, pieceCuts.right)) },
     ];
   });
 
@@ -238,7 +273,7 @@ export function sidewalks(
     const line = [...way.line];
     line[0] = attach(line[0] as Vec2, line[1] as Vec2);
     line[line.length - 1] = attach(line.at(-1) as Vec2, line.at(-2) as Vec2);
-    return { ...way, line };
+    return { ...way, line: way.height === undefined ? fit(line) : line };
   });
 
   return [...walks, ...crossingWays, ...footways];

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Vec2 } from "../geo/polygon.ts";
+import { facadeIndex } from "./facades.ts";
 import { buildNetwork, type Vec3, type Walkway } from "./network.ts";
 import { measurePath, sampleAt, type Path } from "./route.ts";
 import { SIGNAL_CYCLE, placeOn, placeSignals, type Signal } from "./signals.ts";
@@ -270,5 +271,49 @@ describe("drive", () => {
     expect(vehicles.some((car) => car.zebras.length > 0)).toBe(true);
     const onTop = vehicles.flatMap((car) => car.path.points).filter(([, , z]) => Math.abs(z) < 1e-9);
     expect(onTop).toHaveLength(0);
+  });
+});
+
+describe("drive between houses", () => {
+  const block = (x0: number, z0: number, x1: number, z1: number): Vec2[] => [
+    [x0, z0],
+    [x1, z0],
+    [x1, z1],
+    [x0, z1],
+  ];
+  const corner = (id: number, from: Vec2, middle: Vec2, to: Vec2): Walkway => ({
+    id,
+    kind: "residential",
+    line: [from, middle, to],
+  });
+  const network = buildNetwork(
+    [
+      corner(1, [0, 0], [50, 0], [100, 0]),
+      corner(2, [100, 0], [100, 50], [100, 100]),
+      corner(3, [100, 100], [50, 100], [0, 100]),
+      corner(4, [0, 100], [0, 50], [0, 0]),
+    ],
+    () => 0,
+    undefined,
+    true,
+  );
+  const crowd = { count: 2, seed: 3, loop: [150, 300] as const, speed: [6, 8] as const };
+  const vehicles = drive(
+    network,
+    [{ crowd, length: 4 }],
+    [],
+    [],
+    () => laneOffset(10, false),
+    facadeIndex([block(40, 2.5, 60, 20), block(40, -20, 60, -2.5), block(40, 99, 60, 120)]),
+  );
+  const points = vehicles.flatMap((car) => car.path.points);
+
+  it("draws the lanes in where the houses leave no room, and keeps the middle when there is none", () => {
+    const narrow = points.filter(([x, , z]) => x === 50 && Math.abs(z) < 10);
+    expect(narrow.length).toBeGreaterThan(0);
+    for (const [, , z] of narrow) expect(Math.abs(z)).toBeLessThanOrEqual(2.5 - TRAFFIC.facadeM + 1e-9);
+    expect(
+      points.filter(([x, , z]) => x === 50 && Math.abs(z - 100) < 10).every(([, , z]) => z === 100),
+    ).toBe(true);
   });
 });

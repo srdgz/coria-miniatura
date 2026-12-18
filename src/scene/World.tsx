@@ -146,6 +146,7 @@ export function World({ data }: WorldProps) {
         <Life
           streets={cropped.streets}
           roads={city.streets}
+          footprints={cropped.buildings}
           walled={city.walledArea}
           signals={city.signals}
           heightAt={heightAt}
