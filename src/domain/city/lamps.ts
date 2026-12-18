@@ -1,4 +1,4 @@
-import { distance, type Line, type Vec2 } from "../geo/polygon.ts";
+import { distance, pointInRing, type Line, type Vec2 } from "../geo/polygon.ts";
 
 export function lampSpots(lines: readonly Line[], spacing: number): Vec2[] {
   const spots: Vec2[] = [];
@@ -51,7 +51,9 @@ export type Lamp = {
 };
 
 export const WALL_REACH_M = 4;
-const KERB_INSET_M = 0.4;
+export const KERB_OUT_M = 0.3;
+export const KERB_INSET_M = 0.4;
+export const PAVEMENT_M = 1.5;
 const WIDE_KINDS: ReadonlySet<string> = new Set(["primary", "secondary"]);
 
 type Nearest = { readonly point: Vec2; readonly gap: number; readonly direction: Vec2 };
@@ -95,6 +97,7 @@ export function placeLamps(
   streets: readonly LampStreet[],
   facades: readonly (readonly Vec2[])[],
   spacing: number,
+  traffic: readonly LampStreet[] = [],
 ): Lamp[] {
   return lampSpots(
     streets.map((street) => street.line),
@@ -108,10 +111,20 @@ export function placeLamps(
     const facade = wide ? null : nearestOnRings(spot, facades);
     if (facade !== null && facade.gap <= half + WALL_REACH_M)
       return [{ kind: "wall", position: facade.point, facing: heading(facade.point, spot) }];
-    const side = index % 2 === 0 ? 1 : -1;
     const [dx, dz] = along.direction;
-    const reach = Math.max(0, half - KERB_INSET_M) * side;
-    const position: Vec2 = [spot[0] - dz * reach, spot[1] + dx * reach];
-    return [{ kind: "post", position, facing: heading(position, spot) }];
+    const driven = traffic.some((other) => other.line === street.line);
+    const reach = driven ? half + KERB_OUT_M : Math.max(0, half - KERB_INSET_M);
+    const sides = index % 2 === 0 ? [1, -1] : [-1, 1];
+    const position = sides
+      .map((side): Vec2 => [spot[0] - dz * reach * side, spot[1] + dx * reach * side])
+      .find(
+        (point) =>
+          traffic.every(
+            (other) =>
+              other.line === street.line ||
+              nearestOnLine(point, other.line).gap >= other.width / 2 + PAVEMENT_M,
+          ) && !facades.some((ring) => pointInRing(point, ring)),
+      );
+    return position === undefined ? [] : [{ kind: "post", position, facing: heading(position, along.point) }];
   });
 }

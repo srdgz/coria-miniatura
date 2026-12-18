@@ -78,7 +78,7 @@ export const ui: UiMessages = {
     sections: [
       {
         title: "The plan and the terrain",
-        text: "The streets, buildings and walls come from the OpenStreetMap plan, and the terrain from the MDT05 Digital Terrain Model of Spain's National Geographic Institute. They are processed when the site is built, so the model depends on no outside service.",
+        text: "The streets, buildings and walls come from the OpenStreetMap plan, and the terrain from the MDT05 Digital Terrain Model of Spain's National Geographic Institute. The pedestrian crossings were placed on the same institute's PNOA orthophoto. All of it is processed when the site is built, so the model depends on no outside service.",
       },
       {
         title: "The ten places",
@@ -96,7 +96,7 @@ export const ui: UiMessages = {
     credits: {
       title: "Credits and licences",
       map: { label: "Map", holder: "© OpenStreetMap contributors" },
-      terrain: { label: "Terrain", holder: "MDT05 © Instituto Geográfico Nacional" },
+      terrain: { label: "Terrain and orthophoto", holder: "MDT05 and PNOA © Instituto Geográfico Nacional" },
       code: { label: "Code", holder: "© srdgz" },
       fonts: { label: "Typefaces", holder: "Newsreader, Atkinson Hyperlegible Next and IBM Plex Mono" },
       photos: "Photos from Wikimedia Commons",
@@ -169,7 +169,7 @@ export const ui: UiMessages = {
     era: "Period",
   },
   sheets,
-  credits: "Map data © OpenStreetMap contributors · MDT05 © Instituto Geográfico Nacional",
+  credits: "Map data © OpenStreetMap contributors · MDT05 and PNOA © Instituto Geográfico Nacional",
   creditsShort: "© OpenStreetMap · IGN",
   creditsMore: "see the full credits",
   frameRate: { label: "Frames per second", flat: "no hatching" },

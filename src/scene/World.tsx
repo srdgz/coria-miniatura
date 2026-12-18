@@ -123,7 +123,12 @@ export function World({ data }: WorldProps) {
         />
         <Trees nature={city.nature} heightAt={heightAt} keep={keepTree} />
         <StreetLabels streets={cropped.streets} heightAt={heightAt} />
-        <StreetLamps streets={cropped.streets} buildings={cropped.buildings} heightAt={heightAt} />
+        <StreetLamps
+          streets={cropped.streets}
+          buildings={cropped.buildings}
+          walled={city.walledArea}
+          heightAt={heightAt}
+        />
         <Railings viewpoints={city.viewpoints} walls={cropped.walls} heightAt={heightAt} />
         <Buildings buildings={ordinary.buildings} heightAt={heightAt} />
         <CityWalls walls={cropped.walls} heightAt={heightAt} />
@@ -140,6 +145,8 @@ export function World({ data }: WorldProps) {
         />
         <Life
           streets={cropped.streets}
+          roads={city.streets}
+          footprints={cropped.buildings}
           walled={city.walledArea}
           signals={city.signals}
           heightAt={heightAt}

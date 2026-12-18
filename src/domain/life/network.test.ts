@@ -128,3 +128,121 @@ describe("buildNetwork", () => {
     expect(buildNetwork([], flat).nodes).toHaveLength(0);
   });
 });
+
+describe("buildNetwork for one-way traffic", () => {
+  const ways = [
+    way(
+      1,
+      [
+        [0, 0],
+        [20, 0],
+      ],
+      { oneway: true },
+    ),
+    way(
+      2,
+      [
+        [20, 0],
+        [10, 15],
+      ],
+      { oneway: true },
+    ),
+    way(
+      3,
+      [
+        [10, 15],
+        [0, 0],
+      ],
+      { oneway: true },
+    ),
+    way(
+      4,
+      [
+        [20, 0],
+        [40, 0],
+      ],
+      { oneway: true },
+    ),
+    way(5, [
+      [0, 0],
+      [-20, 0],
+    ]),
+    way(6, [
+      [100, 0],
+      [120, 0],
+    ]),
+    way(7, [
+      [120, 0],
+      [110, 15],
+    ]),
+    way(8, [
+      [110, 15],
+      [100, 0],
+    ]),
+  ];
+
+  it("keeps only the streets a car can leave and come back to, and no dead ends", () => {
+    const network = buildNetwork(ways, flat, 30, true);
+    expect(network.links.map((link) => link.street)).toEqual([1, 2, 3, 6, 7, 8]);
+    expect(network.links.map((link) => link.oneway)).toEqual([
+      true,
+      true,
+      true,
+      undefined,
+      undefined,
+      undefined,
+    ]);
+    expect(buildNetwork(ways, flat, undefined, true).links.map((link) => link.street)).toEqual([1, 2, 3]);
+  });
+
+  it("ignores one-way marks when walking", () => {
+    const network = buildNetwork(ways, flat);
+    expect(network.links.map((link) => link.street)).toEqual([1, 2, 3, 4, 5]);
+    expect(network.links.every((link) => link.oneway === undefined)).toBe(true);
+  });
+});
+
+describe("buildNetwork for streets a car could only leave by turning round", () => {
+  it("lets cars out of them, one way, in the order the streets run", () => {
+    const network = buildNetwork(
+      [
+        way(1, [
+          [0, 0],
+          [100, 0],
+        ]),
+        way(2, [
+          [100, 0],
+          [100, 100],
+        ]),
+        way(
+          3,
+          [
+            [100, 100],
+            [0, 100],
+          ],
+          { oneway: true },
+        ),
+        way(4, [
+          [0, 0],
+          [0, 100],
+        ]),
+      ],
+      flat,
+      undefined,
+      true,
+    );
+    const ends = network.links.map(({ street, from, to }) => [
+      street,
+      network.nodes[from],
+      network.nodes[to],
+    ]);
+    expect(ends).toEqual([
+      [1, [0, 0], [100, 0]],
+      [2, [100, 0], [100, 100]],
+      [3, [100, 100], [0, 100]],
+      [4, [0, 100], [0, 0]],
+    ]);
+    expect(network.links.every((link) => link.oneway)).toBe(true);
+    expect(network.links[3]?.points[0]).toEqual([0, 200, 100]);
+  });
+});

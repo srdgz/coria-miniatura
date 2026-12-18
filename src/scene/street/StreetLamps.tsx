@@ -11,6 +11,8 @@ import {
   type PointsMaterial,
 } from "three";
 import { placeLamps, type Lamp } from "../../domain/city/lamps.ts";
+import type { Ring } from "../../domain/geo/polygon.ts";
+import { isDriven } from "../../domain/life/ways.ts";
 import type { Building, Street } from "../../domain/city/schema.ts";
 import { nightStyle } from "../../theme/tokens.ts";
 import type { HeightAt } from "../geometry/builders.ts";
@@ -21,6 +23,7 @@ import { glowTexture } from "./glow.ts";
 type StreetLampsProps = {
   readonly streets: readonly Street[];
   readonly buildings: readonly Building[];
+  readonly walled: Ring;
   readonly heightAt: HeightAt;
 };
 
@@ -59,20 +62,22 @@ function placeInstances(mesh: InstancedMesh | null, lamps: readonly Lamp[], heig
   mesh.computeBoundingSphere();
 }
 
-export function StreetLamps({ streets, buildings, heightAt }: StreetLampsProps) {
+export function StreetLamps({ streets, buildings, walled, heightAt }: StreetLampsProps) {
   const lamps = useMemo(() => {
     const lit = streets.filter((street) => LIT_KINDS.has(street.kind) && street.bridge !== true);
     const facades = buildings.map((building) => building.footprint);
+    const traffic = streets.filter((street) => isDriven(street, walled));
     const square = (street: Street) => (street.name ?? "").startsWith("Plaza");
     return [
-      ...placeLamps(lit.filter(square), facades, nightStyle.squareLampSpacingM),
+      ...placeLamps(lit.filter(square), facades, nightStyle.squareLampSpacingM, traffic),
       ...placeLamps(
         lit.filter((street) => !square(street)),
         facades,
         nightStyle.lampSpacingM,
+        traffic,
       ),
     ];
-  }, [streets, buildings]);
+  }, [streets, buildings, walled]);
   const posts = useMemo(() => lamps.filter((lamp) => lamp.kind === "post"), [lamps]);
   const brackets = useMemo(() => lamps.filter((lamp) => lamp.kind === "wall"), [lamps]);
   const lanterns = useMemo(() => lamps.map((lamp) => lanternAt(lamp, heightAt)), [lamps, heightAt]);

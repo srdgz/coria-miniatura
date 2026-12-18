@@ -102,12 +102,13 @@ export function Storks({ storks, nests, datum }: StorksProps) {
       const partner = pose.flying ? 0 : Math.floor(index / Math.max(1, nests.length)) * PARTNER_GAP_M;
       const x = pose.position[0] + partner;
       const [, y, z] = pose.position;
-      const lift = y + STANDING_M;
-      const scale = lifeScale(
-        camera.position.distanceTo(dummy.position.set(x, lift - datum, z)),
-        lifeStyle.scaleDistanceM,
-        lifeStyle.maxScale,
-      );
+      const scale =
+        lifeScale(
+          camera.position.distanceTo(dummy.position.set(x, y + STANDING_M - datum, z)),
+          lifeStyle.scaleDistanceM,
+          lifeStyle.maxScale,
+        ) * lifeStyle.storkSize;
+      const lift = y + STANDING_M * scale;
       dummy.position.set(x, lift, z);
       dummy.rotation.set(0, pose.heading, 0);
       dummy.scale.setScalar(scale);

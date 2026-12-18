@@ -36,12 +36,18 @@ export function walkways(streets: readonly Street[], ground: Ground): Walkway[] 
   });
 }
 
-export function driveways(streets: readonly Street[], walled: Ring): Walkway[] {
-  return streets.flatMap((street): Walkway[] =>
+export function isDriven(street: Street, walled: Ring): boolean {
+  return (
     DRIVING_KINDS.has(street.kind) &&
     street.bridge !== true &&
     street.line.every((point) => !pointInRing(point, walled))
-      ? [{ id: street.id, kind: street.kind, line: street.line }]
+  );
+}
+
+export function driveways(streets: readonly Street[], walled: Ring): Walkway[] {
+  return streets.flatMap((street): Walkway[] =>
+    isDriven(street, walled)
+      ? [{ id: street.id, kind: street.kind, line: street.line, ...(street.oneway ? { oneway: true } : {}) }]
       : [],
   );
 }

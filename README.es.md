@@ -25,7 +25,7 @@ Maqueta 3D interactiva del recinto amurallado de Coria (Cáceres), dibujada como
 
 ## Cómo se hizo
 
-- **Plano y relieve**: las calles, los edificios y la muralla salen de OpenStreetMap, y el relieve, del MDT05 del IGN. Se descargan y se procesan con los scripts de `scripts/data/`, así que la web no depende de ningún servicio externo.
+- **Plano y relieve**: las calles, los edificios y la muralla salen de OpenStreetMap, y el relieve, del MDT05 del IGN. Los pasos de peatones se han situado a mano sobre la ortofoto PNOA del IGN. Se descargan y se procesan con los scripts de `scripts/data/`, así que la web no depende de ningún servicio externo.
 - **Lugares**: los diez están modelados a mano en código, a partir de fotografías y planos.
 - **Estilo**: papel, tinta sepia y un rayado que sigue la luz, hechos con shaders propios sobre los materiales de Three.js y sin posprocesado.
 - **Sonido**: grabaciones cortas de Wikimedia Commons, mezcladas en el navegador con la Web Audio API. Su volumen depende de adónde se mire: el río sube cerca del puente y el bullicio de San Juan cerca de las talanqueras.
@@ -82,7 +82,7 @@ Las imágenes para compartir y las capturas de este README se generan a mano con
 
 - Código: [MIT](LICENSE).
 - Datos del mapa: © colaboradores de OpenStreetMap, bajo ODbL (detalle en [src/data/LICENSE.md](src/data/LICENSE.md)).
-- Relieve: MDT05 © Instituto Geográfico Nacional, bajo CC BY 4.0.
+- Relieve y pasos de peatones: MDT05 y PNOA © Instituto Geográfico Nacional, bajo CC BY 4.0.
 - Fotos: de Wikimedia Commons, con su autor y su licencia en cada ficha y en «Acerca de».
 - Sonidos: de Wikimedia Commons, con licencia CC0, de dominio público o CC BY-SA 3.0, con sus autores en [src/data/sounds/sounds.json](src/data/sounds/sounds.json).
 - Tipografías: Newsreader, Atkinson Hyperlegible Next e IBM Plex Mono, bajo SIL Open Font License.

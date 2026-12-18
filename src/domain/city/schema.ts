@@ -46,6 +46,7 @@ export const cityDataSchema = z
         line,
         width: z.number().positive(),
         bridge: z.literal(true).optional(),
+        oneway: z.literal(true).optional(),
       }),
     ),
     streetGraph: z.object({

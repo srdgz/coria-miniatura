@@ -149,5 +149,5 @@ Las fuentes de los textos de cada ficha están en `src/content/sources.ts`, comp
 ## Licencias de los datos
 
 - **OpenStreetMap** (ODbL): se muestra «© Colaboradores de OpenStreetMap» en la maqueta y en `/acerca`. `coria.city.json` es una base de datos derivada y queda bajo ODbL; se indica en `src/data/LICENSE.md`, aparte de la licencia MIT del código.
-- **IGN** (CC BY 4.0): «MDT05 © Instituto Geográfico Nacional», junto a la de OpenStreetMap y en `/acerca`.
+- **IGN** (CC BY 4.0): «MDT05 y PNOA © Instituto Geográfico Nacional», junto a la de OpenStreetMap y en `/acerca`. La ortofoto PNOA solo se ha usado para situar los pasos de peatones.
 - **Fotos de Commons**: autor y licencia de cada una en la galería y en `/acerca`.

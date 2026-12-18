@@ -1569,6 +1569,7 @@ exports[`buildCity on the Plaza de San Pedro > produces the same result as last 
         ],
       ],
       "name": "Calle Peligros",
+      "oneway": true,
       "width": 4.5,
     },
     {
@@ -1605,6 +1606,7 @@ exports[`buildCity on the Plaza de San Pedro > produces the same result as last 
         ],
       ],
       "name": "Calle de las Monjas",
+      "oneway": true,
       "width": 4.5,
     },
     {
@@ -1621,6 +1623,7 @@ exports[`buildCity on the Plaza de San Pedro > produces the same result as last 
         ],
       ],
       "name": "Plaza de San Pedro",
+      "oneway": true,
       "width": 4.5,
     },
     {
@@ -1645,6 +1648,7 @@ exports[`buildCity on the Plaza de San Pedro > produces the same result as last 
         ],
       ],
       "name": "Plaza de San Pedro",
+      "oneway": true,
       "width": 4.5,
     },
     {
@@ -1665,6 +1669,7 @@ exports[`buildCity on the Plaza de San Pedro > produces the same result as last 
         ],
       ],
       "name": "Plaza de San Pedro",
+      "oneway": true,
       "width": 4.5,
     },
     {
@@ -1685,6 +1690,7 @@ exports[`buildCity on the Plaza de San Pedro > produces the same result as last 
         ],
       ],
       "name": "Calle Peligros",
+      "oneway": true,
       "width": 4.5,
     },
     {
@@ -1725,6 +1731,7 @@ exports[`buildCity on the Plaza de San Pedro > produces the same result as last 
         ],
       ],
       "name": "Calle Muralla",
+      "oneway": true,
       "width": 4.5,
     },
     {
@@ -1757,6 +1764,7 @@ exports[`buildCity on the Plaza de San Pedro > produces the same result as last 
         ],
       ],
       "name": "Calle Muralla",
+      "oneway": true,
       "width": 4.5,
     },
   ],

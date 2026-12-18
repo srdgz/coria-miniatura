@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { distance, type Vec2 } from "../geo/polygon.ts";
-import { lampSpots, placeLamps } from "./lamps.ts";
+import { KERB_INSET_M, KERB_OUT_M, lampSpots, placeLamps } from "./lamps.ts";
 
 describe("lampSpots", () => {
   it("lines a street with lamps at a steady spacing, starting half a step in", () => {
@@ -78,11 +78,59 @@ describe("placeLamps", () => {
     [0, 10],
   ];
 
-  it("stands posts along the kerbs of a wide street, one side then the other", () => {
-    const lamps = placeLamps([avenue], [facade], 20);
+  it("stands posts on the pavement of a street with traffic, one side then the other", () => {
+    const lamps = placeLamps([avenue], [], 20, [avenue]);
     expect(lamps.map((lamp) => lamp.kind)).toEqual(["post", "post", "post"]);
-    expect(lamps[0]?.position).toEqual([10, 4.1]);
-    expect(lamps[1]?.position[1]).toBeCloseTo(-4.1);
+    expect(lamps[0]?.position).toEqual([10, 4.5 + KERB_OUT_M]);
+    expect(lamps[1]?.position[1]).toBeCloseTo(-4.5 - KERB_OUT_M);
+  });
+
+  it("never stands a post on the carriageway of a street it meets", () => {
+    const crossing = {
+      line: [
+        [20, -30],
+        [20, 30],
+      ] as Vec2[],
+      width: 12,
+      kind: "primary",
+    };
+    const lamps = placeLamps([avenue, crossing], [], 20, [avenue, crossing]);
+    expect(lamps.length).toBeGreaterThan(0);
+    for (const { position } of lamps) {
+      expect(Math.abs(position[1]) >= 4.5 || Math.abs(position[0] - 20) >= 6).toBe(true);
+      expect(Math.abs(position[0] - 20) >= 6 || Math.abs(position[1]) >= 6).toBe(true);
+    }
+    const squeezed = {
+      ...lane,
+      line: [
+        [0, 0],
+        [60, 0],
+      ] as Vec2[],
+    };
+    const beside = (z: number) => ({
+      ...avenue,
+      line: [
+        [0, z],
+        [60, z],
+      ] as Vec2[],
+    });
+    expect(placeLamps([{ ...squeezed, kind: "primary" }], [], 20, [beside(6), beside(-6)])).toEqual([]);
+    expect(placeLamps([avenue], [], 20, [avenue, beside(8)])).toHaveLength(3);
+    expect(placeLamps([avenue], [], 20, [avenue, beside(8), beside(-8)])).toEqual([]);
+    const block = (z: number): Vec2[] => [
+      [-10, z],
+      [70, z],
+      [70, z + 20],
+      [-10, z + 20],
+    ];
+    expect(placeLamps([avenue], [block(4.6)], 20, [avenue]).every(({ position }) => position[1] < 0)).toBe(
+      true,
+    );
+  });
+
+  it("stands posts just inside the edge of a street without traffic", () => {
+    const lamps = placeLamps([{ ...avenue, kind: "pedestrian", name: "Plaza Mayor" }], [], 20);
+    expect(lamps[0]?.position).toEqual([10, 4.5 - KERB_INSET_M]);
   });
 
   it("hangs lamps on the nearest facade of a narrow street, facing the street", () => {

@@ -78,7 +78,7 @@ export const ui: UiMessages = {
     sections: [
       {
         title: "A planta e o relevo",
-        text: "As ruas, os edifícios e a muralha vêm do mapa do OpenStreetMap, e o relevo, do Modelo Digital do Terreno MDT05 do Instituto Geográfico Nacional de Espanha. São processados quando o site é construído, por isso a maqueta não depende de nenhum serviço externo.",
+        text: "As ruas, os edifícios e a muralha vêm do mapa do OpenStreetMap, e o relevo, do Modelo Digital do Terreno MDT05 do Instituto Geográfico Nacional de Espanha. As passadeiras foram colocadas sobre o ortofotomapa PNOA do mesmo instituto. Tudo é processado quando o site é construído, por isso a maqueta não depende de nenhum serviço externo.",
       },
       {
         title: "Os dez locais",
@@ -96,7 +96,7 @@ export const ui: UiMessages = {
     credits: {
       title: "Créditos e licenças",
       map: { label: "Mapa", holder: "© colaboradores do OpenStreetMap" },
-      terrain: { label: "Relevo", holder: "MDT05 © Instituto Geográfico Nacional" },
+      terrain: { label: "Relevo e ortofoto", holder: "MDT05 e PNOA © Instituto Geográfico Nacional" },
       code: { label: "Código", holder: "© srdgz" },
       fonts: { label: "Tipos de letra", holder: "Newsreader, Atkinson Hyperlegible Next e IBM Plex Mono" },
       photos: "Fotos da Wikimedia Commons",
@@ -169,7 +169,7 @@ export const ui: UiMessages = {
     era: "Época",
   },
   sheets,
-  credits: "Dados do mapa © colaboradores do OpenStreetMap · MDT05 © Instituto Geográfico Nacional",
+  credits: "Dados do mapa © colaboradores do OpenStreetMap · MDT05 e PNOA © Instituto Geográfico Nacional",
   creditsShort: "© OpenStreetMap · IGN",
   creditsMore: "ver os créditos completos",
   frameRate: { label: "Fotogramas por segundo", flat: "sem tracejado" },
