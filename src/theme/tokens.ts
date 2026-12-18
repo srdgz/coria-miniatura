@@ -109,7 +109,6 @@ export const lifeStyle = {
   carLengthM: 4.2,
   scaleDistanceM: 200,
   maxScale: 1.5,
-  signalMaxScale: 3.2,
   storkSize: 0.7,
   cloudNearSizes: 7,
   cloudClearSizes: 11,
