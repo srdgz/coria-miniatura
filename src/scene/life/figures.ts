@@ -89,21 +89,6 @@ export function carGlassGeometry(): BufferGeometry {
   ]);
 }
 
-export function vanGeometry(ink: ColorRepresentation): BufferGeometry {
-  return mergeParts([
-    { geometry: new BoxGeometry(1.9, 1.9, 4.6), matrix: at(0, 1.3, -0.1), color: "#FFFFFF" },
-    { geometry: new BoxGeometry(1.94, 0.14, 0.2), matrix: at(0, 0.4, 2.2), color: ink },
-    ...wheels(ink, 0.32),
-  ]);
-}
-
-export function vanGlassGeometry(): BufferGeometry {
-  return mergeParts([
-    { geometry: new BoxGeometry(1.92, 0.62, 0.9), matrix: at(0, 1.75, 1.55), color: "#FFFFFF" },
-    { geometry: new BoxGeometry(1.92, 0.5, 2.6), matrix: at(0, 1.8, -0.5), color: "#FFFFFF" },
-  ]);
-}
-
 export const LANTERN_M = { post: 3.35, wall: 3.85, wallReach: 0.75 } as const;
 
 export function lampPostGeometry(ink: ColorRepresentation): BufferGeometry {

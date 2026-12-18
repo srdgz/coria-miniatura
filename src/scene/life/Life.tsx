@@ -4,7 +4,7 @@ import type { Vec2 } from "../../domain/geo/polygon.ts";
 import { pointInRing, type Ring } from "../../domain/geo/polygon.ts";
 import type { Spot } from "../../domain/landmarks/shapes.ts";
 import { SAME_CROSSING_M, crossingsWith } from "../../domain/life/crossings.ts";
-import { CROSSERS, DRIVERS, VANS, WALKERS, populate } from "../../domain/life/inhabitants.ts";
+import { CROSSERS, DRIVERS, WALKERS, populate } from "../../domain/life/inhabitants.ts";
 import { buildNetwork } from "../../domain/life/network.ts";
 import { WALKING_PART_M, crossingSpots, crossingStreet, sidewalks } from "../../domain/life/sidewalks.ts";
 import {
@@ -31,14 +31,7 @@ import { Storks } from "./Storks.tsx";
 import { TrafficLights } from "../street/TrafficLights.tsx";
 import { Zebras } from "../street/Zebras.tsx";
 import { createMotion } from "./motion.ts";
-import {
-  carGeometry,
-  carGlassGeometry,
-  headGeometry,
-  personGeometry,
-  vanGeometry,
-  vanGlassGeometry,
-} from "./figures.ts";
+import { carGeometry, carGlassGeometry, headGeometry, personGeometry } from "./figures.ts";
 
 type LifeProps = {
   readonly streets: readonly Street[];
@@ -78,10 +71,7 @@ export function Life({
       link === undefined ? 0 : (widths.get(network.links[link]?.street ?? 0) ?? 0);
     const vehicles = drive(
       network,
-      [
-        { crowd: { ...DRIVERS, favour: onModel }, length: lifeStyle.carLengthM * lifeStyle.vehicleMaxScale },
-        { crowd: { ...VANS, favour: onModel }, length: lifeStyle.vanLengthM * lifeStyle.vehicleMaxScale },
-      ],
+      [{ crowd: { ...DRIVERS, favour: onModel }, length: lifeStyle.carLengthM * lifeStyle.vehicleMaxScale }],
       lights,
       zebras,
       (link) => laneOffset(widths.get(link.street) ?? 0, link.oneway === true),
@@ -121,17 +111,14 @@ export function Life({
     () => createMotion(walkers, roads.vehicles, roads.lights, roads.zones),
     [walkers, roads],
   );
-  const drivers = DRIVERS.count;
   const fleet = useMemo(
     () => ({
       walkers: (time: number) => motion.walkersAt(time),
-      cars: (time: number) => motion.vehiclesAt(time).slice(0, drivers),
-      vans: (time: number) => motion.vehiclesAt(time).slice(drivers),
+      cars: (time: number) => motion.vehiclesAt(time),
       walkerSeeds: walkers.map(({ seed }) => seed),
-      carSeeds: roads.vehicles.slice(0, drivers).map(({ seed }) => seed),
-      vanSeeds: roads.vehicles.slice(drivers).map(({ seed }) => seed),
+      carSeeds: roads.vehicles.map(({ seed }) => seed),
     }),
-    [motion, walkers, roads, drivers],
+    [motion, walkers, roads],
   );
   const sash = useMemo(
     () => (fiesta ? { geometry: trimGeometry(), color: fiestaStyle.red } : undefined),
@@ -144,14 +131,11 @@ export function Life({
       head: headGeometry(),
       car: carGeometry(lifeStyle.outline),
       carGlass: carGlassGeometry(),
-      van: vanGeometry(lifeStyle.outline),
-      vanGlass: vanGlassGeometry(),
     }),
     [],
   );
   const accent = useMemo(() => ({ geometry: geometries.head, color: lifeStyle.skin }), [geometries]);
   const carGlass = useMemo(() => ({ geometry: geometries.carGlass, color: lifeStyle.glass }), [geometries]);
-  const vanGlass = useMemo(() => ({ geometry: geometries.vanGlass, color: lifeStyle.glass }), [geometries]);
 
   return (
     <group name="life">
@@ -176,18 +160,6 @@ export function Life({
         geometry={geometries.car}
         accent={carGlass}
         colors={lifeStyle.cars}
-        outline={lifeStyle.vehicleOutline}
-        datum={datum}
-      />
-      <Crowd
-        name="vans"
-        seeds={fleet.vanSeeds}
-        posesAt={fleet.vans}
-        maxScale={lifeStyle.vehicleMaxScale}
-        shows={onModel}
-        geometry={geometries.van}
-        accent={vanGlass}
-        colors={lifeStyle.vans}
         outline={lifeStyle.vehicleOutline}
         datum={datum}
       />

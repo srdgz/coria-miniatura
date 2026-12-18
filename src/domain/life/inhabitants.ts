@@ -37,13 +37,6 @@ export const CROSSERS: Omit<Crowd, "favour" | "through"> = {
   speed: [1.05, 1.4],
 };
 
-export const VANS: Omit<Crowd, "favour"> = {
-  count: 4,
-  seed: 5120,
-  loop: [600, 1400],
-  speed: [5, 7],
-};
-
 export const DRIVERS: Omit<Crowd, "favour"> = {
   count: 24,
   seed: 2412,

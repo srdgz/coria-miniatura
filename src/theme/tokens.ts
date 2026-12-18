@@ -89,7 +89,6 @@ export const soundStyle = {
 export const lifeStyle = {
   clothes: ["#A23E2B", "#3E4F6B", "#6B4E71", "#A8772B", "#5F7A4E", "#8A5A3C", "#4F6F78", "#C48A5A"],
   cars: ["#F6F3EC", "#E9DEC6", "#BCD3E0", "#8FB6CF", "#F6F3EC", "#D9C9A8", "#A9C4D4"],
-  vans: ["#E2B33C"],
   glass: "#C4DCEA",
   signalBox: "#2F3A33",
   signalLights: { green: "#3FBF6A", amber: "#F0A830", red: "#E0402F", off: "#1E2621" },
@@ -109,7 +108,6 @@ export const lifeStyle = {
   vehicleMaxScale: 1.5,
   zebraOpacity: 0.45,
   carLengthM: 4.2,
-  vanLengthM: 4.6,
   scaleDistanceM: 200,
   maxScale: 3.2,
   cloudNearSizes: 7,

@@ -80,7 +80,7 @@ La leyenda solo muestra las categorías que tienen algún lugar. Naturaleza no t
 Un pueblo tranquilo:
 
 - Unas 60 personas caminando, casi todas intramuros, por las calles peatonales y residenciales del grafo real de calles. Fuera de la muralla van por las aceras y cruzan por los pasos de peatones. Algunas salen por el Puente Medieval.
-- Unos 28 coches y furgonetas, a escala real, por todas las calles con tráfico de fuera de la muralla, respetando el sentido de cada calle, por su carril y haciendo fila: la avenida de Extremadura (EX-109), la carretera de Casillas de Coria, la calle del Hospital, la calle Lagares, la calle del Encierro y las demás. Cruzan los puentes de la carretera, nunca el Puente Medieval.
+- Unos 24 coches, a escala real, por todas las calles con tráfico de fuera de la muralla, respetando el sentido de cada calle, por su carril y haciendo fila: la avenida de Extremadura (EX-109), la carretera de Casillas de Coria, la calle del Hospital, la calle Lagares, la calle del Encierro y las demás. Cruzan los puentes de la carretera, nunca el Puente Medieval.
 - 6 semáforos donde los registra OpenStreetMap, con su ciclo de verde, ámbar y rojo. Los coches paran en rojo y los peatones cruzan en su verde.
 - 24 pasos de cebra situados sobre la ortofoto PNOA del IGN. Los coches paran si alguien está cruzando.
 - 8 cigüeñas con nido en las torres de la Catedral, Santiago, el Castillo y el Convento, que despegan, planean en círculos y vuelven. De noche se quedan en el nido: las que vuelan al anochecer terminan su vuelo y ninguna despega hasta el amanecer.
