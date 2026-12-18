@@ -13,7 +13,6 @@ type CrowdProps = {
   readonly name: string;
   readonly seeds: readonly number[];
   readonly posesAt: (time: number) => readonly Pose[];
-  readonly maxScale?: number | undefined;
   readonly shows?: ((point: readonly [number, number]) => boolean) | undefined;
   readonly geometry: BufferGeometry;
   readonly colors: readonly string[];
@@ -36,7 +35,6 @@ export function Crowd({
   name,
   seeds,
   posesAt,
-  maxScale = lifeStyle.maxScale,
   shows,
   geometry,
   colors,
@@ -101,7 +99,7 @@ export function Crowd({
       const grown = lifeScale(
         camera.position.distanceTo(dummy.position.set(x, y - datum, z)),
         lifeStyle.scaleDistanceM,
-        maxScale,
+        lifeStyle.maxScale,
       );
       const scale = shows === undefined || shows([x, z]) ? grown : HIDDEN_SCALE;
       dummy.position.set(x, y, z);

@@ -55,7 +55,7 @@ export function TrafficLights({ signals, datum }: TrafficLightsProps) {
       const scale = lifeScale(
         camera.position.distanceTo(dummy.position.set(x, y - datum, z)),
         lifeStyle.scaleDistanceM,
-        lifeStyle.maxScale,
+        lifeStyle.signalMaxScale,
       );
       dummy.position.set(x, y, z);
       dummy.rotation.set(0, signal.heading, 0);

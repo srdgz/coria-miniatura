@@ -75,7 +75,7 @@ export function Life({
       link === undefined ? 0 : (widths.get(network.links[link]?.street ?? 0) ?? 0);
     const vehicles = drive(
       network,
-      [{ crowd: { ...DRIVERS, favour: onModel }, length: lifeStyle.carLengthM * lifeStyle.vehicleMaxScale }],
+      [{ crowd: { ...DRIVERS, favour: onModel }, length: lifeStyle.carLengthM * lifeStyle.maxScale }],
       lights,
       zebras,
       (link) => laneOffset(widths.get(link.street) ?? 0, link.oneway === true),
@@ -160,7 +160,6 @@ export function Life({
         name="drivers"
         seeds={fleet.carSeeds}
         posesAt={fleet.cars}
-        maxScale={lifeStyle.vehicleMaxScale}
         shows={onModel}
         geometry={geometries.car}
         accent={carGlass}
