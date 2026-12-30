@@ -1,5 +1,6 @@
 import {
   bounds,
+  densify,
   distance,
   distanceToSegment,
   pointInRing,
@@ -16,6 +17,7 @@ export const FENCE = {
   clearM: 1.2,
   straightM: 12,
   leastM: 1.2,
+  againstM: 0.3,
   stepM: 0.5,
   smoothM: 3,
   toleranceM: 0.1,
@@ -25,8 +27,8 @@ export const FENCE = {
 export type Yard = { readonly at: Vec2; readonly radiusM: number; readonly shut: Line };
 
 export const CAVA: Yard = {
-  at: [-5, -125],
-  radiusM: 14,
+  at: [-12, -123],
+  radiusM: 15.5,
   shut: [
     [10.3, -118.5],
     [14.8, -124.6],
@@ -123,6 +125,11 @@ export function routeFences(site: FenceSite): Vec2[][] {
     return site.yards.some(({ at, radiusM }) => distance(middle, at) < radiusM);
   };
 
+  const againstHouse = (line: Line) =>
+    densify(line, FENCE.stepM).every((point) =>
+      segments.some(([a, b]) => distanceToSegment(point, a, b) < FENCE.againstM),
+    );
+
   const sides = [1, -1].flatMap((side) => {
     const looks = walked.map(({ point, along }): Look => {
       const [dx, dz] = wayAt(site.route, along);
@@ -144,7 +151,10 @@ export function routeFences(site: FenceSite): Vec2[][] {
     }
     return fences.filter(
       (line) =>
-        line.length > 1 && distance(line[0] as Vec2, line.at(-1) as Vec2) >= FENCE.leastM && !inYard(line),
+        line.length > 1 &&
+        distance(line[0] as Vec2, line.at(-1) as Vec2) >= FENCE.leastM &&
+        !inYard(line) &&
+        !againstHouse(line),
     );
   });
   return [...sides, ...site.yards.map(({ shut }) => [...shut])];

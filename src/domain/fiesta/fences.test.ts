@@ -5,8 +5,8 @@ import { distanceToSegment, type Line, type Vec2 } from "../geo/polygon.ts";
 import { buildNetwork } from "../life/network.ts";
 import { measurePath, type Path } from "../life/route.ts";
 import { DRIVING_PART_M, driveways } from "../life/ways.ts";
-import { openStreets, runRoute } from "./encierro.ts";
-import { FENCE, isInside, routeFences, type FenceSite } from "./fences.ts";
+import { ENCIERRO, openStreets, runRoute } from "./encierro.ts";
+import { CAVA, FENCE, isInside, routeFences, type FenceSite } from "./fences.ts";
 
 const HERD_HALF_M = 1.8;
 
@@ -78,6 +78,19 @@ describe("routeFences", () => {
     expect(routeFences(site([], { shows: () => false }))).toEqual([]);
   });
 
+  it("puts nothing along a facade that is only set back", () => {
+    const setBack: Line = [
+      [4, 20],
+      [4.2, 23],
+      [4, 26],
+    ];
+    const open = { solids: [facade(-5, 20, 4), facade(26, 70, 4), facade(-5, 70, -4)] };
+    expect(routeFences(site(open.solids))).toHaveLength(1);
+    const far = along([0, 0], [0, 60]);
+    const turned = site([...open.solids, setBack.map(([x, z]): Vec2 => [x, z])], { route: far });
+    expect(routeFences(turned)).toEqual([]);
+  });
+
   it("leaves a yard open for its stands and shuts it further back", () => {
     const shut: Line = [
       [20, 20],
@@ -108,6 +121,32 @@ describe("isInside", () => {
 describe("the encierro of Coria", () => {
   const city = cityDataSchema.parse(data);
   const route = runRoute(city.streets, () => 0);
+
+  it("puts no fence in front of the house by the gate, nor against the one at the Rollo", () => {
+    const closed = (ring: Line): Line => [...ring, ...ring.slice(0, 1)];
+    const fences = routeFences({
+      route,
+      solids: [
+        ...city.buildings.map(({ footprint }) => closed(footprint)),
+        ...city.walls.map(({ outline }) =>
+          outline.type === "ring" ? closed(outline.points) : outline.points,
+        ),
+      ],
+      until: ENCIERRO.approach[0],
+      yards: [CAVA],
+      shows: () => true,
+    });
+    const nearest = ([x, z]: Vec2) =>
+      Math.min(
+        ...fences.flatMap((line) =>
+          line.slice(1).map((to, index) => distanceToSegment([x, z], line[index] as Vec2, to)),
+        ),
+      );
+    expect(nearest([-25, -127])).toBeGreaterThan(3);
+    expect(nearest([-42, -159])).toBeGreaterThan(3);
+    expect(nearest([-42, -137])).toBeLessThan(1);
+    expect(nearest([-64.5, -10.5])).toBeLessThan(1);
+  });
 
   it("has no cars on its streets, and leaves the rest of the town to them", () => {
     const network = buildNetwork(
