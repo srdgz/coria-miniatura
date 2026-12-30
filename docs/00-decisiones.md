@@ -208,3 +208,7 @@ Los coches eran demasiado grandes, se metían unos dentro de otros en las calles
 - **Aceras y pasos de peatones**: los paseantes van por aceras a cada lado de las calles con tráfico y solo las cruzan por los pasos de peatones. Los pasos son los 6 semáforos de OpenStreetMap y 24 pasos de cebra situados a mano sobre la ortofoto PNOA del IGN, que se dibujan en el plano. En los semáforos los peatones esperan su verde, que es el rojo de los coches. Donde OpenStreetMap dibuja la calle hasta la fachada, la acera se aparta medio metro de los muros y el carril de los coches se acerca al centro, para que nadie atraviese una casa.
 
 La escena sigue siendo la misma para el mismo instante: la simulación arranca 20 s antes, desde la posición que tendría cada coche con la calle libre, y de ahí avanza siempre igual. Por eso `?prueba` y los tests siguen funcionando.
+
+### D-31 · Visitas con Vercel Web Analytics — Aprobada (30/12/2026)
+
+Las visitas se cuentan con `@vercel/analytics`, que no usa cookies ni guarda datos que identifiquen a nadie, así que la web no necesita un aviso. El script se carga aparte, después de pintar la página, y solo en la web publicada: `vite.config.ts` lo activa cuando `VERCEL_ENV` es `production`. En desarrollo, en los tests y en las vistas previas de Vercel no se carga nada.

@@ -76,6 +76,8 @@ Las capturas solo se comparan en Linux, en el CI. La primera ejecución las crea
 
 Vercel publica `main` en https://coria-miniatura.vercel.app. Tras el build, `scripts/prerender.ts` escribe un HTML por ruta (tres idiomas × la maqueta, «Acerca de» y los diez lugares) con su título, descripción, enlaces `hreflang` y etiquetas Open Graph, para que el enlace se vea bien al compartirlo. También genera `sitemap.xml` y `robots.txt`.
 
+Las visitas se cuentan con Vercel Web Analytics, sin cookies y solo en la web publicada (`VERCEL_ENV=production`).
+
 Las imágenes para compartir y las capturas de este README se generan a mano con `npm run media` cuando cambia la maqueta, y se guardan en el repositorio.
 
 ## Licencias
