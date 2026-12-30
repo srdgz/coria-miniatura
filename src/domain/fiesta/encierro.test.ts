@@ -20,7 +20,9 @@ import {
   runnerAt,
   runners,
   type Runner,
+  squeezed,
 } from "./encierro.ts";
+import { facadeIndex } from "../life/facades.ts";
 
 const flat = () => 0;
 const street = (id: number, line: Street["line"]): Street => ({ id, kind: "living", line, width: 4.5 });
@@ -242,6 +244,36 @@ describe("runners", () => {
   it("spread out in the plaza once past the toril", () => {
     const inside = runnerAt(route, runner({ lead: 30 }), FIESTA.runS);
     expect(inside?.position[0]).toBeGreaterThan(102);
+  });
+});
+
+describe("squeezed", () => {
+  const pose = { position: [0, 0, 0], heading: 0 } as const;
+  const between = (x: number) =>
+    facadeIndex([
+      [
+        [x, -10],
+        [x + 5, -10],
+        [x + 5, 10],
+        [x, 10],
+      ],
+    ]);
+
+  it("keeps the side it wants where there is room, and closes in where there is not", () => {
+    expect(squeezed(between(5), 0.75)(pose, 1.3)).toBe(1.3);
+    expect(squeezed(between(1.5), 0.75)(pose, 1.3)).toBeCloseTo(0.75);
+    expect(squeezed(between(1.5), 0.75)(pose, -1.3)).toBe(-1.3);
+    expect(squeezed(between(0.2), 0.75)(pose, 1.3)).toBe(0);
+  });
+
+  it("keeps the herd and the runners off the houses", () => {
+    const tight = squeezed(between(-400), 1);
+    const route = encierroRoute(network, routeWaypoints(streets, plan), flat);
+    expect(herdAt(route, 80, tight)?.cabestros).toHaveLength(4);
+    expect(herdAt(route, 80, () => 0)?.cabestros[0]).not.toEqual(herdAt(route, 80)?.cabestros[0]);
+    const [first] = runners();
+    if (first === undefined) throw new Error("No runners");
+    expect(runnerAt(route, first, 70, () => 0)).not.toEqual(runnerAt(route, first, 70));
   });
 });
 

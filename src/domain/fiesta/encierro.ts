@@ -1,8 +1,10 @@
 import type { Street } from "../city/schema.ts";
 import { densify, distance, type Vec2 } from "../geo/polygon.ts";
 import { between, seeded } from "../random.ts";
-import { NETWORK_STEP_M, type Network, type Vec3 } from "../life/network.ts";
+import type { Facades } from "../life/facades.ts";
+import { NETWORK_STEP_M, buildNetwork, type Network, type Vec3 } from "../life/network.ts";
 import { measurePath, pathOf, sampleAt, shortestPath, wander, type Path, type Pose } from "../life/route.ts";
+import { walkways } from "../life/ways.ts";
 import { FIESTA } from "./calendar.ts";
 
 export type RoutePlan = { readonly streets: readonly number[]; readonly toril: Vec2 };
@@ -13,7 +15,7 @@ export const ENCIERRO = {
   approach: [
     [-38.65, -8.05],
     [-7.85, -36.3],
-  ] as readonly Vec2[],
+  ] as readonly [Vec2, Vec2],
   officialM: 555,
   cabestros: [
     { back: -2.5, side: 1.1 },
@@ -24,6 +26,8 @@ export const ENCIERRO = {
   runners: { count: 26, seed: 2406, lead: [3, 34], sway: [1, 4], side: 1.6, wall: 2.3, caught: 2.5 },
   loose: { seed: 1873, loopM: 2400, pace: 2.4, surge: 6, surgeS: 9 },
   refuge: { near: 14, far: 26 },
+  squeezeM: 0.05,
+  room: { steer: 0.75, runner: 0.35 },
   detour: { ratio: 1.6, slackM: 20 },
 } as const;
 
@@ -124,6 +128,16 @@ export function encierroRoute(
   return measurePath(points, streets);
 }
 
+export function runRoute(streets: readonly Street[], ground: Ground): Path {
+  const network = buildNetwork(walkways(streets, ground), ground);
+  return encierroRoute(network, routeWaypoints(streets, ENCIERRO), ground, ENCIERRO.approach);
+}
+
+export function openStreets(streets: readonly Street[], route: Path): Street[] {
+  const closed = new Set(route.streets);
+  return streets.filter(({ id }) => !closed.has(id));
+}
+
 export function beside({ position: [x, y, z], heading }: Pose, back: number, side: number): Pose {
   return {
     position: [
@@ -149,13 +163,27 @@ function onRoute(route: Path, along: number): Pose | null {
   return along >= 0 && along <= route.length ? upTo(route, along) : null;
 }
 
-export function herdAt(route: Path, elapsed: number): Herd | null {
+export type SideAt = (pose: Pose, side: number) => number;
+
+const freely: SideAt = (_, side) => side;
+
+export function squeezed(facades: Facades, margin: number): SideAt {
+  return (pose, side) => {
+    for (let reach = Math.abs(side); reach > 0; reach -= ENCIERRO.squeezeM) {
+      const { position } = beside(pose, 0, Math.sign(side) * reach);
+      if (facades.clear([position[0], position[2]], margin)) return Math.sign(side) * reach;
+    }
+    return 0;
+  };
+}
+
+export function herdAt(route: Path, elapsed: number, sideAt = freely): Herd | null {
   const along = bullAlong(route, elapsed);
   const bull = onRoute(route, along);
   if (bull === null) return null;
   const cabestros = ENCIERRO.cabestros.flatMap(({ back, side }) => {
     const pose = onRoute(route, Math.min(route.length, along - back));
-    return pose === null ? [] : [beside(pose, 0, side)];
+    return pose === null ? [] : [beside(pose, 0, sideAt(pose, side))];
   });
   return { bull, cabestros };
 }
@@ -181,13 +209,16 @@ export function runners(plan = ENCIERRO.runners): Runner[] {
   }));
 }
 
-export function runnerAt(route: Path, runner: Runner, elapsed: number): Pose | null {
+export function runnerAt(route: Path, runner: Runner, elapsed: number, sideAt = freely): Pose | null {
   const { wall, caught } = ENCIERRO.runners;
   const lead = runner.lead + runner.sway * Math.sin(runner.rate * elapsed + runner.phase);
   const along = bullAlong(route, elapsed) + lead;
   if (along < 0) return null;
   const side = lead < caught ? Math.sign(runner.side || 1) * wall : runner.side;
-  if (along <= route.length) return beside(upTo(route, along), 0, side);
+  if (along <= route.length) {
+    const pose = upTo(route, along);
+    return beside(pose, 0, sideAt(pose, side));
+  }
   const spread = Math.min(along - route.length, 12);
   return beside(sampleAt(route, route.length - 2 - spread), 0, side * (1 + spread / 4));
 }

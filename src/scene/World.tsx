@@ -139,6 +139,7 @@ export function World({ data }: WorldProps) {
           squares={city.squares}
           streets={city.streets}
           buildings={cropped.buildings}
+          walls={cropped.walls}
           walled={city.walledArea}
           heightAt={heightAt}
           datum={datum}

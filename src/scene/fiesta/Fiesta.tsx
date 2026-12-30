@@ -1,11 +1,12 @@
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { DoubleSide, MeshBasicMaterial, Object3D, type InstancedMesh } from "three";
 import { useFrame } from "@react-three/fiber";
-import type { Building, Square, Street } from "../../domain/city/schema.ts";
-import { ENCIERRO } from "../../domain/fiesta/encierro.ts";
+import type { Building, Square, Street, Wall } from "../../domain/city/schema.ts";
+import { ENCIERRO, runRoute } from "../../domain/fiesta/encierro.ts";
+import { CAVA, routeFences } from "../../domain/fiesta/fences.ts";
 import { SCARVES, balconies, scarfStrings, scarvesOn } from "../../domain/fiesta/scarves.ts";
 import { TALANQUERA, seatsOf, talanqueraRuns } from "../../domain/fiesta/talanqueras.ts";
-import { centroid, type Ring } from "../../domain/geo/polygon.ts";
+import { centroid, type Line, type Ring } from "../../domain/geo/polygon.ts";
 import { useAppStore } from "../../state/store.ts";
 import { MODEL_DISC, insideDisc } from "../../domain/model/area.ts";
 import { fiestaStyle } from "../../theme/tokens.ts";
@@ -14,6 +15,7 @@ import { headGeometry, personGeometry } from "../life/figures.ts";
 import { nightTint } from "../life/tint.ts";
 import { Capazo } from "./Capazo.tsx";
 import { Encierro } from "./Encierro.tsx";
+import { Fences } from "./Fences.tsx";
 import { StillFigures, type Layer, type Placed } from "./Figures.tsx";
 import { ropeGeometry, scarfGeometry, talanqueraGeometry, torilGeometry, trimGeometry } from "./shapes.ts";
 
@@ -21,6 +23,7 @@ type FiestaProps = {
   readonly squares: readonly Square[];
   readonly streets: readonly Street[];
   readonly buildings: readonly Building[];
+  readonly walls: readonly Wall[];
   readonly walled: Ring;
   readonly heightAt: HeightAt;
   readonly datum: number;
@@ -29,6 +32,9 @@ type FiestaProps = {
 const SEATED_DROP_M = 0.5;
 const TORIL_WIDTH_M = 4.6;
 const dummy = new Object3D();
+const closed = (ring: Ring): Line => [...ring, ...ring.slice(0, 1)];
+const piecesOf = (line: Line): Ring[] =>
+  line.slice(1).map((to, index) => [...line.slice(index, index + 1), to]);
 const shown = (point: readonly [number, number]) => insideDisc(MODEL_DISC, point, 2);
 
 export function FiestaLayer(props: FiestaProps) {
@@ -36,8 +42,28 @@ export function FiestaLayer(props: FiestaProps) {
   return fiesta ? <Fiesta {...props} /> : null;
 }
 
-export function Fiesta({ squares, streets, buildings, walled, heightAt, datum }: FiestaProps) {
+export function Fiesta({ squares, streets, buildings, walls, walled, heightAt, datum }: FiestaProps) {
   const runs = useMemo(() => talanqueraRuns(squares), [squares]);
+  const route = useMemo(() => runRoute(streets, heightAt), [streets, heightAt]);
+  const fences = useMemo(
+    () =>
+      routeFences({
+        route,
+        solids: [
+          ...buildings.map(({ footprint }) => closed(footprint)),
+          ...walls.map(({ outline }) => (outline.type === "ring" ? closed(outline.points) : outline.points)),
+          ...runs.map(({ line }) => line),
+        ],
+        until: ENCIERRO.approach[0],
+        yards: [CAVA],
+        shows: shown,
+      }),
+    [route, buildings, walls, runs],
+  );
+  const solids = useMemo(
+    () => [...buildings.map(({ footprint }) => footprint), ...fences.flatMap(piecesOf)],
+    [buildings, fences],
+  );
   const plaza = useMemo(() => squares.find(({ id }) => id === 84764898), [squares]);
   const spectators = useMemo(
     (): Placed[] =>
@@ -68,6 +94,7 @@ export function Fiesta({ squares, streets, buildings, walled, heightAt, datum }:
   return (
     <group name="fiesta">
       <Talanqueras runs={runs} heightAt={heightAt} />
+      <Fences fences={fences} walled={walled} heightAt={heightAt} />
       <StillFigures name="spectators" placed={spectators} layers={dress} colors={fiestaStyle.clothes} />
       <Scarves
         streets={streets}
@@ -77,7 +104,15 @@ export function Fiesta({ squares, streets, buildings, walled, heightAt, datum }:
         heightAt={heightAt}
       />
       <Toril heightAt={heightAt} toward={plaza === undefined ? [0, 0] : centroid(plaza.ring)} />
-      <Encierro streets={streets} walled={walled} heightAt={heightAt} datum={datum} dress={dress} />
+      <Encierro
+        route={route}
+        solids={solids}
+        streets={streets}
+        walled={walled}
+        heightAt={heightAt}
+        datum={datum}
+        dress={dress}
+      />
       {plaza !== undefined && <Capazo centre={centroid(plaza.ring)} heightAt={heightAt} dress={dress} />}
     </group>
   );

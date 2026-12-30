@@ -2,6 +2,7 @@ import { useEffect, useMemo } from "react";
 import type { Street } from "../../domain/city/schema.ts";
 import type { Vec2 } from "../../domain/geo/polygon.ts";
 import { pointInRing, type Ring } from "../../domain/geo/polygon.ts";
+import { openStreets, runRoute } from "../../domain/fiesta/encierro.ts";
 import type { Spot } from "../../domain/landmarks/shapes.ts";
 import { SAME_CROSSING_M, crossingsWith } from "../../domain/life/crossings.ts";
 import { facadeIndex, type Facades } from "../../domain/life/facades.ts";
@@ -84,9 +85,16 @@ export function Life({
   cloudLevel,
 }: LifeProps) {
   const facades = useMemo(() => facadeIndex(footprints.map(({ footprint }) => footprint)), [footprints]);
+  const fiesta = useAppStore((state) => state.fiesta);
   const roads = useMemo(
-    () => planRoads(allRoads, walled, signals, heightAt),
-    [allRoads, walled, signals, heightAt],
+    () =>
+      planRoads(
+        fiesta ? openStreets(allRoads, runRoute(allRoads, heightAt)) : allRoads,
+        walled,
+        signals,
+        heightAt,
+      ),
+    [allRoads, walled, signals, heightAt, fiesta],
   );
   const storks = useMemo(() => settleStorks(nests), [nests]);
 
