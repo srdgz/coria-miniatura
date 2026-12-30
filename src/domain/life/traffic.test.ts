@@ -196,6 +196,13 @@ describe("startTraffic and trafficAt", () => {
     expect(trafficAt(cars, [], next, 10, busyAt)).toEqual(trafficAt(cars, [], undefined, 10, busyAt));
     expect(trafficAt(cars, [], first, 100, busyAt).time).toBeCloseTo(100);
   });
+
+  it("gets to the same moment a few steps at a time", () => {
+    let traffic = trafficAt(cars, [], undefined, 30, busyAt, 25);
+    expect(traffic.time).toBeCloseTo(30 - TRAFFIC.warmS + 25 * TRAFFIC.stepS);
+    for (let turn = 1; turn < 9; turn += 1) traffic = trafficAt(cars, [], traffic, 30, busyAt, 25);
+    expect(traffic).toEqual(trafficAt(cars, [], undefined, 30, busyAt));
+  });
 });
 
 describe("busyZones", () => {

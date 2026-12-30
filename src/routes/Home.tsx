@@ -5,7 +5,7 @@ import { soundCredits } from "../data/sounds.ts";
 import { creditedRecordings } from "../domain/sound/credits.ts";
 import { DEFAULT_LOCALE, landmarkScreen, parsePath, pathFor } from "../domain/i18n/locales.ts";
 import { cameraCommand } from "../domain/view/keys.ts";
-import { hasWebGL } from "../platform/webgl.ts";
+import { graphicsAwake, hasWebGL } from "../platform/webgl.ts";
 import { useAppStore } from "../state/store.ts";
 import { wantsFrameRate } from "../platform/frameRate.ts";
 import { FrameRate } from "../ui/feedback/FrameRate.tsx";
@@ -24,7 +24,8 @@ import { NotFound } from "./NotFound.tsx";
 
 const RECORDINGS = creditedRecordings(soundCredits);
 
-const Experience = lazy(() => import("../scene/Experience.tsx"));
+const loadScene = () => import("../scene/Experience.tsx");
+const Experience = lazy(loadScene);
 
 export function Home() {
   const { locale, ui } = useMessages();
@@ -35,7 +36,7 @@ export function Home() {
   const requested = useAppStore((state) => state.requestedLandmark);
   const requestLandmark = useAppStore((state) => state.requestLandmark);
   const navigate = useNavigate();
-  const [webgl] = useState(hasWebGL);
+  const [webgl, setWebgl] = useState<boolean | null>(null);
   const keysId = useId();
   const failed = useAppStore((state) => state.sceneStatus === "failed");
   const setSceneStatus = useAppStore((state) => state.setSceneStatus);
@@ -43,6 +44,17 @@ export function Home() {
   const [metered] = useState(wantsFrameRate);
   const requestView = useAppStore((state) => state.requestView);
   const requestMove = useAppStore((state) => state.requestMove);
+
+  useEffect(() => {
+    let mounted = true;
+    const check = () => {
+      if (mounted) setWebgl(hasWebGL());
+    };
+    Promise.all([loadScene(), graphicsAwake()]).then(check, check);
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   useEffect(() => {
     setOpenLandmark(open);
@@ -68,14 +80,16 @@ export function Home() {
       <title>{title}</title>
       <TopBar />
       <main className={styles.stage}>
-        {webgl && failed ? (
+        {webgl === false ? (
+          <NoWebGL />
+        ) : failed ? (
           <NoWebGL
             onRetry={() => {
               setSceneStatus("loading");
               setAttempt((current) => current + 1);
             }}
           />
-        ) : webgl ? (
+        ) : (
           <>
             <div
               role="application"
@@ -96,15 +110,11 @@ export function Home() {
                 {ui.sceneKeys}
               </p>
               <SceneBoundary key={attempt}>
-                <Suspense fallback={null}>
-                  <Experience />
-                </Suspense>
+                <Suspense fallback={null}>{webgl && <Experience />}</Suspense>
               </SceneBoundary>
             </div>
             <Loading />
           </>
-        ) : (
-          <NoWebGL />
         )}
         {screen.kind === "about" ? (
           <AboutView photosOf={photosOf} recordings={RECORDINGS} />

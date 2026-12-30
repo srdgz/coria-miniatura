@@ -117,7 +117,7 @@ Con el tiempo congelado y la semilla fija (también la del ruido del papel), se 
 - Un test E2E lee `window.__coria.renderer` en la vista general y falla si hay más de 150 llamadas de dibujo o más de 500.000 triángulos.
 - Un script compara el peso del build con el presupuesto (1,5 MB con gzip): JavaScript, CSS y los datos de la ciudad y el relieve. Las fuentes y las fotos se cargan aparte y no cuentan.
 - Un test mide cuánto tarda cada fotograma en el Pixel 7, con la Catedral abierta y WebGL por software, y lo escribe en el resumen del CI. Solo falla por encima de 1,5 s, el coste con el que los demás tests empiezan a agotar el tiempo; su función es avisar de una subida antes de llegar ahí. En el CI cada fotograma cuesta unas seis veces más que en un ordenador normal con el mismo WebGL por software.
-- Lighthouse CI sobre el build: 90 o más en rendimiento, accesibilidad, buenas prácticas y SEO.
+- Lighthouse CI sobre el build: 90 o más en rendimiento, accesibilidad, buenas prácticas y SEO. El de rendimiento no basta: ha llegado a pasar en el CI con la web publicada en 70. Tras un cambio que afecte al arranque, hay que pasar Lighthouse también en un ordenador con tarjeta gráfica.
 
 ## Comandos
 

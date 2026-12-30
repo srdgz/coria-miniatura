@@ -20,40 +20,74 @@ export function opensFrom(link: Link, node: number): boolean {
 
 export type Avoid = { readonly leave?: number | undefined; readonly reach?: number | undefined };
 
-export function shortestPath(network: Network, from: number, to: number, avoid: Avoid = {}): Step[] {
+type Reached = { readonly node: number; readonly cost: number };
+
+const nearer = (a: Reached, b: Reached) => a.cost < b.cost || (a.cost === b.cost && a.node < b.node);
+
+function push(heap: Reached[], entry: Reached): void {
+  let at = heap.length;
+  heap.push(entry);
+  while (at > 0) {
+    const up = (at - 1) >> 1;
+    if (!nearer(entry, heap[up] as Reached)) break;
+    heap[at] = heap[up] as Reached;
+    at = up;
+  }
+  heap[at] = entry;
+}
+
+function pop(heap: Reached[]): Reached | undefined {
+  const first = heap[0];
+  const last = heap.pop();
+  if (last === undefined || heap.length === 0) return first;
+  let at = 0;
+  for (;;) {
+    let down = at * 2 + 1;
+    if (down + 1 < heap.length && nearer(heap[down + 1] as Reached, heap[down] as Reached)) down += 1;
+    if (down >= heap.length || !nearer(heap[down] as Reached, last)) break;
+    heap[at] = heap[down] as Reached;
+    at = down;
+  }
+  heap[at] = last;
+  return first;
+}
+
+function findPath(network: Network, from: number, to: number, avoid: Avoid): Step[] | undefined {
   const best = network.nodes.map(() => Infinity);
-  const via: (Step | undefined)[] = network.nodes.map(() => undefined);
-  const done = new Set<number>();
+  const via: (Step | undefined)[] = [];
+  const heap: Reached[] = [{ node: from, cost: 0 }];
   best[from] = 0;
-  while (done.size < network.nodes.length) {
-    let node = -1;
-    for (let candidate = 0; candidate < best.length; candidate += 1) {
-      if (!done.has(candidate) && (node < 0 || (best[candidate] as number) < (best[node] as number)))
-        node = candidate;
-    }
-    if (node === to || best[node] === Infinity) break;
-    done.add(node);
+  for (let nearest = pop(heap); nearest !== undefined && nearest.node !== to; nearest = pop(heap)) {
+    const { node, cost: walked } = nearest;
+    if (walked > (best[node] as number)) continue;
     for (const linkIndex of network.around[node] as number[]) {
       const link = network.links[linkIndex] as Link;
       const next = otherEnd(link, node);
       if (!opensFrom(link, node)) continue;
       if ((node === from && linkIndex === avoid.leave) || (next === to && linkIndex === avoid.reach))
         continue;
-      const cost = (best[node] as number) + link.length;
+      const cost = walked + link.length;
       if (cost < (best[next] as number)) {
         best[next] = cost;
         via[next] = { link: linkIndex, forward: link.from === node };
+        push(heap, { node: next, cost });
       }
     }
   }
-  if (best[to] === Infinity) throw new Error(`No way from node ${String(from)} to node ${String(to)}`);
+  if (best[to] === Infinity) return undefined;
   const steps: Step[] = [];
   for (let node = to; node !== from;) {
     const step = via[node] as Step;
-    steps.unshift(step);
+    steps.push(step);
     const link = network.links[step.link] as Link;
     node = step.forward ? link.from : link.to;
   }
+  return steps.reverse();
+}
+
+export function shortestPath(network: Network, from: number, to: number, avoid: Avoid = {}): Step[] {
+  const steps = findPath(network, from, to, avoid);
+  if (steps === undefined) throw new Error(`No way from node ${String(from)} to node ${String(to)}`);
   return steps;
 }
 
@@ -63,11 +97,7 @@ function homeFrom(network: Network, node: number, start: number, steps: readonly
   const leave = (steps.at(-1) as Step).link;
   const reach = (steps[0] as Step).link;
   if (node === start) return leave === reach ? undefined : [];
-  try {
-    return shortestPath(network, node, start, { leave, reach });
-  } catch {
-    return undefined;
-  }
+  return findPath(network, node, start, { leave, reach });
 }
 
 export function wander(

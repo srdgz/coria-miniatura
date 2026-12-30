@@ -1,13 +1,8 @@
-import {
-  EdgesGeometry,
-  MeshStandardMaterial,
-  MeshToonMaterial,
-  type BufferGeometry,
-  type Texture,
-} from "three";
+import { MeshStandardMaterial, MeshToonMaterial, type BufferGeometry, type Texture } from "three";
 import type { Quality } from "../../state/store.ts";
 import { LEVEL_HEIGHT_M } from "../../domain/city/classify.ts";
 import { inkStyle, lighting, nightStyle, windowStyle } from "../../theme/tokens.ts";
+import { edgesGeometry } from "../geometry/edges.ts";
 import { applyHatching, type Floodlight, type HatchingOptions } from "./hatching.ts";
 
 export const FULL_LIGHT = (lighting.hemisphere + lighting.sun) / Math.PI;
@@ -89,6 +84,6 @@ export function createSceneMaterial(options: InkedMaterialOptions, quality: Qual
 export function inkEdges(
   geometry: BufferGeometry,
   thresholdDeg: number = inkStyle.edgeThresholdDeg,
-): EdgesGeometry {
-  return new EdgesGeometry(geometry, thresholdDeg);
+): BufferGeometry {
+  return edgesGeometry(geometry, thresholdDeg);
 }

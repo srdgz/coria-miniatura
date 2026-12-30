@@ -140,6 +140,10 @@ function ahead(marks: readonly Mark[], at: number, loop: number): { mark: Mark; 
   return next === undefined ? { mark: first, gap: first.at + loop - at } : { mark: next, gap: next.at - at };
 }
 
+function within(dx: number, dz: number, reach: number): boolean {
+  return Math.abs(dx) <= reach && Math.abs(dz) <= reach && Math.hypot(dx, dz) <= reach;
+}
+
 type Limit = { readonly otherIndex: number; readonly room: number; readonly soft: boolean };
 
 type Sample = { readonly along: number; readonly x: number; readonly z: number; readonly heading: number };
@@ -154,6 +158,7 @@ function samplesAhead(path: Path, at: number, reach: number): Sample[] {
 }
 
 function meets(a: Sample, b: Sample): boolean {
+  if (!within(a.x - b.x, a.z - b.z, TRAFFIC.crossM)) return false;
   const gap = Math.hypot(a.x - b.x, a.z - b.z);
   const oncoming = Math.cos(a.heading - b.heading) < TRAFFIC.oncoming;
   return gap < TRAFFIC.crossM && !(oncoming && gap > TRAFFIC.passM);
@@ -185,18 +190,21 @@ export function stepTraffic(
   busy: ReadonlySet<number>,
 ): Traffic {
   const time = traffic.time + dt;
-  const near = vehicles.map((vehicle, index) =>
-    samplesAhead(vehicle.path, traffic.travelled[index] as number, TRAFFIC.lookM),
-  );
   const bodies = vehicles.map((vehicle, index) => bodyOf(vehicle, traffic.travelled[index] as number));
+  const near: Sample[][] = [];
+  const nearOf = (index: number): Sample[] =>
+    (near[index] ??= samplesAhead(
+      (vehicles[index] as Vehicle).path,
+      traffic.travelled[index] as number,
+      TRAFFIC.lookM,
+    ));
   const limitBy = (index: number, otherIndex: number): Limit | undefined => {
     const vehicle = vehicles[index] as Vehicle;
-    const mine = near[index] as Sample[];
-    const theirs = near[otherIndex] as Sample[];
-    const here = mine[0] as Sample;
-    const there = theirs[0] as Sample;
-    if (otherIndex === index || Math.hypot(there.x - here.x, there.z - here.z) > TRAFFIC.lookM)
-      return undefined;
+    const here = bodies[index]?.[0] as Sample;
+    const there = bodies[otherIndex]?.[0] as Sample;
+    if (otherIndex === index || !within(there.x - here.x, there.z - here.z, TRAFFIC.lookM)) return undefined;
+    const mine = nearOf(index);
+    const theirs = nearOf(otherIndex);
     let body = Infinity;
     let give = Infinity;
     const front =
@@ -275,18 +283,21 @@ export function stepTraffic(
   return { time, travelled, speeds };
 }
 
+export const SAME_TIME_S = 1e-6;
+
 export function trafficAt(
   vehicles: readonly Vehicle[],
   lights: readonly Signal[],
   previous: Traffic | undefined,
   time: number,
   busyAt: (time: number) => ReadonlySet<number>,
+  mostSteps = Infinity,
 ): Traffic {
   let traffic =
     previous === undefined || time < previous.time || time - previous.time > TRAFFIC.warmS
       ? startTraffic(vehicles, time - TRAFFIC.warmS)
       : previous;
-  while (time - traffic.time > 1e-6) {
+  for (let step = 0; step < mostSteps && time - traffic.time > SAME_TIME_S; step += 1) {
     const dt = Math.min(TRAFFIC.stepS, time - traffic.time);
     traffic = stepTraffic(vehicles, lights, traffic, dt, busyAt(traffic.time + dt));
   }
@@ -298,7 +309,7 @@ export type Zone = { readonly point: Vec2; readonly reach: number };
 export function busyZones(zones: readonly Zone[], walkers: readonly Vec2[]): Set<number> {
   const busy = new Set<number>();
   zones.forEach(({ point, reach }, index) => {
-    if (walkers.some(([x, z]) => Math.hypot(x - point[0], z - point[1]) <= reach)) busy.add(index);
+    if (walkers.some(([x, z]) => within(x - point[0], z - point[1], reach))) busy.add(index);
   });
   return busy;
 }

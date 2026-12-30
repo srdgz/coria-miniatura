@@ -128,6 +128,30 @@ describe("placeLamps", () => {
     );
   });
 
+  it("gives each post the width of the street it stands in, not of one beside or around it", () => {
+    const beside = {
+      line: [
+        [0, 20],
+        [60, 20],
+      ] as Vec2[],
+      width: 3,
+      kind: "pedestrian",
+    };
+    const around = {
+      line: [
+        [-60, -60],
+        [120, -60],
+        [120, 60],
+      ] as Vec2[],
+      width: 6,
+      kind: "pedestrian",
+    };
+    const lamps = placeLamps([beside, around, avenue], [], 20);
+    const inAvenue = lamps.filter(({ position }) => Math.abs(position[1]) < 10 && position[0] < 70);
+    expect(inAvenue).toHaveLength(3);
+    for (const { position } of inAvenue) expect(Math.abs(position[1])).toBeCloseTo(4.5 - KERB_INSET_M);
+  });
+
   it("stands posts just inside the edge of a street without traffic", () => {
     const lamps = placeLamps([{ ...avenue, kind: "pedestrian", name: "Plaza Mayor" }], [], 20);
     expect(lamps[0]?.position).toEqual([10, 4.5 - KERB_INSET_M]);

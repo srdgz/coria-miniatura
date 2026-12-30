@@ -27,13 +27,10 @@ export function mergeParts(parts: readonly Part[]): BufferGeometry {
     flat.applyMatrix4(part.matrix);
     flat.computeVertexNormals();
     const color = new Color(part.color);
-    const position = flat.getAttribute("position");
-    const normal = flat.getAttribute("normal");
-    for (let index = 0; index < position.count; index += 1) {
-      positions.push(position.getX(index), position.getY(index), position.getZ(index));
-      normals.push(normal.getX(index), normal.getY(index), normal.getZ(index));
+    for (const value of flat.getAttribute("position").array) positions.push(value);
+    for (const value of flat.getAttribute("normal").array) normals.push(value);
+    for (let index = 0; index < flat.getAttribute("position").count; index += 1)
       colors.push(color.r, color.g, color.b);
-    }
     flat.dispose();
     part.geometry.dispose();
   }

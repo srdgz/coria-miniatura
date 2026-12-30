@@ -271,11 +271,10 @@ export function terrainGeometry({ map, disc, rect, bottom, rings, segments }: Te
   const { centerX, centerZ, radius } = disc;
   const positions: number[] = [];
   const indices: number[] = [];
-  const pointAt = (ring: number, segment: number): Vec2 => {
-    const r = (radius * ring) / rings;
+  const turns = Array.from({ length: segments }, (_, segment): Vec2 => {
     const angle = (2 * Math.PI * segment) / segments;
-    return [centerX + r * Math.cos(angle), centerZ + r * Math.sin(angle)];
-  };
+    return [Math.cos(angle), Math.sin(angle)];
+  });
   const add = ([x, z]: Vec2, y: number) => {
     positions.push(x, y, z);
     return positions.length / 3 - 1;
@@ -284,11 +283,12 @@ export function terrainGeometry({ map, disc, rect, bottom, rings, segments }: Te
   const center = add([centerX, centerZ], sampleHeight(map, centerX, centerZ));
   const surface: number[][] = [];
   for (let ring = 1; ring <= rings; ring += 1) {
-    const row: number[] = [];
-    for (let segment = 0; segment < segments; segment += 1) {
-      const point = pointAt(ring, segment);
-      row.push(add(point, sampleHeight(map, ...point)));
-    }
+    const r = (radius * ring) / rings;
+    const row = turns.map(([cos, sin]) => {
+      const x = centerX + r * cos;
+      const z = centerZ + r * sin;
+      return add([x, z], sampleHeight(map, x, z));
+    });
     surface.push(row);
   }
   const at = (row: readonly number[], segment: number) => row[segment % segments] as number;

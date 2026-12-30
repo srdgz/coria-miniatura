@@ -21,6 +21,11 @@ export const SIDEWALK = {
 
 export const WALKING_PART_M = 150;
 
+const SETTLE_TURNS = Array.from({ length: SIDEWALK.settleTurns }, (_, turn): Vec2 => {
+  const angle = (turn / SIDEWALK.settleTurns) * Math.PI * 2;
+  return [Math.cos(angle), Math.sin(angle)];
+});
+
 export function crossingStreet(index: number): number {
   return -1 - index;
 }
@@ -126,8 +131,9 @@ function densify(line: readonly Vec2[]): Vec2[] {
 }
 
 function layout(streets: readonly Street[], walled: Ring) {
-  const driven = streets.filter((street) => isDriven(street, walled));
-  const others = streets.filter((street) => !isDriven(street, walled));
+  const driven: Street[] = [];
+  const others: Street[] = [];
+  for (const street of streets) (isDriven(street, walled) ? driven : others).push(street);
   const split = splitAtJunctions([...driven.map(({ line }) => line), ...others.map(({ line }) => line)]);
   const pieces: Piece[] = driven.flatMap((street, index) =>
     (split[index] as Vec2[][])
@@ -180,10 +186,12 @@ export function sidewalks(
   const { driven, others, split, pieces } = layout(streets, walled);
   const settle = (point: Vec2): Vec2 => {
     if (facades === undefined || facades.clear(point, SIDEWALK.facadeM)) return point;
-    for (let reach: number = SIDEWALK.settleM; reach <= SIDEWALK.settleReachM; reach += SIDEWALK.settleM)
-      for (let turn = 0; turn < SIDEWALK.settleTurns; turn += 1) {
-        const angle = (turn / SIDEWALK.settleTurns) * Math.PI * 2;
-        const moved: Vec2 = [point[0] + Math.cos(angle) * reach, point[1] + Math.sin(angle) * reach];
+    const rings = SIDEWALK.settleReachM / SIDEWALK.settleM;
+    const lack = facades.lack(point, SIDEWALK.facadeM);
+    for (let ring = Math.max(1, Math.floor(lack / SIDEWALK.settleM)); ring <= rings; ring += 1)
+      for (const [dx, dz] of SETTLE_TURNS) {
+        const reach = ring * SIDEWALK.settleM;
+        const moved: Vec2 = [point[0] + dx * reach, point[1] + dz * reach];
         if (facades.clear(moved, SIDEWALK.facadeM)) return moved;
       }
     return point;
