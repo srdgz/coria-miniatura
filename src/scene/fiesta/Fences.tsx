@@ -2,7 +2,7 @@ import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import { MeshBasicMaterial, type Mesh } from "three";
 import { eventsAt, fiestaMoment } from "../../domain/fiesta/calendar.ts";
-import { isInside } from "../../domain/fiesta/fences.ts";
+import { LASTING, isInside } from "../../domain/fiesta/fences.ts";
 import type { Line, Ring } from "../../domain/geo/polygon.ts";
 import { now } from "../../platform/clock.ts";
 import { fiestaStyle } from "../../theme/tokens.ts";
@@ -20,7 +20,7 @@ export function Fences({ fences, walled, heightAt }: FencesProps) {
   const shapes = useMemo(() => {
     const build = (inner: boolean) =>
       fenceGeometry(
-        fences.filter((line) => isInside(line, walled) === inner),
+        [...fences.filter((line) => isInside(line, walled) === inner), ...(inner ? [] : LASTING)],
         heightAt,
         fiestaStyle.fence,
       );

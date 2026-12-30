@@ -30,10 +30,31 @@ export const CAVA: Yard = {
   at: [-12, -123],
   radiusM: 15.5,
   shut: [
-    [10.3, -118.5],
-    [14.8, -124.6],
+    [-1, -134.1],
+    [-4.05, -128.3],
   ],
 };
+
+export const MIRADOR: Line = [
+  [-36.28, 92.13],
+  [-29, 92.8],
+  [-22, 93],
+  [-10, 91.2],
+  [-0.13, 86.78],
+];
+
+export const CATHEDRAL: readonly Line[] = [
+  [
+    [-94.3, 67.8],
+    [-93.2, 70.1],
+  ],
+  [
+    [-86.8, 84.1],
+    [-85.7, 86.4],
+  ],
+];
+
+export const LASTING: readonly Line[] = [MIRADOR, ...CATHEDRAL];
 
 export type FenceSite = {
   readonly route: Path;

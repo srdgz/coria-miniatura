@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import data from "../../data/city/coria.city.json";
 import { cityDataSchema } from "../city/schema.ts";
-import { distanceToSegment, type Line, type Vec2 } from "../geo/polygon.ts";
+import { distance, distanceToSegment, pointInRing, type Line, type Vec2 } from "../geo/polygon.ts";
 import { buildNetwork } from "../life/network.ts";
 import { measurePath, type Path } from "../life/route.ts";
-import { DRIVING_PART_M, driveways } from "../life/ways.ts";
-import { ENCIERRO, openStreets, runRoute } from "./encierro.ts";
-import { CAVA, FENCE, isInside, routeFences, type FenceSite } from "./fences.ts";
+import { DRIVING_PART_M, driveways, walkways } from "../life/ways.ts";
+import { ENCIERRO, looseRoute, openStreets, runRoute } from "./encierro.ts";
+import { CATHEDRAL, CAVA, FENCE, LASTING, MIRADOR, isInside, routeFences, type FenceSite } from "./fences.ts";
+import { seatsOf, talanqueraRuns } from "./talanqueras.ts";
 
 const HERD_HALF_M = 1.8;
 
@@ -146,6 +147,51 @@ describe("the encierro of Coria", () => {
     expect(nearest([-42, -159])).toBeGreaterThan(3);
     expect(nearest([-42, -137])).toBeLessThan(1);
     expect(nearest([-64.5, -10.5])).toBeLessThan(1);
+  });
+
+  const corners = city.buildings.map(({ footprint }): Line => [...footprint, ...footprint.slice(0, 1)]);
+  const toHouse = ([x, z]: Vec2) =>
+    Math.min(
+      ...corners.flatMap((ring) =>
+        ring.slice(1).map((to, index) => distanceToSegment([x, z], ring[index] as Vec2, to)),
+      ),
+    );
+  const stands = talanqueraRuns(city.squares).map(({ line }) => line);
+  const toStand = (point: Vec2) => Math.min(...stands.flat().map((end) => distance(point, end)));
+
+  it("shuts the Cava from the end of its stands to the house across", () => {
+    expect(toStand(CAVA.shut[0] as Vec2)).toBeLessThan(0.1);
+    expect(toHouse(CAVA.shut[1] as Vec2)).toBeLessThan(0.3);
+  });
+
+  it("keeps the seats out of the houses", () => {
+    const inside = seatsOf(talanqueraRuns(city.squares)).filter(({ at }) =>
+      city.buildings.some(({ footprint }) => pointInRing(at, footprint)),
+    );
+    expect(inside).toEqual([]);
+  });
+
+  it("shuts the mirador from the Cathedral to the house on the street", () => {
+    expect(toHouse(MIRADOR[0] as Vec2)).toBeLessThan(0.1);
+    expect(toHouse(MIRADOR.at(-1) as Vec2)).toBeLessThan(0.1);
+  });
+
+  it("shuts both ends of the stands by the Cathedral", () => {
+    for (const line of CATHEDRAL) {
+      expect(Math.min(...line.map(toHouse))).toBeLessThan(0.3);
+      expect(Math.min(...line.map(toStand))).toBeLessThan(0.1);
+    }
+  });
+
+  it("leaves the way of the loose bull clear of the fences that stay up", () => {
+    const inner = buildNetwork(
+      walkways(city.streets, () => 0).filter(({ line }) =>
+        line.every((point) => pointInRing(point, city.walledArea)),
+      ),
+      () => 0,
+    );
+    const loose = looseRoute(inner);
+    for (const line of LASTING) expect(gapTo(loose, line)).toBeGreaterThan(1.5);
   });
 
   it("has no cars on its streets, and leaves the rest of the town to them", () => {
