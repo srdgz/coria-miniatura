@@ -9,6 +9,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { RouterProvider } from "react-router/dom";
 import { router } from "./router.tsx";
+import { countVisits } from "../platform/analytics.ts";
 import { storedSound } from "../platform/language.ts";
 import { prefersReducedMotion } from "../platform/media.ts";
 import { useAppStore } from "../state/store.ts";
@@ -35,3 +36,5 @@ createRoot(container).render(
     <RouterProvider router={router} />
   </StrictMode>,
 );
+
+void countVisits();
