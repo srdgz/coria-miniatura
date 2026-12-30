@@ -1,5 +1,5 @@
 import { Canvas } from "@react-three/fiber";
-import { Suspense, useState } from "react";
+import { Suspense, useCallback, useState } from "react";
 import { loadModelData } from "../data/model-data.ts";
 import { wantsFrameRate } from "../platform/frameRate.ts";
 import { drawsOnDemand } from "../platform/test-hooks.ts";
@@ -11,6 +11,7 @@ import { FrameMeter } from "./FrameMeter.tsx";
 import { NightFade } from "./night/NightFade.tsx";
 import { QualityMonitor } from "./QualityMonitor.tsx";
 import { ReadySignal } from "./ReadySignal.tsx";
+import { ShaderWarmup } from "./ShaderWarmup.tsx";
 import { World } from "./World.tsx";
 
 const SHADOW_EXTENT_M = 650;
@@ -20,9 +21,14 @@ export default function Experience() {
   const scale = dim ? nightStyle.flatLight : 1;
   const [metered] = useState(wantsFrameRate);
   const [onDemand] = useState(drawsOnDemand);
+  const [warm, setWarm] = useState(false);
+  const onWarm = useCallback(() => {
+    setWarm(true);
+  }, []);
+  const running = onDemand ? "demand" : "always";
   return (
     <Canvas
-      frameloop={onDemand ? "demand" : "always"}
+      frameloop={warm ? running : "never"}
       shadows="percentage"
       flat
       dpr={[1, 2]}
@@ -52,6 +58,7 @@ export default function Experience() {
         {onDemand && <DemandFrames />}
         <NightFade />
         <QualityMonitor />
+        <ShaderWarmup onWarm={onWarm} />
       </Suspense>
     </Canvas>
   );

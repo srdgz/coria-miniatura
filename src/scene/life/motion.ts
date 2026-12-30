@@ -2,11 +2,21 @@ import type { Vec2 } from "../../domain/geo/polygon.ts";
 import { travellerAt, type Traveller } from "../../domain/life/inhabitants.ts";
 import { sampleAt, type Pose } from "../../domain/life/route.ts";
 import type { Signal } from "../../domain/life/signals.ts";
-import { busyZones, trafficAt, type Traffic, type Vehicle, type Zone } from "../../domain/life/traffic.ts";
+import {
+  SAME_TIME_S,
+  busyZones,
+  trafficAt,
+  type Traffic,
+  type Vehicle,
+  type Zone,
+} from "../../domain/life/traffic.ts";
+
+const STEPS_AT_ONCE = 25;
 
 export type Motion = {
   readonly walkersAt: (time: number) => readonly Pose[];
   readonly vehiclesAt: (time: number) => readonly Pose[];
+  readonly prepare: (time: number) => boolean;
 };
 
 export function createMotion(
@@ -41,5 +51,9 @@ export function createMotion(
     }
     return drivePoses;
   };
-  return { walkersAt, vehiclesAt };
+  const prepare = (time: number) => {
+    traffic = trafficAt(vehicles, lights, traffic, time, busyAt, STEPS_AT_ONCE);
+    return time - traffic.time <= SAME_TIME_S;
+  };
+  return { walkersAt, vehiclesAt, prepare };
 }

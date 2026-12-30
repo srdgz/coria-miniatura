@@ -21,6 +21,14 @@ describe("facadeIndex", () => {
     expect(facades.clear([-500, 40], 0.5)).toBe(true);
   });
 
+  it("tells the least a point has to move to be clear of the walls", () => {
+    expect(facades.lack([25, 2], 0.5)).toBeCloseTo(2.5);
+    expect(facades.lack([25, 5.3], 0.5)).toBeCloseTo(0.2);
+    expect(facades.lack([25, 5.5], 0.5)).toBe(0);
+    expect(facades.lack([25, 8], 0.5)).toBe(0);
+    expect(facades.lack([-500, 40], 0.5)).toBe(0);
+  });
+
   it("leaves everything clear when there are no buildings", () => {
     expect(facadeIndex([]).clear([0, 0], 10)).toBe(true);
   });

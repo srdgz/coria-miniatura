@@ -1,6 +1,6 @@
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
-import { BackSide, MeshBasicMaterial, Vector3, type Group } from "three";
+import { BackSide, MeshBasicMaterial, Vector3, type Group, type Material } from "three";
 import type { Disc } from "../../domain/model/area.ts";
 import { seeded } from "../../domain/random.ts";
 import { cloudAt, formClouds } from "../../domain/sky/clouds.ts";
@@ -20,24 +20,16 @@ const seen = new Vector3();
 export function Clouds({ disc, level, datum }: CloudsProps) {
   const clouds = useMemo(() => formClouds(disc), [disc]);
   const groups = useRef<(Group | null)[]>([]);
-  const shapes = useMemo(
-    () => clouds.map((cloud) => cloudGeometry(seeded(cloud.seed), lifeStyle.cloud, lifeStyle.cloudShade)),
-    [clouds],
-  );
   const body = useMemo(() => new MeshBasicMaterial({ vertexColors: true }), []);
   const ink = useMemo(() => new MeshBasicMaterial({ color: lifeStyle.cloudInk, side: BackSide }), []);
 
   useEffect(
     () => () => {
-      for (const shape of shapes) {
-        shape.body.dispose();
-        shape.outline.dispose();
-      }
       body.dispose();
       ink.dispose();
       for (const shadow of cloudUniform.value) shadow.w = 0;
     },
-    [shapes, body, ink],
+    [body, ink],
   );
 
   useFrame(({ camera }) => {
@@ -72,22 +64,37 @@ export function Clouds({ disc, level, datum }: CloudsProps) {
 
   return (
     <group name="clouds">
-      {clouds.map((cloud, index) => {
-        const shape = shapes[index];
-        if (shape === undefined) return null;
-        return (
-          <group
-            key={cloud.seed}
-            ref={(group) => {
-              groups.current[index] = group;
-            }}
-            rotation={[0, cloud.seed % 7, 0]}
-          >
-            <mesh geometry={shape.body} material={body} raycast={() => null} />
-            <mesh geometry={shape.outline} material={ink} raycast={() => null} />
-          </group>
-        );
-      })}
+      {clouds.map((cloud, index) => (
+        <group
+          key={cloud.seed}
+          ref={(group) => {
+            groups.current[index] = group;
+          }}
+          rotation={[0, cloud.seed % 7, 0]}
+        >
+          <Puffs seed={cloud.seed} body={body} ink={ink} />
+        </group>
+      ))}
     </group>
+  );
+}
+
+type PuffsProps = { readonly seed: number; readonly body: Material; readonly ink: Material };
+
+function Puffs({ seed, body, ink }: PuffsProps) {
+  const shape = useMemo(() => cloudGeometry(seeded(seed), lifeStyle.cloud, lifeStyle.cloudShade), [seed]);
+  useEffect(
+    () => () => {
+      shape.body.dispose();
+      shape.outline.dispose();
+    },
+    [shape],
+  );
+
+  return (
+    <>
+      <mesh geometry={shape.body} material={body} raycast={() => null} />
+      <mesh geometry={shape.outline} material={ink} raycast={() => null} />
+    </>
   );
 }

@@ -135,6 +135,12 @@ Se comprueban con `eslint-plugin-boundaries`, así que el CI falla si alguien la
 - **Carga en dos pasos**: primero la interfaz y la base de la maqueta, y después el JSON de la ciudad con `import()` dinámico y una animación de construcción.
 - La animación de la vida se calcula en `domain/life` con funciones puras de tiempo y se aplica en un único `useFrame` por sistema.
 
+- **Arranque sin bloqueos**: ninguna tarea debe ocupar el hilo principal más de 50 ms en un ordenador, porque Lighthouse simula un móvil cuatro veces más lento y mide justo eso (TBT).
+  - `platform/webgl` despierta la gráfica en un worker y espera a que la página haya pintado antes de comprobar WebGL. Preguntarlo sin más deja la página parada unos 300 ms.
+  - `ShaderWarmup` compila los shaders en segundo plano y el primer fotograma espera a que estén.
+  - Los cálculos largos van repartidos en componentes (zonas de edificios, nubes, carreteras, aceras, habitantes), porque React solo puede ceder el paso entre un componente y otro. El tráfico se prepara en tramos cortos con `motion.prepare`.
+  - `scene/geometry/edges` saca las mismas aristas que `EdgesGeometry` de three en la mitad de tiempo.
+
 ## Errores y casos límite
 
 - **Sin WebGL**: `platform/webgl` lo detecta antes de montar el canvas y `ui/feedback` muestra la imagen fija con la lista de lugares.

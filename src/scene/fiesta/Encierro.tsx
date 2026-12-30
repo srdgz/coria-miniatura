@@ -5,17 +5,17 @@ import type { Street } from "../../domain/city/schema.ts";
 import { eventsAt, fiestaMoment } from "../../domain/fiesta/calendar.ts";
 import {
   ENCIERRO,
-  encierroRoute,
   herdAt,
   looseBullAt,
   looseRoute,
-  routeWaypoints,
   runnerAt,
   runners,
+  squeezed,
 } from "../../domain/fiesta/encierro.ts";
 import { pointInRing, type Ring } from "../../domain/geo/polygon.ts";
+import { facadeIndex } from "../../domain/life/facades.ts";
 import { buildNetwork } from "../../domain/life/network.ts";
-import type { Pose } from "../../domain/life/route.ts";
+import type { Path, Pose } from "../../domain/life/route.ts";
 import { walkways } from "../../domain/life/ways.ts";
 import { MODEL_DISC, insideDisc } from "../../domain/model/area.ts";
 import { now } from "../../platform/clock.ts";
@@ -28,6 +28,8 @@ import type { Layer } from "./Figures.tsx";
 import { bullGeometry, steerGeometry } from "./shapes.ts";
 
 type EncierroProps = {
+  readonly route: Path;
+  readonly solids: readonly Ring[];
   readonly streets: readonly Street[];
   readonly walled: Ring;
   readonly heightAt: HeightAt;
@@ -40,18 +42,21 @@ const HIDDEN = new Object3D();
 HIDDEN.scale.setScalar(0);
 HIDDEN.updateMatrix();
 
-export function Encierro({ streets, walled, heightAt, datum, dress }: EncierroProps) {
+export function Encierro({ route, solids, streets, walled, heightAt, datum, dress }: EncierroProps) {
   const routes = useMemo(() => {
-    const all = buildNetwork(walkways(streets, heightAt), heightAt);
     const inner = buildNetwork(
       walkways(streets, heightAt).filter(({ line }) => line.every((point) => pointInRing(point, walled))),
       heightAt,
     );
+    return { run: route, loose: looseRoute(inner) };
+  }, [route, streets, walled, heightAt]);
+  const room = useMemo(() => {
+    const facades = facadeIndex(solids);
     return {
-      run: encierroRoute(all, routeWaypoints(streets, ENCIERRO), heightAt, ENCIERRO.approach),
-      loose: looseRoute(inner),
+      steer: squeezed(facades, ENCIERRO.room.steer),
+      runner: squeezed(facades, ENCIERRO.room.runner),
     };
-  }, [streets, walled, heightAt]);
+  }, [solids]);
   const crowd = useMemo(() => runners(), []);
   const shapes = useMemo(
     () => ({
@@ -105,7 +110,7 @@ export function Encierro({ streets, walled, heightAt, datum, dress }: EncierroPr
       nightTint(material.color, bases[index]);
     });
     const events = eventsAt(fiestaMoment(now()));
-    const herd = events.run === null ? null : herdAt(routes.run, events.run);
+    const herd = events.run === null ? null : herdAt(routes.run, events.run, room.steer);
     const loose = events.loose === null ? null : looseBullAt(routes.loose, events.loose);
     const leader = herd?.bull ?? loose;
     fiestaLive.bull = leader?.position ?? null;
@@ -147,7 +152,7 @@ export function Encierro({ streets, walled, heightAt, datum, dress }: EncierroPr
       put(steers.current, steerHulls.current, index, herd?.cabestros[index], lifeStyle.vehicleOutline.scale);
     const elapsed = events.run;
     crowd.forEach((runner, index) => {
-      const pose = elapsed === null ? null : runnerAt(routes.run, runner, elapsed);
+      const pose = elapsed === null ? null : runnerAt(routes.run, runner, elapsed, room.runner);
       for (const mesh of runnerMeshes.current) put(mesh, null, index, pose, 1);
     });
     for (const mesh of [

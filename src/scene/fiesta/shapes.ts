@@ -9,7 +9,7 @@ import {
   Vector3,
   type ColorRepresentation,
 } from "three";
-import type { Vec2 } from "../../domain/geo/polygon.ts";
+import { densify, distance, type Vec2 } from "../../domain/geo/polygon.ts";
 import { towardArena, type Run, type TalanqueraStyle } from "../../domain/fiesta/talanqueras.ts";
 import { mergeParts, type Part } from "../life/figures.ts";
 
@@ -76,6 +76,50 @@ export function talanqueraGeometry(
       box(0.36, 0.07, length, place(x, base + seatAt, z, turn), colors.seat);
       box(0.06, seatAt, 0.06, at(x - nx * 0.15, base + seatAt / 2, z - nz * 0.15), colors.bars);
     }
+  }
+  return mergeParts(parts);
+}
+
+export type FenceStyle = {
+  readonly panelM: number;
+  readonly heightM: number;
+  readonly rails: readonly number[];
+  readonly railM: number;
+  readonly postM: number;
+  readonly color: ColorRepresentation;
+};
+
+export function fenceGeometry(
+  lines: readonly (readonly Vec2[])[],
+  ground: (x: number, z: number) => number,
+  { panelM, heightM, rails, railM, postM, color }: FenceStyle,
+): BufferGeometry {
+  const parts: Part[] = [];
+  const post = ([x, z]: Vec2, width: number, turn: number) =>
+    parts.push({
+      geometry: new BoxGeometry(width, heightM, width),
+      matrix: place(x, ground(x, z) + heightM / 2, z, turn),
+      color,
+    });
+  for (const line of lines) {
+    const posts = densify(line, panelM);
+    posts.slice(1).forEach((b, index) => {
+      const a = posts[index] as Vec2;
+      const turn = Math.atan2(b[0] - a[0], b[1] - a[1]);
+      const low = ground(...a);
+      const high = ground(...b);
+      const flat = distance(a, b);
+      const middle: Vec2 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+      if (index === 0) post(a, postM, turn);
+      post(b, postM, turn);
+      post(middle, postM / 2, turn);
+      for (const height of rails)
+        parts.push({
+          geometry: new BoxGeometry(postM / 2, railM, Math.hypot(flat, high - low)),
+          matrix: place(middle[0], (low + high) / 2 + height, middle[1], turn, -Math.atan2(high - low, flat)),
+          color,
+        });
+    });
   }
   return mergeParts(parts);
 }

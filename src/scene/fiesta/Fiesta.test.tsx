@@ -7,6 +7,8 @@ import { FiestaLayer } from "./Fiesta.tsx";
 
 const city = cityDataSchema.parse(data);
 
+const PIECES = ["talanqueras", "fences", "scarves", "toril", "encierro", "capazo"];
+
 afterEach(() => {
   useAppStore.setState({ fiesta: false });
 });
@@ -17,6 +19,7 @@ async function layer() {
       squares={city.squares}
       streets={city.streets}
       buildings={city.buildings}
+      walls={city.walls}
       walled={city.walledArea}
       heightAt={() => 0}
       datum={0}
@@ -29,12 +32,12 @@ async function layer() {
 describe("FiestaLayer", () => {
   it("puts up nothing on an ordinary day", async () => {
     const count = await layer();
-    for (const name of ["talanqueras", "scarves", "toril", "encierro", "capazo"]) expect(count(name)).toBe(0);
+    for (const name of PIECES) expect(count(name)).toBe(0);
   });
 
-  it("puts up the talanqueras, the scarves, the toril, the encierro and the Capazo in the Sanjuanes", async () => {
+  it("puts up the talanqueras, the fences, the scarves, the toril, the encierro and the Capazo in the Sanjuanes", async () => {
     useAppStore.setState({ fiesta: true });
     const count = await layer();
-    for (const name of ["talanqueras", "scarves", "toril", "encierro", "capazo"]) expect(count(name)).toBe(1);
+    for (const name of PIECES) expect(count(name)).toBe(1);
   });
 });

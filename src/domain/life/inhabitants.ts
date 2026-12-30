@@ -1,5 +1,5 @@
 import type { Vec2 } from "../geo/polygon.ts";
-import { between, seeded, type Random } from "../random.ts";
+import { between, pick, seeded, type Random } from "../random.ts";
 import type { Network } from "./network.ts";
 import { pathOf, sampleAt, wander, type Path, type Pose, type Step } from "./route.ts";
 import { travelledAt, type Stop } from "./signals.ts";
@@ -44,14 +44,6 @@ export const DRIVERS: Omit<Crowd, "favour"> = {
   speed: [6, 9],
 };
 
-function startNode(network: Network, random: Random, crowd: Crowd, favourite: boolean): number {
-  const all = network.nodes.map((_, node) => node);
-  const favoured =
-    crowd.favour === undefined ? [] : all.filter((node) => crowd.favour?.(network.nodes[node] as Vec2));
-  const pool = favourite && favoured.length > 0 ? favoured : all;
-  return pool[Math.floor(random() * pool.length)] as number;
-}
-
 function crossings(network: Network, street: number | undefined): number[] {
   if (street === undefined) return [];
   return network.links.flatMap((link, index) => (link.street === street ? [index] : []));
@@ -69,6 +61,9 @@ export function journeys(network: Network, crowd: Crowd): Journey[] {
   const random = seeded(crowd.seed);
   const through = crossings(network, crowd.through);
   if (crowd.through !== undefined && through.length === 0) return [];
+  const all = network.nodes.map((_, node) => node);
+  const favoured = all.filter((node) => crowd.favour?.(network.nodes[node] as Vec2));
+  const favourites = Math.round(crowd.count * (crowd.favoured ?? 0));
   return Array.from({ length: crowd.count }, (_, index) => {
     const loop = between(random, ...crowd.loop);
     const steps =
@@ -76,7 +71,7 @@ export function journeys(network: Network, crowd: Crowd): Journey[] {
         ? crossing(network, through[index % through.length] as number, index % 2 === 0, random, loop)
         : wander(
             network,
-            startNode(network, random, crowd, index < Math.round(crowd.count * (crowd.favoured ?? 0))),
+            pick(random, index < favourites && favoured.length > 0 ? favoured : all),
             random,
             loop,
           );

@@ -1,4 +1,4 @@
-import { distance, pointInRing, type Line, type Vec2 } from "../geo/polygon.ts";
+import { bounds, distance, pointInRing, type Bounds, type Line, type Vec2 } from "../geo/polygon.ts";
 
 export function lampSpots(lines: readonly Line[], spacing: number): Vec2[] {
   const spots: Vec2[] = [];
@@ -78,9 +78,16 @@ function nearestOnLine(point: Vec2, line: Line): Nearest {
   return best;
 }
 
-function nearestOnRings(point: Vec2, rings: readonly (readonly Vec2[])[]): Nearest | null {
+type Boxed = { readonly ring: readonly Vec2[]; readonly box: Bounds };
+
+function gapToBox([x, z]: Vec2, { minX, maxX, minZ, maxZ }: Bounds): number {
+  return Math.hypot(Math.max(minX - x, 0, x - maxX), Math.max(minZ - z, 0, z - maxZ));
+}
+
+function nearestOnRings(point: Vec2, rings: readonly Boxed[], reach: number): Nearest | null {
   let best: Nearest | null = null;
-  for (const ring of rings) {
+  for (const { ring, box } of rings) {
+    if (gapToBox(point, box) > reach) continue;
     for (let index = 0; index < ring.length; index += 1) {
       const candidate = nearestOnSegment(point, ring[index] as Vec2, ring[(index + 1) % ring.length] as Vec2);
       if (best === null || candidate.gap < best.gap) best = candidate;
@@ -93,22 +100,38 @@ function heading(from: Vec2, to: Vec2): number {
   return Math.atan2(to[0] - from[0], to[1] - from[1]);
 }
 
+type BoxedStreet = { readonly street: LampStreet; readonly box: Bounds };
+
+const boxStreet = (street: LampStreet): BoxedStreet => ({ street, box: bounds(street.line) });
+
+function nearestStreet(spot: Vec2, streets: readonly BoxedStreet[]) {
+  const [first, ...rest] = streets as readonly [BoxedStreet, ...BoxedStreet[]];
+  let best = { street: first.street, along: nearestOnLine(spot, first.street.line) };
+  for (const { street, box } of rest) {
+    if (gapToBox(spot, box) >= best.along.gap) continue;
+    const along = nearestOnLine(spot, street.line);
+    if (along.gap < best.along.gap) best = { street, along };
+  }
+  return best;
+}
+
 export function placeLamps(
   streets: readonly LampStreet[],
   facades: readonly (readonly Vec2[])[],
   spacing: number,
   traffic: readonly LampStreet[] = [],
 ): Lamp[] {
+  const lit = streets.map(boxStreet);
+  const busy = traffic.map(boxStreet);
+  const boxed = facades.map((ring): Boxed => ({ ring, box: bounds(ring) }));
   return lampSpots(
     streets.map((street) => street.line),
     spacing,
   ).flatMap((spot, index): Lamp[] => {
-    const { street, along } = streets
-      .map((candidate) => ({ street: candidate, along: nearestOnLine(spot, candidate.line) }))
-      .reduce((best, candidate) => (candidate.along.gap < best.along.gap ? candidate : best));
+    const { street, along } = nearestStreet(spot, lit);
     const half = street.width / 2;
     const wide = WIDE_KINDS.has(street.kind) || (street.name ?? "").startsWith("Plaza");
-    const facade = wide ? null : nearestOnRings(spot, facades);
+    const facade = wide ? null : nearestOnRings(spot, boxed, half + WALL_REACH_M);
     if (facade !== null && facade.gap <= half + WALL_REACH_M)
       return [{ kind: "wall", position: facade.point, facing: heading(facade.point, spot) }];
     const [dx, dz] = along.direction;
@@ -119,11 +142,14 @@ export function placeLamps(
       .map((side): Vec2 => [spot[0] - dz * reach * side, spot[1] + dx * reach * side])
       .find(
         (point) =>
-          traffic.every(
-            (other) =>
+          busy.every(({ street: other, box }) => {
+            const room = other.width / 2 + PAVEMENT_M;
+            return (
               other.line === street.line ||
-              nearestOnLine(point, other.line).gap >= other.width / 2 + PAVEMENT_M,
-          ) && !facades.some((ring) => pointInRing(point, ring)),
+              gapToBox(point, box) >= room ||
+              nearestOnLine(point, other.line).gap >= room
+            );
+          }) && !boxed.some(({ ring, box }) => gapToBox(point, box) === 0 && pointInRing(point, ring)),
       );
     return position === undefined ? [] : [{ kind: "post", position, facing: heading(position, along.point) }];
   });
