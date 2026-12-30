@@ -34,6 +34,22 @@ test.describe("layout", () => {
     });
   }
 
+  for (const path of ["/", "/lugar/catedral"]) {
+    test(`opens a language menu no wider than it needs, inside the screen, on ${path}`, async ({ page }) => {
+      await openModel(page, path);
+      const languages = page.getByRole("navigation", { name: "Idioma" });
+      await languages.getByRole("button").click();
+      for (const width of [320, 360, 393, 744, 1280]) {
+        await page.setViewportSize({ width, height: 800 });
+        const menu = await languages.locator("div[data-align]").boundingBox();
+        if (menu === null) throw new Error("The language menu is closed");
+        expect(menu.x).toBeGreaterThanOrEqual(0);
+        expect(menu.x + menu.width).toBeLessThanOrEqual(width);
+        expect(menu.width).toBeLessThan(200);
+      }
+    });
+  }
+
   test("keeps working with the browser zoomed to 200 %", async ({ page }) => {
     await page.setViewportSize({ width: 640, height: 400 });
     await openModel(page, "/lugar/catedral");

@@ -44,6 +44,8 @@
 .menu[data-align="end"] {
   right: 0;
   left: auto;
+  width: max-content;
+  min-width: 100%;
 }
 
 .menu[hidden] {
